@@ -1,18 +1,30 @@
-# Directories that Ren'Py changes files in.
-/game/saves
-/game/cache
+# ==========================================
+# REGLAS DE GITIGNORE PARA REN'PY EN JUEGO_TFG
+# ==========================================
+# Ignorar los archivos generados por Ren'Py dentro de la carpeta Juego_TFG.
 
-# Compiled script files. These are important for saving, and so should
-# be preserved by developer and build systems after the game has been released.
+# Archivos del sistema y temporales de edición
+.DS_Store
+Thumbs.db
+*.swp
+*.bak
+
+# Caché, archivos compilados y guardados de usuario
+/game/saves/
+/game/cache/
+/game/backup/
+/game/compiled/
 /game/**/*.rpyc
 /game/**/*.rpymc
+/game/**/*.rpymb
+/game/**/*.pyc
+/game/**/__pycache__/
 
-# Files Ren'Py can generate.
-/game/**/*.bak
+# Archivos generados por Ren'Py
 /game/**/*.new
 /game/**/*.old
 
-# Error, log, and output files.
+# Logs y archivos de diagnóstico
 /errors.txt
 /files.txt
 /image_cache.txt
@@ -20,7 +32,11 @@
 /save_dump.txt
 /traceback.txt
 
-# Launcher-generated files.
+# Archivos generados por el lanzador y localización
 /dialogue.tab
 /dialogue.txt
 /strings.json
+
+# Carpetas de exportación y temporales
+/dist/
+/tmp/
