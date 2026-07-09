@@ -1,0 +1,76 @@
+# ==========================================
+# 1. ARCHIVOS GLOBALES Y DEL SISTEMA
+# ==========================================
+.DS_Store
+Thumbs.db
+*.swp
+*.bak
+
+# ==========================================
+# 2. CONFIGURACIÓN DE DJANGO (WEB)
+# ==========================================
+# Ignorar archivos temporales, entornos y datos locales de Django.
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+
+# Archivos compilados de Python
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+
+# Cachés y reportes de herramientas
+.mypy_cache/
+.pytest_cache/
+.pyre/
+
+# Configuración local y secretos
+.env
+*.env
+local_settings.py
+
+# Base de datos local y archivos de migración generados
+*.sqlite3
+db.sqlite3
+
+# Archivos estáticos/media generados por Django
+/media/
+/staticfiles/
+
+# Cobertura y reportes de pruebas
+.coverage
+htmlcov/
+coverage.xml
+*.cover
+
+# Archivos de IDE/edición comunes en proyectos Python
+.vscode/
+.idea/
+
+# ==========================================
+# 3. CONFIGURACIÓN DE REN'PY (VIDEOJUEGO)
+# ==========================================
+# Ignorar los archivos generados por Ren'Py dentro de la carpeta Juego_TFG.
+
+# Caché, archivos compilados y guardados de usuario
+Juego_TFG/game/cache/
+Juego_TFG/game/saves/
+Juego_TFG/game/backup/
+Juego_TFG/game/compiled/
+Juego_TFG/**/*.rpyc
+Juego_TFG/**/*.rpymc
+Juego_TFG/**/*.rpyb
+Juego_TFG/**/*.pyc
+Juego_TFG/**/__pycache__/
+
+# Archivos de registro y diagnóstico
+Juego_TFG/log.txt
+Juego_TFG/errors.txt
+Juego_TFG/traceback.txt
+
+# Carpetas de exportación y archivos temporales
+Juego_TFG/dist/
+Juego_TFG/tmp/
