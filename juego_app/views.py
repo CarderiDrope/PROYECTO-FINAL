@@ -1,6 +1,6 @@
-from django.http import HttpResponse
+from django.shortcuts import render
 
 def inicio_juego(request):
-    return HttpResponse("Prueba de concepto del TFG 0.1")
+    return render(request, 'juego_app/index.html')
 
 # Create your views here.
