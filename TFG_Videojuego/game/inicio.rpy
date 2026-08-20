@@ -12,4 +12,4 @@ label inicio:
             "Wow... no pensé que mi trabajo fuese tan interesante. ¡Gracias por volver!"
     
 
-    #ump dia_1
+    #jump dia_1
