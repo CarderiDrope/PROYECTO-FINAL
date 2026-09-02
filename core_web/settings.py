@@ -116,3 +116,6 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+LOGIN_REDIRECT_URL = '/'  # Redirige al juego después del inicio de sesión
+LOGOUT_REDIRECT_URL = '/accounts/login/'  # Redirige a la página de inicio de sesión después del cierre de sesión
