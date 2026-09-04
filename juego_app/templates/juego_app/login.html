@@ -1,0 +1,22 @@
+<!DOCTYPE hml>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Iniciar Sesión - TFG</title>
+    <style>
+        body { background-color: #2b2b2b; color: white; font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        form { display: inline-block; text-align: left; background: #3b3b3b; padding: 20px; border-radius: 8px; }
+        input { margin-bottom: 10px; padding: 5px; width: 100%; }
+        button { background-color: #ff69b4; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; width: 100%; }
+    </style>
+</head>
+<body>
+    <h1>Inicia Sesión en tu Novela Visual</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit"> Entrar al juego </button>
+    </form>
+    <p><a href="{% url 'registro' %}" style="color: #ff69b4;">¿No tienes cuenta? Regístrate gratis</a></p>
+</body>
+</html>
