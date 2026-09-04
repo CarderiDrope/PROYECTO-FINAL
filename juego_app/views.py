@@ -12,9 +12,8 @@ def registro_usuario(request):
     if request.method == 'POST':
         form = UserCreationForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            login(request, user) #inicia el juego automáticamente
-            return redirect('inicio_juego')#redirige al juego
+            form.save() #guardamos al usuario en la base de datos
+            return redirect('login')#redirige a la pestaña de login, para iniciar sesión
         
     else: 
         form = UserCreationForm()
