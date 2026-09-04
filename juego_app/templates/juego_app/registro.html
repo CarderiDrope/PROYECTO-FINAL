@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <title> Registro </title>
@@ -9,6 +8,16 @@
         form { display: inline-block; text-align: left; background: #3b3b3b; padding: 20px; border-radius: 8px;}
         input { margin-bottom: 10px; padding: 5px; width: 100%;}
         button { background-color: #ff69b4; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; width: 100%;}
+    
+        form p { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #ff69b4; }
+        input { padding: 8px; width: 100%; box-sizing: border-box; border: 1px solid #555; border-radius: 4px; background: #222; color: white; }
+        .helptext { font-size: 11px; color: #ccc; display: block; margin-top: 4px; }
+        ul.errorlist { color: #ff6b6b; font-size: 12px; padding-left: 15px; }
+        button { background-color: #ff69b4; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 10px; }
+        button:hover { background-color: #ff1493; }
+        a { color: #ff69b4; text-decoration: none; }
+        a:hover { text-decoration: underline; }
     </style>
 </head>
 
@@ -16,10 +25,19 @@
     <h1>Crea tu cuenta de Jugador</h1>
     <form method="post">
         {% csrf_token %}
-        {{ form.as_p }}
+        {% for field in form %}
+            <p>
+                <label> {{ field.label }} </label>
+                {{ field }}
+                {% if field.help_text %}
+                    <span class="helptext">{{ field.help_text }}</span>
+                {% endif %}
+                {{ field.errors }}
+            </p>
+        {% endfor %}
+        
         <button type="submit">Registrarse</button>
     </form>
-    <p><a href="{% url 'login' %}" style="color: #ff69b4;">¿Ya tienes cuenta? Inicia sesión aquí</a></p>
+    <p style="margin-top: 20px;"><a href="{% url 'login' %}" style="color: #ff69b4;">¿Ya tienes cuenta? Inicia sesión aquí</a></p>
 </body>
-
 </html>
