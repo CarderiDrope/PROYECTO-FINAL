@@ -226,8 +226,65 @@
           }
       }
   </script>
+
+  <script>
+    // Interceptamos el WebSocket para evitar que casque contra Django
+    (function() {
+        const OrigWebSocket = window.WebSocket;
+        window.WebSocket = function(url, protocols) {
+            if (url.includes('127.0.0.1:8000') || url.includes('localhost')) {
+                // Simulamos un WebSocket inofensivo para que Emscripten no bloquee el motor
+                return {
+                    close: function() {},
+                    send: function() {},
+                    addEventListener: function() {},
+                    removeEventListener: function() {},
+                    readyState: 3
+                };
+            }
+            return new OrigWebSocket(url, protocols);
+        };
+    })();
+  </script>
+
   <script src="renpy-pre.js"></script>
   <script async type="text/javascript" src="renpy.js"></script>
+
+  <script>
+    // 1. CARGAR PARTIDA AL INICIO (Esto ya funciona)
+    window.addEventListener('DOMContentLoaded', () => {
+        fetch('/api/cargar/')
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.checkpoint) {
+                    console.log("Checkpoint recuperado del servidor:", data.checkpoint);
+                    localStorage.setItem('renpy_checkpoint_servidor', data.checkpoint);
+                }
+            })
+            .catch(err => console.error("Error al cargar la partida:", err));
+    });
+
+    // 2. FUNCIÓN GLOBAL PARA GUARDAR DESDE EL JUEGO O WEB
+    window.guardarCheckpointEnServidor = function(nombreCheckpoint) {
+        console.log("Intentando guardar en Django el checkpoint:", nombreCheckpoint);
+        fetch('/api/guardar/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                // Si Django usa protección CSRF en los POST, la extraemos de las cookies si las hubiera, 
+                // pero como es una API simple, con esto debería volar:
+            },
+            body: JSON.stringify({ checkpoint: nombreCheckpoint })
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log("¡Progreso guardado con éxito en Django!", data);
+        })
+        .catch(error => {
+            console.error("Error al conectar con la API de guardado:", error);
+        });
+    };
+  </script>
 </body>
 
 </html>

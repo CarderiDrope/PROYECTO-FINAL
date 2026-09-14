@@ -1,15 +1,27 @@
 ﻿init python:
-    def autoguardado_automatico(event, **kwargs):
-        # Cada vez que Ren'Py avanza una fase de interacción o diálogo principal
-        if event == "show": 
-            # O puedes usar una lógica para que guarde de forma silenciosa
-            try:
-                renpy.save("auto-1", extra_info="Autoguardado automático TFG")
-            except:
-                pass # Evita que pete si el motor está ocupado en transiciones críticas
+    import urllib.request
+    import json
 
-    # Registramos la función para que escuche los eventos del juego de forma global
-    config.overlay_screens.append(autoguardado_automatico) # O usar un callback de etiqueta
+    if persistent.current_step is None:
+        persistent.current_step = 0
+
+    def auto_sincronizar():
+        persistent.current_step += 1
+        try:
+            # ¡URL absoluta obligatoria para que el navegador/WASM llegue a Django!
+            url = "http://127.0.0.1:8000/api/guardar/"
+            
+            payload = json.dumps({"checkpoint": "paso_" + str(persistent.current_step)}).encode('utf-8')
+            req = urllib.request.Request(
+                url, 
+                data=payload, 
+                headers={'Content-Type': 'application/json'}
+            )
+            urllib.request.urlopen(req)
+        except Exception as e:
+            pass
+
+    config.start_interact_callbacks.append(auto_sincronizar)
 
 # Esto intercepta el menú principal y lo salta directamente al inicio del juego
 label main_menu:
