@@ -16,5 +16,5 @@ urlpatterns = [
     
     #Rutas para las APIs de guardado/carga:
     path('api/guardar/', views.guardar_partida, name='guardar_partida'),
-    path('api/cargar/', views.cargar_partida, name = 'cargar_partida'),
+    path('api/cargar/', views.cargar_partida, name='cargar_partida'),
 ]

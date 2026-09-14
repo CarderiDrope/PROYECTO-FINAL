@@ -1,34 +1,21 @@
-﻿init python:
-    import urllib.request
-    import json
-
-    if persistent.current_step is None:
-        persistent.current_step = 0
-
-    def auto_sincronizar():
-        persistent.current_step += 1
-        try:
-            # ¡URL absoluta obligatoria para que el navegador/WASM llegue a Django!
-            url = "http://127.0.0.1:8000/api/guardar/"
-            
-            payload = json.dumps({"checkpoint": "paso_" + str(persistent.current_step)}).encode('utf-8')
-            req = urllib.request.Request(
-                url, 
-                data=payload, 
-                headers={'Content-Type': 'application/json'}
-            )
-            urllib.request.urlopen(req)
-        except Exception as e:
-            pass
-
-    config.start_interact_callbacks.append(auto_sincronizar)
-
-# Esto intercepta el menú principal y lo salta directamente al inicio del juego
+﻿# Esto intercepta el menú principal y lo salta directamente al inicio del juego
 label main_menu:
     jump start
 
 label start:
+    python:
+        # En Ren'Py web, las variables persistent SÍ persisten entre recargas de página 
+        # porque el motor mapea el directorio de saves al almacenamiento del navegador.
+        try:
+            # Asignamos un valor por defecto si no existe
+            if getattr(persistent, 'fase_juego', 0) > 0:
+                debe_avanzar = True
+            else:
+                debe_avanzar = False
+        except:
+            debe_avanzar = False
 
-    jump inicio
-
-    return
+    if debe_avanzar:
+        jump end
+    else:
+        jump inicio

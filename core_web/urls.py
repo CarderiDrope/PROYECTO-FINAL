@@ -19,5 +19,5 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('juego_app.urls')), #redirige a la página principal de nuestra app
+    path('', include('juego_app.urls')),
 ]

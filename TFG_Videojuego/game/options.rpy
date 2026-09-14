@@ -49,6 +49,9 @@ define build.name = "TFG_Videojuego"
 define config.has_sound = True
 define config.has_music = True
 define config.has_voice = True
+# Configuración de guardado automático para sincronización web
+define config.autosave_on_choice = True
+define config.autosave_frequency = 1 # Guarda frecuentemente tras cada interacción
 
 
 ## Para permitir al usuario probar el volumen de los canales de sonido o voz,
