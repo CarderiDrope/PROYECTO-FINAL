@@ -235,25 +235,25 @@ style choice_button_text is default:
 ## El menú rápido se presenta en el juego para ofrecer fácil acceso a los menus
 ## externos al juego.
 
-screen quick_menu():
+#screen quick_menu():
 
     ## Asegura que esto aparezca en la parte superior de otras pantallas.
-    zorder 100
+    #zorder 100
 
-    if quick_menu:
+    #if quick_menu:
 
-        hbox:
-            style_prefix "quick"
-            style "quick_menu"
+        #hbox:
+            #style_prefix "quick"
+            #style "quick_menu"
 
-            textbutton _("Atrás") action Rollback()
-            textbutton _("Historial") action ShowMenu('history')
-            textbutton _("Saltar") action Skip() alternate Skip(fast=True, confirm=True)
-            textbutton _("Auto") action Preference("auto-forward", "toggle")
-            textbutton _("Guardar") action ShowMenu('save')
-            textbutton _("Guardar R.") action QuickSave()
-            textbutton _("Cargar R.") action QuickLoad()
-            textbutton _("Prefs.") action ShowMenu('preferences')
+            #textbutton _("Atrás") action Rollback()
+            #textbutton _("Historial") action ShowMenu('history')
+            #textbutton _("Saltar") action Skip() alternate Skip(fast=True, confirm=True)
+            #textbutton _("Auto") action Preference("auto-forward", "toggle")
+            #textbutton _("Guardar") action ShowMenu('save')
+            #textbutton _("Guardar R.") action QuickSave()
+            #textbutton _("Cargar R.") action QuickLoad()
+            #textbutton _("Prefs.") action ShowMenu('preferences')
 
 
 ## Este código asegura que la pantalla 'quick_menu' se muestra en el juego,

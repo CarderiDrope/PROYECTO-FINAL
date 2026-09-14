@@ -1,4 +1,4 @@
-{%extends 'juego_app/base.html' %}
+{% extends 'juego_app/base.html' %}
 
 {% block title %} Juego - TFG Novela Visual {% endblock %}
 
@@ -8,11 +8,76 @@
 
     <!-- Contenedor del juego de Ren'Py en el Iframe -->
     <div style="display: flex; justify-content: center; margin-top: 10px;">
-        <iframe src="{% load static %}{% static 'juego_vn/TFG_Videojuego-1.0-web/index.html' %}" 
+        <iframe id="game_frame"
+                src="{% load static %}{% static 'juego_vn/TFG_Videojuego-1.0-web/index.html' %}" 
                 width="960" 
                 height="600" 
                 style="border: none; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.5);">
         </iframe>
     </div>
+
+    <!-- Script de sincronización con Django -->
+    <script>
+        const iframe = document.getElementById('game_frame');
+
+        // 1. CARGAR PARTIDA AL ENTRAR A LA WEB
+        window.addEventListener('DOMContentLoaded', function() {
+            fetch("{% url 'cargar_partida' %}")
+                .then(response => {
+                    if (response.ok) {
+                        return response.blob();
+                    }
+                    throw new Error('No hay partida guardada previa.');
+                })
+                .then(blob => {
+                    console.log("Partida encontrada en el servidor. Enviándola al juego...");
+                    
+                    // Esperamos a que el iframe cargue y le enviamos la partida en un mensaje seguro
+                    iframe.onload = function() {
+                        iframe.contentWindow.postMessage({
+                            type: 'LOAD_SAVE',
+                            saveBlob: blob
+                        }, '*');
+                    };
+                })
+                .catch(error => {
+                    console.log(error.message);
+                });
+        });
+
+        // 2. RECIBIR MENSAJES DE GUARDADO DESDE EL IFRAME
+        window.addEventListener('message', function(event) {
+            // Asegurarnos de que el mensaje viene del juego
+            if (event.data && event.data.type === 'AUTO_SAVE') {
+                console.log("Recibida solicitud de guardado desde el juego. Subiendo a Django...");
+                
+                let formData = new FormData();
+                formData.append('save_file', event.data.saveFile); // El archivo binario de la partida
+
+                enviarGuardadoAlServidor(formData);
+            }
+        });
+
+        // 3. FUNCIÓN GENÉRICA PARA ENVIAR A DJANGO (La tuya, intacta)
+        function enviarGuardadoAlServidor(formData) {
+            // Obtenemos el token CSRF si Django lo requiere para peticiones POST de formularios/archivos
+            let csrftoken = document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
+
+            fetch("{% url 'guardar_partida' %}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log("Sincronización con Django:", data.message);
+            })
+            .catch(error => {
+                console.error("Error al guardar la partida en el servidor:", error);
+            });
+        }
+    </script>
 
 {% endblock %}
