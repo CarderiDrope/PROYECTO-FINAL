@@ -219,13 +219,30 @@
       // The URL to game.zip, relative to the URL of this file.
       window.gameZipURL = 'game.zip';
 
-      // Register the service worker.
-      if (navigator.serviceWorker) {
-          if (!navigator.serviceWorker.controller) {
-              navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'all' });
-          }
-      }
+      // PARCHE TFG: aquí iba el registro del service worker de Ren'Py.
+      // Se ha quitado a propósito, ver el bloque del final de la página.
   </script>
+
+<!-- ===================================================================== -->
+<!-- PARCHE TFG                                                            -->
+<!--                                                                       -->
+<!-- Este es el ÚNICO fichero de la build web que lleva cambios propios.   -->
+<!-- Al regenerar la build desde Ren'Py, sustituye todos los ficheros       -->
+<!-- MENOS este index.html. La lógica de guardado vive fuera de la build,   -->
+<!-- en juego_app/static/juego_app/js/sync_partida.js.                      -->
+<!-- ===================================================================== -->
+
+<style>
+    /*
+     * El menú desplegable de Ren'Py (Import Saves, Export Saves, Download
+     * Log) no debe estar al alcance del jugador: del progreso se encarga la
+     * web. Se oculta en vez de borrarlo del HTML porque renpy-pre.js le
+     * engancha eventos al arrancar y daría error si los elementos faltasen.
+     */
+    #ContextContainer {
+        display: none !important;
+    }
+</style>
 
 <script>
     // 1. Interceptamos el WebSocket para evitar ruidos en local
@@ -245,98 +262,40 @@
         };
     })();
 
-    // 2. Cookie CSRF para Django
-    function obtenerCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
-            }
-        }
-        return cookieValue;
+    // 2. Service worker desactivado.
+    //
+    //    El de Ren'Py sólo llega a guardar nada en caché si el jugador activa
+    //    la precarga desde el menú de preferencias, y esta build no enseña
+    //    menús, así que no aporta nada. En cambio sí puede acabar sirviendo
+    //    versiones antiguas de esta página o del script de guardado. Se
+    //    desregistra también cualquiera que quedase de pruebas anteriores.
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations()
+            .then(function (registros) {
+                registros.forEach(function (registro) {
+                    if (registro.scope.indexOf('/static/juego_vn/') !== -1) {
+                        registro.unregister();
+                    }
+                });
+            })
+            .catch(function () {
+                /* El navegador no deja consultarlos: tampoco es grave. */
+            });
     }
 
-    // 3. FUNCIÓN DE GUARDADO: Lee el binario del save de Ren'Py y lo manda a Django por POST
-    window.enviarAutosaveADjango = function() {
-        try {
-            if (typeof FS !== 'undefined') {
-                try {
-                    // Leemos el archivo de autosave real del sistema virtual de Emscripten
-                    let dataBinaria = FS.readFile('/auto-1.save');
-                    
-                    const blob = new Blob([dataBinaria], { type: 'application/octet-stream' });
-                    const formData = new FormData();
-                    formData.append('save_file', blob, 'auto-1.save');
-
-                    const csrftoken = obtenerCookie('csrftoken');
-                    fetch('/api/guardar/', {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRFToken': csrftoken
-                        },
-                        body: formData
-                    })
-                    .then(response => response.json())
-                    .then(res => {
-                        console.log("Autosave sincronizado correctamente en Django");
-                    })
-                    .catch(error => {
-                        console.error("Error al enviar el autosave:", error);
-                    });
-                } catch (e) {
-                    // El archivo todavía no se ha generado (es normal al abrir el juego)
-                }
-            }
-        } catch (err) {
-            console.error("Error en enviarAutosaveADjango:", err);
-        }
+    // 3. Configuración de la sincronización con Django.
+    //    directorioGuardado debe coincidir con config.save_directory
+    //    definido en TFG_Videojuego/game/options.rpy.
+    window.CONFIG_PARTIDA = {
+        directorioGuardado: 'TFG_Videojuego-1783588861',
+        urlCargar:  '/api/partida/cargar/',
+        urlGuardar: '/api/partida/guardar/'
     };
-
-    // Disparamos el guardado automáticamente cuando el usuario interactúa (hace clic)
-    window.addEventListener('click', () => {
-        window.enviarAutosaveADjango();
-    });
-
-    // 4. CARGAR DESDE DJANGO E INYECTAR EN EL FS ANTES DE QUE ARRANQUE REN'PY
-    fetch('/api/cargar/')
-        .then(response => {
-            // Si Django responde con un archivo binario o una URL de descarga del save
-            if (response.ok) {
-                return response.arrayBuffer();
-            }
-            throw new Error("No hay partida previa o error en la API");
-        })
-        .then(buffer => {
-            if (buffer && buffer.byteLength > 0) {
-                console.log("¡Partida detectada en Django! Inyectando en el motor...");
-                // Configuramos Emscripten para que escriba el save en el disco virtual antes del arranque
-                window.Module = window.Module || {};
-                window.Module.preRun = window.Module.preRun || [];
-                window.Module.preRun.push(function() {
-                    FS.writeFile('/auto-1.save', new Uint8Array(buffer));
-                    console.log("¡Archivo /auto-1.save inyectado con éxito!");
-                });
-            }
-        })
-        .catch(err => {
-            console.log("Iniciando partida nueva (sin guardados previos en servidor):", err);
-        })
-        .finally(() => {
-            // Arrancamos los scripts de Ren'Py
-            const scriptPre = document.createElement('script');
-            scriptPre.src = "renpy-pre.js";
-            document.body.appendChild(scriptPre);
-
-            const scriptMain = document.createElement('script');
-            scriptMain.async = true;
-            scriptMain.src = "renpy.js";
-            document.body.appendChild(scriptMain);
-        });
 </script>
+
+  <!-- 4. Este script descarga la partida de la cuenta, la inyecta en el
+       sistema de ficheros de Ren'Py y, cuando termina, carga el motor
+       (renpy-pre.js y renpy.js). Por eso ya no se cargan aquí. -->
+  <script src="/static/juego_app/js/sync_partida.js"></script>
 </body>
 </html>

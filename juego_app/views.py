@@ -1,69 +1,292 @@
-from django.shortcuts import render, redirect
+import base64
+import binascii
+import json
+import re
+from functools import wraps
+
 from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse, HttpResponse, HttpResponseNotFound
-from django.views.decorators.csrf import csrf_exempt
+from django.core.exceptions import RequestDataTooBig
+from django.core.files.base import ContentFile
+from django.db import transaction
+from django.http import JsonResponse
+from django.shortcuts import redirect, render
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_GET, require_POST
+
 from .models import PartidaUsuario
 
-@login_required(login_url='/accounts/login/')
+# --------------------------------------------------------------------------- #
+# Reglas de validación de la instantánea de guardado
+# --------------------------------------------------------------------------- #
+
+# El navegador manda ficheros de dos sitios del almacenamiento de Ren'Py:
+#
+#   "saves"  -> ~/.renpy/<config.save_directory>: las ranuras (*.save) y el
+#               fichero "persistent".
+#   "tokens" -> ~/.renpy/tokens: únicamente security_keys.txt, la clave con la
+#               que Ren'Py firma el "persistent". Sin ella, al abrir la cuenta
+#               en otro navegador la firma no cuadraría y Ren'Py tiraría esos
+#               datos en silencio.
+#
+# Cualquier otro nombre o ruta se rechaza: nunca se escribe en disco un nombre
+# que venga del cliente sin pasar por aquí.
+ZONAS_VALIDAS = ('saves', 'tokens')
+NOMBRE_ARCHIVO_VALIDO = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$')
+MAX_ARCHIVOS = 32
+MAX_BYTES_ARCHIVO = 2 * 1024 * 1024       # 2 MB por ranura
+MAX_BYTES_TOTAL = 8 * 1024 * 1024         # 8 MB por cuenta
+MAX_BYTES_PETICION = 16 * 1024 * 1024     # margen para el base64 (~33% extra)
+
+FORMATO_SNAPSHOT = 1
+
+
+def _nombre_permitido(zona, nombre):
+    if not NOMBRE_ARCHIVO_VALIDO.match(nombre or ''):
+        return False
+    if '..' in nombre:
+        return False
+    if zona == 'tokens':
+        return nombre == 'security_keys.txt'
+    return nombre == 'persistent' or (
+        nombre.endswith('.save') and not nombre.startswith('_')
+    )
+
+
+def login_requerido_api(vista):
+    """Como login_required, pero devuelve 401 JSON en vez de redirigir.
+
+    El juego llama a estas rutas desde un iframe con fetch(); una redirección
+    302 al formulario de login haría que el cliente recibiese HTML y creyese
+    que el guardado ha ido bien.
+    """
+
+    @wraps(vista)
+    def envoltorio(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return JsonResponse(
+                {'ok': False, 'error': 'no_autenticado',
+                 'mensaje': 'Debes iniciar sesión para sincronizar tu partida.'},
+                status=401,
+            )
+        return vista(request, *args, **kwargs)
+
+    return envoltorio
+
+
+def _error(mensaje, codigo='peticion_invalida', status=400):
+    return JsonResponse({'ok': False, 'error': codigo, 'mensaje': mensaje},
+                        status=status)
+
+
+def _estado(partida):
+    """Metadatos que el cliente usa para pintar el indicador de guardado."""
+    return {
+        'ok': True,
+        'usuario_id': partida.usuario_id,
+        'tiene_progreso': partida.tiene_progreso,
+        'version': partida.version,
+        'num_archivos': partida.num_archivos,
+        'tamano_bytes': partida.tamano_bytes,
+        'ultima_actualizacion': partida.ultima_actualizacion.isoformat(),
+    }
+
+
+# --------------------------------------------------------------------------- #
+# Páginas
+# --------------------------------------------------------------------------- #
+
+@ensure_csrf_cookie
 def inicio_juego(request):
-    return render(request, 'juego_app/index.html')
+    if not request.user.is_authenticated:
+        return redirect('login')
+    partida, _ = PartidaUsuario.objects.get_or_create(usuario=request.user)
+    return render(request, 'juego_app/index.html', {'partida': partida})
+
 
 def registro_usuario(request):
     if request.method == 'POST':
         form = UserCreationForm(request.POST)
         if form.is_valid():
-            form.save() # Guardamos al usuario en la base de datos
-            return redirect('login') # Redirige a la pestaña de login
-    else: 
+            form.save()  # Guardamos al usuario en la base de datos
+            return redirect('login')  # Redirige a la pestaña de login
+    else:
         form = UserCreationForm()
-    
+
     return render(request, 'juego_app/registro.html', {'form': form})
 
-# Vista para recibir el archivo binario del autosave desde el navegador
-@csrf_exempt
-@login_required
-def guardar_partida(request):
-    if request.method == 'POST':
-        try:
-            # Capturamos el archivo binario enviado por FormData ('save_file')
-            archivo_save = request.FILES.get('save_file')
-            
-            if not archivo_save:
-                return JsonResponse({'status': 'error', 'message': 'No se ha enviado ningún archivo'}, status=400)
-            
-            # Obtenemos o creamos el registro del usuario
-            partida, created = PartidaUsuario.objects.get_or_create(usuario=request.user)
-            
-            # Guardamos el archivo binario en el campo correspondiente del modelo
-            partida.archivo_save.save('auto-1.save', archivo_save, save=True)
-            
-            return JsonResponse({'status': 'success', 'message': 'Autosave guardado correctamente'})
-        except Exception as e:
-            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
-            
-    return JsonResponse({'status': 'error', 'message': 'Método no válido'}, status=400)
 
-# Vista para servir el archivo binario de vuelta al navegador al arrancar
-@login_required
+# --------------------------------------------------------------------------- #
+# API de sincronización de partida
+# --------------------------------------------------------------------------- #
+
+@login_requerido_api
+@require_GET
+@never_cache
+def estado_partida(request):
+    partida, _ = PartidaUsuario.objects.get_or_create(usuario=request.user)
+    return JsonResponse(_estado(partida))
+
+
+@login_requerido_api
+@require_GET
+@never_cache
 def cargar_partida(request):
+    """Devuelve la instantánea guardada del usuario (o una vacía)."""
+    partida, _ = PartidaUsuario.objects.get_or_create(usuario=request.user)
+
+    vacia = {**_estado(partida), 'formato': FORMATO_SNAPSHOT, 'archivos': []}
+    if not partida.tiene_progreso:
+        return JsonResponse(vacia)
+
+    # Si la instantánea guardada no se puede leer se responde con un error, no
+    # con una partida vacía: el cliente entiende "vacía pero con versión" como
+    # un reinicio y borraría los guardados que el jugador tenga en el
+    # navegador. Con un error se queda como está y los vuelve a subir, que es
+    # lo que arregla el fichero estropeado.
     try:
-        # Buscamos si el usuario ya tiene un registro de partida
-        partida = PartidaUsuario.objects.filter(usuario=request.user).first()
-        
-        # Comprobamos si la partida existe y si tiene un archivo guardado
-        if partida and hasattr(partida, 'archivo_save') and partida.archivo_save:
-            try:
-                # Intentamos leer el archivo binario
-                archivo_bytes = partida.archivo_save.read()
-                if archivo_bytes:
-                    return HttpResponse(archivo_bytes, content_type='application/octet-stream')
-            except Exception:
-                pass # Si el fichero físico no está en disco, pasa a modo vacío
-        
-        # Si no hay partida o archivo, devolvemos un 404 limpio para que el JS sepa que empieza de cero
-        return HttpResponseNotFound('No hay partida previa')
-    except Exception as e:
-        # Si hay cualquier error de base de datos, devolvemos 404 en lugar de un error 500 para no romper la consola
-        return HttpResponseNotFound('Error al cargar partida')
+        with partida.archivo_save.open('rb') as fichero:
+            contenido = json.loads(fichero.read().decode('utf-8'))
+        archivos = contenido['archivos']
+        if not isinstance(archivos, list):
+            raise ValueError('El campo "archivos" no es una lista.')
+    except (OSError, ValueError, KeyError, TypeError, UnicodeDecodeError):
+        return _error('No se ha podido leer tu partida guardada.',
+                      codigo='instantanea_ilegible', status=503)
+
+    return JsonResponse({**_estado(partida),
+                         'formato': FORMATO_SNAPSHOT,
+                         'archivos': archivos})
+
+
+def _leer_snapshot_de_peticion(request):
+    """Acepta tanto application/json como el FormData de sendBeacon.
+
+    sendBeacon no permite cabeceras, así que en la ruta de descarga de página
+    el cliente manda multipart con csrfmiddlewaretoken + snapshot.
+    """
+    tipo = (request.content_type or '').split(';')[0].strip()
+
+    if tipo == 'application/json':
+        if len(request.body) > MAX_BYTES_PETICION:
+            raise ValueError('La partida enviada es demasiado grande.')
+        return json.loads(request.body.decode('utf-8'))
+
+    crudo = request.POST.get('snapshot')
+    if crudo is None:
+        raise ValueError('Falta el campo "snapshot".')
+    if len(crudo) > MAX_BYTES_PETICION:
+        raise ValueError('La partida enviada es demasiado grande.')
+    return json.loads(crudo)
+
+
+def _validar_archivos(archivos):
+    """Devuelve [(zona, nombre, bytes)] o lanza ValueError con el motivo."""
+    if not isinstance(archivos, list):
+        raise ValueError('"archivos" debe ser una lista.')
+    if len(archivos) > MAX_ARCHIVOS:
+        raise ValueError(f'Demasiados ficheros de guardado (máx. {MAX_ARCHIVOS}).')
+
+    validados = []
+    total = 0
+    vistos = set()
+
+    for entrada in archivos:
+        if not isinstance(entrada, dict):
+            raise ValueError('Cada entrada de "archivos" debe ser un objeto.')
+
+        # Las instantáneas antiguas no llevaban zona: eran todas de "saves".
+        zona = entrada.get('zona') or 'saves'
+        if zona not in ZONAS_VALIDAS:
+            raise ValueError(f'Zona de guardado desconocida: {zona!r}')
+
+        nombre = entrada.get('nombre')
+        if not _nombre_permitido(zona, nombre):
+            raise ValueError(f'Nombre de fichero no permitido: {zona}/{nombre!r}')
+        if (zona, nombre) in vistos:
+            raise ValueError(f'Fichero duplicado: {zona}/{nombre!r}')
+        vistos.add((zona, nombre))
+
+        try:
+            datos = base64.b64decode(entrada.get('datos') or '', validate=True)
+        except (binascii.Error, ValueError):
+            raise ValueError(f'Los datos de {nombre!r} no son base64 válido.')
+
+        if not datos:
+            raise ValueError(f'El fichero {nombre!r} está vacío.')
+        if len(datos) > MAX_BYTES_ARCHIVO:
+            raise ValueError(f'El fichero {nombre!r} supera el tamaño máximo.')
+
+        total += len(datos)
+        if total > MAX_BYTES_TOTAL:
+            raise ValueError('La partida supera el tamaño máximo por cuenta.')
+
+        validados.append((zona, nombre, datos))
+
+    if not validados:
+        raise ValueError('No se ha enviado ningún fichero de guardado.')
+
+    return validados, total
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def guardar_partida(request):
+    """Guarda la instantánea del directorio de saves que manda el navegador."""
+    try:
+        cuerpo = _leer_snapshot_de_peticion(request)
+    except RequestDataTooBig:
+        # Django corta la lectura antes de que se pueda validar nada; sin este
+        # caso el juego recibiría una página de error HTML en vez de JSON.
+        return _error('La partida enviada es demasiado grande.',
+                      codigo='demasiado_grande', status=413)
+    except (ValueError, UnicodeDecodeError) as exc:
+        return _error(str(exc) or 'Cuerpo de la petición no válido.')
+
+    if not isinstance(cuerpo, dict):
+        return _error('El cuerpo debe ser un objeto JSON.')
+
+    try:
+        validados, total = _validar_archivos(cuerpo.get('archivos'))
+    except ValueError as exc:
+        return _error(str(exc), codigo='snapshot_invalido')
+
+    # Se vuelve a serializar a partir de lo validado: así nunca se escribe en
+    # disco nada que no haya pasado por los controles de arriba.
+    normalizado = {
+        'formato': FORMATO_SNAPSHOT,
+        'archivos': [
+            {'zona': zona,
+             'nombre': nombre,
+             'datos': base64.b64encode(datos).decode('ascii')}
+            for zona, nombre, datos in validados
+        ],
+    }
+    payload = json.dumps(normalizado, separators=(',', ':')).encode('utf-8')
+
+    with transaction.atomic():
+        partida = (PartidaUsuario.objects
+                   .select_for_update()
+                   .get_or_create(usuario=request.user)[0])
+        if partida.archivo_save:
+            partida.archivo_save.delete(save=False)
+        partida.archivo_save.save(
+            'partida.json', ContentFile(payload), save=False
+        )
+        partida.num_archivos = len(validados)
+        partida.tamano_bytes = total
+        partida.version += 1
+        partida.save()
+
+    return JsonResponse(_estado(partida))
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def reiniciar_partida(request):
+    """Borra el progreso del usuario para empezar la historia de nuevo."""
+    partida, _ = PartidaUsuario.objects.get_or_create(usuario=request.user)
+    partida.borrar_progreso()
+    return JsonResponse(_estado(partida))

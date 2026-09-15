@@ -1,83 +1,132 @@
 {% extends 'juego_app/base.html' %}
+{% load static %}
 
 {% block title %} Juego - TFG Novela Visual {% endblock %}
 
 {% block content %}
 
-    <h2> Tu aventura </h2>
+    <h2>Tu aventura</h2>
 
-    <!-- Contenedor del juego de Ren'Py en el Iframe -->
-    <div style="display: flex; justify-content: center; margin-top: 10px;">
-        <iframe id="game_frame"
-                src="{% load static %}{% static 'juego_vn/TFG_Videojuego-1.0-web/index.html' %}" 
-                width="960" 
-                height="600" 
-                style="border: none; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.5);">
-        </iframe>
+    <!-- Indicador del guardado automático. Es sólo informativo: el jugador no
+         tiene que hacer nada para que su progreso se guarde. -->
+    <div class="barra-partida">
+        <span id="estado-partida" class="estado estado-cargando">
+            Cargando tu partida...
+        </span>
     </div>
 
-    <!-- Script de sincronización con Django -->
+    <!-- Contenedor del juego de Ren'Py en el iframe -->
+    <div class="marco-juego">
+        <iframe id="game_frame"
+                src="{% static 'juego_vn/TFG_Videojuego-1.0-web/index.html' %}"
+                width="960"
+                height="600"
+                title="TFG Novela Visual"></iframe>
+    </div>
+
+    <p class="aviso-partida">
+        Tu progreso se guarda solo y va ligado a tu cuenta: puedes cerrar la
+        pestaña y seguir desde otro ordenador donde lo dejaste.
+    </p>
+
+    <style>
+        .barra-partida {
+            max-width: 960px;
+            margin: 0 auto 10px auto;
+            padding: 8px 14px;
+            background-color: #3b3b3b;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: left;
+        }
+        .estado::before {
+            content: '';
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            margin-right: 8px;
+            border-radius: 50%;
+            vertical-align: middle;
+            background-color: currentColor;
+        }
+        .estado-cargando  { color: #bdbdbd; }
+        .estado-guardando { color: #ffc107; }
+        .estado-guardado  { color: #4caf50; }
+        .estado-error     { color: #e74c3c; }
+        .marco-juego {
+            display: flex;
+            justify-content: center;
+        }
+        .marco-juego iframe {
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+            max-width: 100%;
+        }
+        .aviso-partida {
+            max-width: 960px;
+            margin: 14px auto 0 auto;
+            color: #bdbdbd;
+            font-size: 13px;
+        }
+    </style>
+
     <script>
-        const iframe = document.getElementById('game_frame');
+    (function () {
+        'use strict';
 
-        // 1. CARGAR PARTIDA AL ENTRAR A LA WEB
-        window.addEventListener('DOMContentLoaded', function() {
-            fetch("{% url 'cargar_partida' %}")
-                .then(response => {
-                    if (response.ok) {
-                        return response.blob();
-                    }
-                    throw new Error('No hay partida guardada previa.');
-                })
-                .then(blob => {
-                    console.log("Partida encontrada en el servidor. Enviándola al juego...");
-                    
-                    // Esperamos a que el iframe cargue y le enviamos la partida en un mensaje seguro
-                    iframe.onload = function() {
-                        iframe.contentWindow.postMessage({
-                            type: 'LOAD_SAVE',
-                            saveBlob: blob
-                        }, '*');
-                    };
-                })
-                .catch(error => {
-                    console.log(error.message);
-                });
-        });
+        var estado = document.getElementById('estado-partida');
 
-        // 2. RECIBIR MENSAJES DE GUARDADO DESDE EL IFRAME
-        window.addEventListener('message', function(event) {
-            // Asegurarnos de que el mensaje viene del juego
-            if (event.data && event.data.type === 'AUTO_SAVE') {
-                console.log("Recibida solicitud de guardado desde el juego. Subiendo a Django...");
-                
-                let formData = new FormData();
-                formData.append('save_file', event.data.saveFile); // El archivo binario de la partida
+        function pintar(clase, texto) {
+            estado.className = 'estado estado-' + clase;
+            estado.textContent = texto;
+        }
 
-                enviarGuardadoAlServidor(formData);
+        function hora(iso) {
+            if (!iso) {
+                return '';
             }
-        });
-
-        // 3. FUNCIÓN GENÉRICA PARA ENVIAR A DJANGO (La tuya, intacta)
-        function enviarGuardadoAlServidor(formData) {
-            // Obtenemos el token CSRF si Django lo requiere para peticiones POST de formularios/archivos
-            let csrftoken = document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
-
-            fetch("{% url 'guardar_partida' %}", {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': csrftoken
-                },
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                console.log("Sincronización con Django:", data.message);
-            })
-            .catch(error => {
-                console.error("Error al guardar la partida en el servidor:", error);
+            var fecha = new Date(iso);
+            return isNaN(fecha) ? '' : ' a las ' + fecha.toLocaleTimeString('es-ES', {
+                hour: '2-digit', minute: '2-digit'
             });
         }
+
+        // El iframe del juego informa de cada paso de la sincronización.
+        window.addEventListener('message', function (evento) {
+            if (evento.origin !== window.location.origin) {
+                return;
+            }
+            var datos = evento.data || {};
+            if (datos.fuente !== 'tfg-partida') {
+                return;
+            }
+
+            switch (datos.estado) {
+                case 'cargando':
+                    pintar('cargando', 'Cargando tu partida...');
+                    break;
+                case 'restaurado':
+                    pintar('guardado', 'Partida recuperada: continúas donde lo dejaste.');
+                    break;
+                case 'sin-progreso':
+                    pintar('cargando', 'Partida nueva: tu progreso se guardará solo.');
+                    break;
+                case 'guardando':
+                    pintar('guardando', 'Guardando progreso...');
+                    break;
+                case 'guardado':
+                    pintar('guardado', 'Progreso guardado en tu cuenta' + hora(datos.cuando) + '.');
+                    break;
+                case 'sin-sesion':
+                    pintar('error', 'Tu sesión ha caducado: vuelve a iniciar sesión para guardar.');
+                    break;
+                case 'error':
+                    pintar('error', datos.mensaje || 'Problema al guardar tu progreso.');
+                    break;
+            }
+        });
+    })();
     </script>
 
 {% endblock %}

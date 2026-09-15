@@ -1,0 +1,733 @@
+/* =========================================================================
+ * sync_partida.js
+ *
+ * Enlaza el directorio de guardado de la build web de Ren'Py con la cuenta
+ * del usuario en Django, al estilo de Eldarya o Corazón de Melón: el jugador
+ * entra, continúa donde lo dejó y su progreso viaja con la cuenta, no con el
+ * navegador.
+ *
+ * Cómo funciona
+ * -------------
+ * La build web de Ren'Py monta un sistema de ficheros IDBFS (respaldado por
+ * IndexedDB) en /home/web_user/.renpy y escribe ahí las ranuras de guardado.
+ * Este script:
+ *
+ *   1. Antes de arrancar el motor, pide la instantánea del servidor.
+ *   2. En Module.onRuntimeInitialized (cuando IDBFS ya está montado y
+ *      sincronizado, pero antes de que corra main()) vuelca esos ficheros en
+ *      el sistema de ficheros virtual, de modo que Ren'Py los ve al escanear.
+ *   3. Mientras se juega, vigila el directorio de guardado y sube al servidor
+ *      cada cambio que produce el autoguardado de Ren'Py.
+ *
+ * Este fichero debe cargarse desde el index.html de la build ANTES de
+ * renpy-pre.js / renpy.js. Ver la sección "Arranque" al final.
+ * ========================================================================= */
+
+(function () {
+    'use strict';
+
+    // --------------------------------------------------------------------- //
+    // Configuración
+    // --------------------------------------------------------------------- //
+
+    var personalizada = window.CONFIG_PARTIDA || {};
+
+    var CONFIG = {
+        // Debe coincidir con config.save_directory de game/options.rpy.
+        directorioGuardado: personalizada.directorioGuardado
+            || 'TFG_Videojuego-1783588861',
+        raizRenpy: '/home/web_user/.renpy',
+
+        urlCargar: personalizada.urlCargar || '/api/partida/cargar/',
+        urlGuardar: personalizada.urlGuardar || '/api/partida/guardar/',
+
+        // Cada cuánto se mira si Ren'Py ha tocado el directorio de guardado.
+        msVigilancia: 1500,
+        // Espera tras detectar un cambio, para agrupar escrituras seguidas.
+        msAgrupacion: 700,
+        // Tiempo mínimo entre dos subidas al servidor.
+        msEntreSubidas: 2000,
+        // Reintentos de una subida fallida antes de rendirse.
+        reintentos: 3,
+    };
+
+    var CLAVE_PROPIETARIO = 'tfg_partida_propietario';
+
+    // --------------------------------------------------------------------- //
+    // Utilidades
+    // --------------------------------------------------------------------- //
+
+    function log() {
+        var args = Array.prototype.slice.call(arguments);
+        args.unshift('[partida]');
+        console.log.apply(console, args);
+    }
+
+    function obtenerCookie(nombre) {
+        if (!document.cookie) {
+            return null;
+        }
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = cookies[i].trim();
+            if (cookie.indexOf(nombre + '=') === 0) {
+                return decodeURIComponent(cookie.substring(nombre.length + 1));
+            }
+        }
+        return null;
+    }
+
+    /** Avisa a la página que contiene el iframe para que pinte el indicador. */
+    function avisarPagina(estado, extra) {
+        var mensaje = { fuente: 'tfg-partida', estado: estado };
+        for (var clave in (extra || {})) {
+            if (Object.prototype.hasOwnProperty.call(extra, clave)) {
+                mensaje[clave] = extra[clave];
+            }
+        }
+        try {
+            window.parent.postMessage(mensaje, window.location.origin);
+        } catch (error) {
+            /* La página contenedora no está disponible: no es crítico. */
+        }
+    }
+
+    function aBase64(bytes) {
+        var binario = '';
+        var trozo = 0x8000;
+        for (var i = 0; i < bytes.length; i += trozo) {
+            binario += String.fromCharCode.apply(
+                null, bytes.subarray(i, i + trozo)
+            );
+        }
+        return btoa(binario);
+    }
+
+    function desdeBase64(texto) {
+        var binario = atob(texto);
+        var bytes = new Uint8Array(binario.length);
+        for (var i = 0; i < binario.length; i++) {
+            bytes[i] = binario.charCodeAt(i);
+        }
+        return bytes;
+    }
+
+    /** Hash FNV-1a: sirve para no subir dos veces el mismo contenido. */
+    function huella(texto) {
+        var h = 0x811c9dc5;
+        for (var i = 0; i < texto.length; i++) {
+            h ^= texto.charCodeAt(i);
+            h = (h + (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) >>> 0;
+        }
+        return h.toString(16);
+    }
+
+    function leerAlmacen(clave) {
+        try {
+            return window.localStorage.getItem(clave);
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function escribirAlmacen(clave, valor) {
+        try {
+            window.localStorage.setItem(clave, valor);
+        } catch (error) {
+            /* Modo incógnito o almacenamiento lleno: se puede seguir jugando. */
+        }
+    }
+
+    // --------------------------------------------------------------------- //
+    // Acceso al sistema de ficheros de Emscripten
+    // --------------------------------------------------------------------- //
+
+    function fs() {
+        return (window.Module && window.Module.FS) || window.FS || null;
+    }
+
+    /**
+     * Las dos carpetas que hay que sincronizar dentro del IDBFS de Ren'Py:
+     *
+     *  - "saves":  ~/.renpy/<config.save_directory>, con las ranuras de
+     *    guardado y el fichero "persistent".
+     *  - "tokens": ~/.renpy/tokens, con la clave con la que Ren'Py firma esos
+     *    ficheros. Si la clave no viaja con la cuenta, al entrar desde otro
+     *    navegador la firma no cuadra y Ren'Py descarta "persistent" en
+     *    silencio (ver load_persistent en renpy/persistent.py), con lo que el
+     *    jugador perdería lo que llevara desbloqueado.
+     */
+    var ZONAS = ['saves', 'tokens'];
+
+    function rutaZona(zona) {
+        if (zona === 'tokens') {
+            return CONFIG.raizRenpy + '/tokens';
+        }
+        return CONFIG.raizRenpy + '/' + CONFIG.directorioGuardado;
+    }
+
+    /**
+     * ¿Es un fichero que tiene sentido sincronizar?
+     *
+     * Sí: las ranuras de guardado (auto-1-LT1.save, 1-1-LT1.save, quick-...),
+     * "persistent" y la clave de firma.
+     * No: los _tracesave-*.save de depuración ni navigation.json, que sólo
+     * interesan al editor de Ren'Py.
+     */
+    function esSincronizable(zona, nombre) {
+        if (zona === 'tokens') {
+            return nombre === 'security_keys.txt';
+        }
+        if (nombre === 'persistent') {
+            return true;
+        }
+        return /\.save$/.test(nombre) && nombre.charAt(0) !== '_';
+    }
+
+    function crearZona(zona) {
+        var sistema = fs();
+        var ruta = rutaZona(zona);
+        if (sistema.analyzePath(ruta).exists) {
+            return;
+        }
+        if (typeof sistema.mkdirTree === 'function') {
+            sistema.mkdirTree(ruta);
+            return;
+        }
+        var partes = ruta.split('/').filter(Boolean);
+        var acumulada = '';
+        for (var i = 0; i < partes.length; i++) {
+            acumulada += '/' + partes[i];
+            if (!sistema.analyzePath(acumulada).exists) {
+                sistema.mkdir(acumulada);
+            }
+        }
+    }
+
+    /**
+     * Todo lo sincronizable que hay ahora mismo en el navegador, como
+     * [{zona, nombre, ruta}]. El orden (zona, y dentro nombre alfabético) es
+     * siempre el mismo: así la huella del contenido es comparable con la que
+     * devuelve el servidor y no se re-suben instantáneas idénticas.
+     */
+    function listarSincronizables() {
+        var sistema = fs();
+        if (!sistema) {
+            return [];
+        }
+
+        var encontrados = [];
+        ZONAS.forEach(function (zona) {
+            var ruta = rutaZona(zona);
+            if (!sistema.analyzePath(ruta).exists) {
+                return;
+            }
+            sistema.readdir(ruta).sort().forEach(function (nombre) {
+                if (nombre === '.' || nombre === '..') {
+                    return;
+                }
+                if (esSincronizable(zona, nombre)) {
+                    encontrados.push({
+                        zona: zona,
+                        nombre: nombre,
+                        ruta: ruta + '/' + nombre
+                    });
+                }
+            });
+        });
+        return encontrados;
+    }
+
+    var volcadoEnCurso = false;
+    var volcadoPendiente = false;
+
+    /**
+     * Vuelca el sistema de ficheros virtual a IndexedDB, si se puede.
+     *
+     * Emscripten avisa por consola ("N FS.syncfs operations in flight at
+     * once") cuando se solapan varios volcados, y Ren'Py ya hace los suyos
+     * por su cuenta. Aquí se deja como mucho uno en vuelo y se encola el
+     * siguiente, para no añadir ruido ni trabajo de más.
+     */
+    function persistirEnNavegador() {
+        var sistema = fs();
+        if (!sistema || typeof sistema.syncfs !== 'function') {
+            return;
+        }
+
+        if (volcadoEnCurso) {
+            volcadoPendiente = true;
+            return;
+        }
+
+        volcadoEnCurso = true;
+        try {
+            sistema.syncfs(false, function () {
+                volcadoEnCurso = false;
+                if (volcadoPendiente) {
+                    volcadoPendiente = false;
+                    persistirEnNavegador();
+                }
+            });
+        } catch (error) {
+            // Sin IDBFS montado todavía: se sincronizará más adelante.
+            volcadoEnCurso = false;
+        }
+    }
+
+    /** Firma barata: zona, nombre, tamaño y fecha de cada fichero. */
+    function firmaDirectorio() {
+        var sistema = fs();
+        if (!sistema) {
+            return '';
+        }
+        var partes = [];
+        listarSincronizables().forEach(function (archivo) {
+            try {
+                var info = sistema.stat(archivo.ruta);
+                partes.push(archivo.zona + '/' + archivo.nombre + ':' +
+                            info.size + ':' + new Date(info.mtime).getTime());
+            } catch (error) {
+                /* El fichero ha desaparecido entre readdir y stat. */
+            }
+        });
+        return partes.join('|');
+    }
+
+    /** Lee lo guardado en el navegador y lo convierte en instantánea enviable. */
+    function construirInstantanea() {
+        var sistema = fs();
+        var archivos = [];
+
+        listarSincronizables().forEach(function (archivo) {
+            try {
+                archivos.push({
+                    zona: archivo.zona,
+                    nombre: archivo.nombre,
+                    datos: aBase64(sistema.readFile(archivo.ruta))
+                });
+            } catch (error) {
+                log('No se ha podido leer', archivo.ruta, error);
+            }
+        });
+
+        return { formato: 1, archivos: archivos };
+    }
+
+    /**
+     * Escribe la instantánea del servidor en el sistema de ficheros virtual.
+     * Para las ranuras de guardado manda el servidor: las que no aparecen en
+     * la instantánea se borran, de modo que un reinicio hecho en otro
+     * dispositivo no "reviva" aquí. La clave de firma sólo se sobrescribe, no
+     * se borra: perderla dejaría ilegible el "persistent" que la acompaña.
+     */
+    function restaurarInstantanea(archivos) {
+        var sistema = fs();
+
+        ZONAS.forEach(crearZona);
+
+        var esperados = {};
+        archivos.forEach(function (archivo) {
+            esperados[(archivo.zona || 'saves') + '/' + archivo.nombre] = true;
+        });
+
+        listarSincronizables().forEach(function (archivo) {
+            if (archivo.zona === 'tokens') {
+                return;
+            }
+            if (!esperados[archivo.zona + '/' + archivo.nombre]) {
+                try {
+                    sistema.unlink(archivo.ruta);
+                } catch (error) {
+                    log('No se ha podido borrar el guardado obsoleto', archivo.ruta);
+                }
+            }
+        });
+
+        var escritos = 0;
+        archivos.forEach(function (archivo) {
+            var ruta = rutaZona(archivo.zona || 'saves') + '/' + archivo.nombre;
+            try {
+                sistema.writeFile(ruta, desdeBase64(archivo.datos));
+                escritos++;
+            } catch (error) {
+                log('No se ha podido restaurar', ruta, error);
+            }
+        });
+
+        // Persistir en IndexedDB es opcional (el servidor es la fuente de
+        // verdad), pero evita perder la partida si la red cae a mitad.
+        persistirEnNavegador();
+
+        return escritos;
+    }
+
+    /** Deja el navegador como recién estrenado: ni guardados ni clave. */
+    function vaciarGuardadosLocales() {
+        var sistema = fs();
+        if (!sistema) {
+            return;
+        }
+        listarSincronizables().forEach(function (archivo) {
+            try {
+                sistema.unlink(archivo.ruta);
+            } catch (error) {
+                /* Ya no existe. */
+            }
+        });
+        persistirEnNavegador();
+    }
+
+    // --------------------------------------------------------------------- //
+    // Estado del sincronizador
+    // --------------------------------------------------------------------- //
+
+    var sesionValida = true;      // pasa a false si el servidor responde 401
+    var ultimaHuella = null;      // contenido de la última subida aceptada
+    var ultimaFirma = null;       // firma del directorio ya procesada
+    var subidaEnCurso = false;
+    var subidaPendiente = false;
+    var quedaTrabajoSinSubir = false;  // una subida falló y hay que reintentar
+    var momentoUltimaSubida = 0;
+    var temporizadorAgrupacion = null;
+
+    // --------------------------------------------------------------------- //
+    // Descarga del progreso
+    // --------------------------------------------------------------------- //
+
+    function descargarProgreso() {
+        return fetch(CONFIG.urlCargar, {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json' },
+            cache: 'no-store',
+        }).then(function (respuesta) {
+            if (respuesta.status === 401) {
+                sesionValida = false;
+                avisarPagina('sin-sesion');
+                return null;
+            }
+            if (!respuesta.ok || respuesta.redirected) {
+                throw new Error('HTTP ' + respuesta.status);
+            }
+            return respuesta.json();
+        }).catch(function (error) {
+            log('No se ha podido descargar el progreso:', error.message);
+            avisarPagina('error', { mensaje: 'No se ha podido cargar tu partida.' });
+            return null;
+        });
+    }
+
+    // --------------------------------------------------------------------- //
+    // Subida del progreso
+    // --------------------------------------------------------------------- //
+
+    function subirInstantanea(instantanea, intento) {
+        intento = intento || 1;
+
+        return fetch(CONFIG.urlGuardar, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': obtenerCookie('csrftoken') || '',
+            },
+            body: JSON.stringify(instantanea),
+        }).then(function (respuesta) {
+            if (respuesta.status === 401) {
+                sesionValida = false;
+                avisarPagina('sin-sesion');
+                return null;
+            }
+            if (!respuesta.ok || respuesta.redirected) {
+                throw new Error('HTTP ' + respuesta.status);
+            }
+            return respuesta.json();
+        }).catch(function (error) {
+            if (!sesionValida) {
+                return null;
+            }
+            if (intento < CONFIG.reintentos) {
+                var espera = 1000 * Math.pow(2, intento - 1);
+                return new Promise(function (resolver) {
+                    setTimeout(resolver, espera);
+                }).then(function () {
+                    return subirInstantanea(instantanea, intento + 1);
+                });
+            }
+            log('Subida fallida definitivamente:', error.message);
+            avisarPagina('error', {
+                mensaje: 'No se ha podido guardar tu progreso. Reintentando...',
+            });
+            return null;
+        });
+    }
+
+    function sincronizarAhora() {
+        if (!sesionValida || !fs()) {
+            return;
+        }
+
+        if (subidaEnCurso) {
+            subidaPendiente = true;
+            return;
+        }
+
+        var desde = Date.now() - momentoUltimaSubida;
+        if (desde < CONFIG.msEntreSubidas) {
+            subidaPendiente = true;
+            setTimeout(function () {
+                if (subidaPendiente) {
+                    subidaPendiente = false;
+                    sincronizarAhora();
+                }
+            }, CONFIG.msEntreSubidas - desde);
+            return;
+        }
+
+        var instantanea = construirInstantanea();
+        if (!instantanea.archivos.length) {
+            return;   // Ren'Py todavía no ha escrito nada.
+        }
+
+        var serializada = JSON.stringify(instantanea);
+        var huellaActual = huella(serializada);
+        if (huellaActual === ultimaHuella) {
+            return;   // Nada ha cambiado de verdad.
+        }
+
+        subidaEnCurso = true;
+        momentoUltimaSubida = Date.now();
+        avisarPagina('guardando');
+
+        subirInstantanea(instantanea).then(function (estado) {
+            subidaEnCurso = false;
+
+            if (estado && estado.ok) {
+                ultimaHuella = huellaActual;
+                quedaTrabajoSinSubir = false;
+                avisarPagina('guardado', {
+                    version: estado.version,
+                    cuando: estado.ultima_actualizacion,
+                    archivos: estado.num_archivos,
+                });
+            } else if (sesionValida) {
+                // No se ha podido guardar. Como ultimaHuella no se ha tocado,
+                // la vigilancia volverá a intentarlo en el próximo ciclo aunque
+                // el jugador no toque nada más.
+                quedaTrabajoSinSubir = true;
+            }
+
+            if (subidaPendiente) {
+                subidaPendiente = false;
+                sincronizarAhora();
+            }
+        });
+    }
+
+    /** Guardado de emergencia al cerrar o esconder la pestaña. */
+    function sincronizarConBeacon() {
+        if (!sesionValida || !fs() || !navigator.sendBeacon) {
+            return;
+        }
+
+        var instantanea = construirInstantanea();
+        if (!instantanea.archivos.length) {
+            return;
+        }
+
+        var serializada = JSON.stringify(instantanea);
+        if (huella(serializada) === ultimaHuella) {
+            return;
+        }
+
+        // sendBeacon no admite cabeceras, así que el token CSRF viaja como
+        // campo del formulario, que es la otra forma que acepta Django.
+        var formulario = new FormData();
+        formulario.append('csrfmiddlewaretoken', obtenerCookie('csrftoken') || '');
+        formulario.append('snapshot', serializada);
+        navigator.sendBeacon(CONFIG.urlGuardar, formulario);
+    }
+
+    // --------------------------------------------------------------------- //
+    // Vigilancia del directorio de guardado
+    // --------------------------------------------------------------------- //
+
+    function comprobarCambios() {
+        if (!sesionValida || !fs()) {
+            return;
+        }
+
+        var firma = firmaDirectorio();
+        if (!firma) {
+            return;
+        }
+        if (firma === ultimaFirma && !quedaTrabajoSinSubir) {
+            return;
+        }
+        ultimaFirma = firma;
+
+        clearTimeout(temporizadorAgrupacion);
+        temporizadorAgrupacion = setTimeout(sincronizarAhora, CONFIG.msAgrupacion);
+    }
+
+    function arrancarVigilancia() {
+        setInterval(comprobarCambios, CONFIG.msVigilancia);
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'hidden') {
+                sincronizarConBeacon();
+            } else {
+                comprobarCambios();
+            }
+        });
+
+        window.addEventListener('pagehide', sincronizarConBeacon);
+    }
+
+    // --------------------------------------------------------------------- //
+    // Arranque
+    // --------------------------------------------------------------------- //
+
+    /**
+     * Decide qué hacer con lo que hay en el navegador según lo que diga el
+     * servidor. El servidor manda siempre que la respuesta sea válida.
+     */
+    function aplicarProgreso(progreso) {
+        if (!progreso) {
+            // La sesión ha caducado o la API no ha respondido. No se toca nada
+            // de lo que haya en el navegador: borrarlo sería perder progreso
+            // por un fallo de red.
+            log('Sin respuesta del servidor: se juega con lo que haya en local.');
+            return;
+        }
+
+        var archivos = progreso.archivos || [];
+        var version = progreso.version || 0;
+        var usuario = String(progreso.usuario_id);
+        var propietarioPrevio = leerAlmacen(CLAVE_PROPIETARIO);
+
+        // Otro usuario jugó antes en este mismo navegador: su partida no debe
+        // colarse en la cuenta actual.
+        if (usuario && propietarioPrevio && propietarioPrevio !== usuario) {
+            log('El navegador tenía guardados de otra cuenta: se descartan.');
+            vaciarGuardadosLocales();
+        }
+        if (usuario) {
+            escribirAlmacen(CLAVE_PROPIETARIO, usuario);
+        }
+
+        if (archivos.length) {
+            var escritos = restaurarInstantanea(archivos);
+            ultimaHuella = huella(JSON.stringify({
+                formato: 1,
+                archivos: archivos,
+            }));
+            log('Progreso restaurado desde el servidor:', escritos, 'fichero(s).');
+            avisarPagina('restaurado', {
+                archivos: escritos,
+                version: version,
+                cuando: progreso.ultima_actualizacion,
+            });
+            return;
+        }
+
+        if (version > 0) {
+            // La cuenta tuvo progreso y se reinició: hay que limpiar el
+            // navegador para que la historia empiece de verdad desde cero.
+            vaciarGuardadosLocales();
+            log('La cuenta no tiene progreso (reiniciado): empezando de cero.');
+        } else {
+            // Cuenta nueva. Si hubiese guardados locales de esta misma cuenta,
+            // la vigilancia los subirá en cuanto detecte el directorio.
+            log('Cuenta sin progreso previo: se empezará una partida nueva.');
+        }
+        avisarPagina('sin-progreso');
+    }
+
+    function engancharEmscripten(progreso) {
+        window.Module = window.Module || {};
+
+        var anterior = window.Module.onRuntimeInitialized;
+
+        // onRuntimeInitialized se ejecuta cuando IDBFS ya está montado y
+        // volcado desde IndexedDB, pero justo antes de que arranque main().
+        // Es el único punto en el que se puede escribir en el directorio de
+        // guardado sin que Ren'Py lo pise ni lo lea antes de tiempo.
+        window.Module.onRuntimeInitialized = function () {
+            try {
+                aplicarProgreso(progreso);
+            } catch (error) {
+                console.error('[partida] Error restaurando el progreso:', error);
+                avisarPagina('error', {
+                    mensaje: 'No se ha podido restaurar tu partida.',
+                });
+            }
+
+            arrancarVigilancia();
+
+            if (typeof anterior === 'function') {
+                anterior();
+            }
+        };
+    }
+
+    /**
+     * Carga el motor de Ren'Py reproduciendo el orden del index.html original:
+     * renpy-pre.js primero y renpy.js después.
+     *
+     * El orden no es un detalle: renpy-pre.js es quien deja preparado
+     * Module.preRun con el montaje de IDBFS. Si renpy.js se ejecutase antes,
+     * se crearía su propio Module sin ese montaje y el juego no podría
+     * guardar. Los <script> creados desde JavaScript son async por defecto y
+     * no respetan el orden de inserción, así que hay que encadenarlos a mano.
+     */
+    function cargarMotor() {
+        var pre = document.createElement('script');
+        pre.async = false;
+        pre.src = 'renpy-pre.js';
+
+        pre.onload = function () {
+            var principal = document.createElement('script');
+            principal.async = true;
+            principal.src = 'renpy.js';
+            document.body.appendChild(principal);
+        };
+
+        pre.onerror = function () {
+            console.error('[partida] No se ha podido cargar renpy-pre.js');
+            avisarPagina('error', {
+                mensaje: 'No se ha podido cargar el juego. Recarga la página.',
+            });
+        };
+
+        document.body.appendChild(pre);
+    }
+
+    avisarPagina('cargando');
+
+    // Primero el progreso, después el motor: así el enganche a
+    // onRuntimeInitialized ya tiene los ficheros en memoria y no hay carreras.
+    descargarProgreso()
+        .then(engancharEmscripten)
+        .catch(function (error) {
+            console.error('[partida] Fallo al preparar la sincronización:', error);
+        })
+        .then(cargarMotor);
+
+    // Expuesto para depurar desde la consola del navegador.
+    window.partidaSync = {
+        config: CONFIG,
+        estado: function () {
+            return {
+                sesionValida: sesionValida,
+                archivos: listarSincronizables(),
+                ultimaHuella: ultimaHuella,
+            };
+        },
+        guardarYa: function () {
+            ultimaHuella = null;
+            sincronizarAhora();
+        },
+    };
+})();

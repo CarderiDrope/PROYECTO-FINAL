@@ -117,5 +117,14 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# El autoguardado manda el directorio de saves de Ren'Py en base64, lo que
+# infla los datos un tercio. El límite por defecto de Django (2,5 MB) se queda
+# corto y haría fallar la petición antes de que la vista pudiera validarla;
+# el tope real por cuenta lo aplica juego_app.views (MAX_BYTES_TOTAL).
+DATA_UPLOAD_MAX_MEMORY_SIZE = 24 * 1024 * 1024
+
 LOGIN_REDIRECT_URL = '/'  # Redirige al juego después del inicio de sesión
 LOGOUT_REDIRECT_URL = '/accounts/login/'  # Redirige a la página de inicio de sesión después del cierre de sesión

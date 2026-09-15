@@ -256,10 +256,17 @@ style choice_button_text is default:
             #textbutton _("Prefs.") action ShowMenu('preferences')
 
 
-## Este código asegura que la pantalla 'quick_menu' se muestra en el juego,
-## mientras el jugador no haya escondido explícitamente la interfaz.
-init python:
-    config.overlay_screens.append("quick_menu")
+## Este código aseguraba que la pantalla 'quick_menu' se mostrase en el juego,
+## mientras el jugador no hubiera escondido explícitamente la interfaz.
+##
+## Está desactivado a propósito, porque el menú rápido (Atrás, Guardar, Cargar,
+## Prefs...) no debe estar disponible en la web: del progreso se encarga la
+## propia página. La pantalla de arriba ya estaba comentada, así que dejar
+## activo este registro hacía que Ren'Py intentase mostrar una pantalla
+## inexistente y reventase con "Screen 'quick_menu' is not known" en cuanto la
+## partida corría en el contexto del juego.
+#init python:
+#    config.overlay_screens.append("quick_menu")
 
 default quick_menu = True
 
