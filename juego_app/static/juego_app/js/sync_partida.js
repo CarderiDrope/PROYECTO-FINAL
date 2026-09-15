@@ -41,12 +41,17 @@
         urlCargar: personalizada.urlCargar || '/api/partida/cargar/',
         urlGuardar: personalizada.urlGuardar || '/api/partida/guardar/',
 
-        // Cada cuánto se mira si Ren'Py ha tocado el directorio de guardado.
-        msVigilancia: 1500,
-        // Espera tras detectar un cambio, para agrupar escrituras seguidas.
-        msAgrupacion: 700,
+        // Red de seguridad: cada cuánto se mira el directorio por si el aviso
+        // directo de Ren'Py (ver engancharAvisoDeGuardado) no llegase.
+        msVigilancia: 1000,
+        // Espera tras detectar un cambio, para agrupar escrituras seguidas:
+        // Ren'Py escribe la ranura y el "persistent" una detrás de otra.
+        msAgrupacion: 150,
         // Tiempo mínimo entre dos subidas al servidor.
-        msEntreSubidas: 2000,
+        msEntreSubidas: 500,
+        // A partir de aquí se avisa al jugador de que se está guardando. Si la
+        // subida acaba antes, no se enseña nada: el indicador no parpadea.
+        msAvisarGuardando: 400,
         // Reintentos de una subida fallida antes de rendirse.
         reintentos: 3,
     };
@@ -390,6 +395,7 @@
     var quedaTrabajoSinSubir = false;  // una subida falló y hay que reintentar
     var momentoUltimaSubida = 0;
     var temporizadorAgrupacion = null;
+    var temporizadorAvisoGuardando = null;
 
     // --------------------------------------------------------------------- //
     // Descarga del progreso
@@ -490,6 +496,11 @@
             return;   // Ren'Py todavía no ha escrito nada.
         }
 
+        // Se acaba de leer el directorio, así que se anota su firma. Da igual
+        // si hemos llegado por el aviso de Ren'Py o por el sondeo: el otro
+        // camino ya no volverá a disparar por este mismo cambio.
+        ultimaFirma = firmaDirectorio();
+
         var serializada = JSON.stringify(instantanea);
         var huellaActual = huella(serializada);
         if (huellaActual === ultimaHuella) {
@@ -498,10 +509,18 @@
 
         subidaEnCurso = true;
         momentoUltimaSubida = Date.now();
-        avisarPagina('guardando');
+
+        // Guardar es ahora cuestión de milisegundos, así que anunciarlo de
+        // inmediato sólo produciría un parpadeo constante en el indicador.
+        // Sólo se avisa si la subida se está alargando de verdad.
+        clearTimeout(temporizadorAvisoGuardando);
+        temporizadorAvisoGuardando = setTimeout(function () {
+            avisarPagina('guardando');
+        }, CONFIG.msAvisarGuardando);
 
         subirInstantanea(instantanea).then(function (estado) {
             subidaEnCurso = false;
+            clearTimeout(temporizadorAvisoGuardando);
 
             if (estado && estado.ok) {
                 ultimaHuella = huellaActual;
@@ -571,7 +590,55 @@
         temporizadorAgrupacion = setTimeout(sincronizarAhora, CONFIG.msAgrupacion);
     }
 
+    /**
+     * Engancha el aviso que da Ren'Py al guardar, para no depender del sondeo.
+     *
+     * Tras escribir una ranura, Ren'Py llama a FileLocation.sync(), que en la
+     * build web acaba ejecutando literalmente esto (está dentro de renpy.wasm):
+     *
+     *     FS.syncfs(false, function(err) { ... })
+     *
+     * Como ese código resuelve FS en el ámbito global en el momento de la
+     * llamada, basta con envolver FS.syncfs para enterarse en el acto de que
+     * hay algo nuevo que subir. Es la diferencia entre reaccionar en unos
+     * milisegundos o esperar al siguiente sondeo.
+     *
+     * El argumento distingue los dos sentidos: true vuelca DESDE IndexedDB
+     * (sólo ocurre al arrancar) y false vuelca HACIA IndexedDB, que es el que
+     * interesa.
+     */
+    function engancharAvisoDeGuardado() {
+        var sistema = fs();
+
+        if (!sistema || typeof sistema.syncfs !== 'function') {
+            return false;
+        }
+        if (sistema.__avisoPartidaEnganchado) {
+            return true;
+        }
+
+        var original = sistema.syncfs;
+
+        sistema.syncfs = function (poblar) {
+            if (poblar === false && !volcadoEnCurso) {
+                clearTimeout(temporizadorAgrupacion);
+                temporizadorAgrupacion = setTimeout(sincronizarAhora,
+                                                    CONFIG.msAgrupacion);
+            }
+            return original.apply(this, arguments);
+        };
+
+        sistema.__avisoPartidaEnganchado = true;
+        return true;
+    }
+
     function arrancarVigilancia() {
+        if (engancharAvisoDeGuardado()) {
+            log('Aviso de guardado enganchado: la subida es inmediata.');
+        } else {
+            log('No se ha podido enganchar el aviso: se usará sólo el sondeo.');
+        }
+
         setInterval(comprobarCambios, CONFIG.msVigilancia);
 
         document.addEventListener('visibilitychange', function () {
@@ -604,15 +671,39 @@
 
         var archivos = progreso.archivos || [];
         var version = progreso.version || 0;
-        var usuario = String(progreso.usuario_id);
         var propietarioPrevio = leerAlmacen(CLAVE_PROPIETARIO);
 
-        // Otro usuario jugó antes en este mismo navegador: su partida no debe
-        // colarse en la cuenta actual.
-        if (usuario && propietarioPrevio && propietarioPrevio !== usuario) {
-            log('El navegador tenía guardados de otra cuenta: se descartan.');
+        var usuario = null;
+        if (progreso.usuario_id !== undefined && progreso.usuario_id !== null) {
+            usuario = String(progreso.usuario_id);
+        }
+
+        // ¿Consta que los guardados que hay en el navegador son de esta misma
+        // cuenta?
+        //
+        // Sólo se dan por buenos si el propietario anotado coincide. Cualquier
+        // otra situación se trata como "no son míos" y se borran: que haya
+        // jugado otra cuenta, que no haya anotación porque los ficheros sean
+        // anteriores a este control, o que no se pueda leer el almacén.
+        //
+        // Es deliberado que falle de este lado. Quedarse con unos guardados
+        // ajenos mezcla las partidas de dos jugadores; borrarlos, como mucho,
+        // obliga a rehacer un tramo que el servidor no llegó a recibir.
+        var sonDeEstaCuenta = Boolean(usuario) &&
+                              Boolean(propietarioPrevio) &&
+                              propietarioPrevio === usuario;
+
+        if (!sonDeEstaCuenta) {
+            if (propietarioPrevio && usuario) {
+                log('El navegador tenía guardados de la cuenta', propietarioPrevio,
+                    'y ahora entra la', usuario + ': se descartan.');
+            } else {
+                log('No consta de qué cuenta son los guardados del navegador:',
+                    'se descartan y manda el servidor.');
+            }
             vaciarGuardadosLocales();
         }
+
         if (usuario) {
             escribirAlmacen(CLAVE_PROPIETARIO, usuario);
         }
@@ -638,9 +729,11 @@
             vaciarGuardadosLocales();
             log('La cuenta no tiene progreso (reiniciado): empezando de cero.');
         } else {
-            // Cuenta nueva. Si hubiese guardados locales de esta misma cuenta,
-            // la vigilancia los subirá en cuanto detecte el directorio.
-            log('Cuenta sin progreso previo: se empezará una partida nueva.');
+            // Cuenta nueva. Si a estas alturas queda algo en el navegador, es
+            // que consta que era de esta misma cuenta (si no, se habría
+            // borrado arriba): sería progreso que no llegó a subirse, así que
+            // se respeta y la vigilancia lo subirá enseguida.
+            log('Cuenta sin progreso en el servidor: partida nueva.');
         }
         avisarPagina('sin-progreso');
     }

@@ -53,6 +53,15 @@ define config.has_voice = True
 define config.autosave_on_choice = True
 define config.autosave_frequency = 1 # Guarda frecuentemente tras cada interacción
 
+## Una sola ranura de autoguardado, que se sobrescribe siempre.
+##
+## Por defecto Ren'Py usa 10 y las va rotando: al guardar corre auto-1 a
+## auto-2, auto-2 a auto-3... y deja el nuevo en auto-1 (ver cycle_saves en
+## renpy/loadsave.py). Aquí no interesa ese historial, porque el progreso lo
+## lleva la web; con el valor a 1 la rotación no se ejecuta y el autoguardado
+## sobrescribe siempre "auto-1".
+define config.autosave_slots = 1
+
 
 ## Para permitir al usuario probar el volumen de los canales de sonido o voz,
 ## descomenta la línea más abajo y ajústala a un sonido de ejemplo.

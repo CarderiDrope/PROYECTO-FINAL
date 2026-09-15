@@ -36,45 +36,56 @@ init python:
     # por eso se descartarán solos.
     config.save_json_callbacks.append(anotar_firma_del_guion)
 
-    def elegir_autoguardado():
-        """Devuelve (ranura, motivos_de_descarte).
+    # Con config.autosave_slots = 1 (ver options.rpy), Ren'Py sobrescribe
+    # siempre esta misma ranura y no crea ninguna más.
+    RANURA_AUTOGUARDADO = "auto-1"
 
-        La ranura es el autoguardado más reciente que se pueda reutilizar, o
-        None si no hay ninguno aprovechable. Ren'Py va rotando entre auto-1,
-        auto-2..., así que no basta con coger el primero.
+    def limpiar_ranuras_sobrantes():
+        """Deja el directorio de guardado con una única ranura.
+
+        Las builds anteriores usaban las 10 ranuras que Ren'Py trae por
+        defecto, así que puede haber auto-2, auto-5... de antes. Se borran
+        para que no se acumulen ni viajen al servidor en cada subida.
+        """
+        borradas = []
+
+        for ranura in renpy.list_saved_games(regexp=r"auto-\d+", fast=True):
+            if ranura == RANURA_AUTOGUARDADO:
+                continue
+            try:
+                renpy.unlink_save(ranura)
+                borradas.append(ranura)
+            except Exception:
+                pass
+
+        return borradas
+
+    def elegir_autoguardado():
+        """Devuelve (ranura, motivo_de_descarte) para continuar la partida.
+
+        Sólo se mira "auto-1". No se ordena por fecha de fichero a propósito:
+        la página web reescribe el directorio entero al restaurar la partida,
+        así que todas las ranuras acaban con la misma marca de tiempo y el
+        orden real se pierde. Mirar la fecha hacía que cada recarga eligiese
+        una ranura distinta y la partida apareciese en un punto diferente.
 
         Se descarta cualquier guardado hecho con otra versión del guión:
         intentar cargarlo dejaría al motor sin ningún punto al que volver, y
         ese fallo se produce dentro del rollback, donde ya no hay forma de
         recogerlo (el juego se caería con "The game exited unexpectedly").
         """
-        mejor = None
-        mejor_fecha = -1.0
-        descartes = []
-        firma = firma_del_guion()
+        try:
+            datos = renpy.slot_json(RANURA_AUTOGUARDADO)
+        except Exception as error:
+            return None, "%s: metadatos ilegibles (%s)" % (RANURA_AUTOGUARDADO, error)
 
-        for ranura in renpy.list_saved_games(regexp=r"auto-\d+", fast=True):
-            fecha = renpy.slot_mtime(ranura)
+        if not datos:
+            return None, None     # No hay partida guardada: jugador nuevo.
 
-            # slot_mtime devuelve None si la ranura está vacía.
-            if fecha is None:
-                continue
+        if datos.get("_firma_guion") != firma_del_guion():
+            return None, "%s: hecho con otra version del guion" % RANURA_AUTOGUARDADO
 
-            try:
-                datos = renpy.slot_json(ranura) or {}
-            except Exception as error:
-                descartes.append("%s: metadatos ilegibles (%s)" % (ranura, error))
-                continue
-
-            if datos.get("_firma_guion") != firma:
-                descartes.append("%s: hecho con otra version del guion" % ranura)
-                continue
-
-            if fecha > mejor_fecha:
-                mejor = ranura
-                mejor_fecha = fecha
-
-        return mejor, descartes
+        return RANURA_AUTOGUARDADO, None
 
 
 # Ren'Py llama a esta etiqueta en lugar de mostrar el menú principal, que en
@@ -104,10 +115,15 @@ label main_menu:
         # La página web ya ha volcado en el directorio de guardado el
         # progreso que la cuenta tenía en el servidor; de eso se encarga
         # sync_partida.js antes de arrancar el motor.
-        _ranura_continuar, _descartes = elegir_autoguardado()
+        _ranura_continuar, _descarte = elegir_autoguardado()
 
-        for _motivo in _descartes:
-            registrar("Autoguardado descartado -> %s" % _motivo)
+        if _descarte:
+            registrar("Autoguardado descartado -> %s" % _descarte)
+
+        # Se hace después de elegir, para no borrar la ranura que se va a
+        # cargar si viniera de una build antigua.
+        for _sobrante in limpiar_ranuras_sobrantes():
+            registrar("Ranura sobrante borrada -> %s" % _sobrante)
 
     if _ranura_continuar:
         python:
