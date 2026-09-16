@@ -247,6 +247,22 @@ def guardar_partida(request):
     if not isinstance(cuerpo, dict):
         return _error('El cuerpo debe ser un objeto JSON.')
 
+    # La instantánea lleva grabada la cuenta que la produjo, y tiene que ser la
+    # misma que la de la sesión.
+    #
+    # Sin esta comprobación bastaba con dejar el juego abierto en una pestaña y
+    # entrar con otra cuenta en otra: la cookie de sesión es única para todo el
+    # navegador, así que el sondeo de la pestaña vieja seguía subiendo su
+    # partida y el servidor la escribía en la cuenta recién creada. El jugador
+    # nuevo se encontraba la historia del anterior ya empezada.
+    declarada = cuerpo.get('usuario_id')
+    if declarada is None or str(declarada) != str(request.user.pk):
+        return _error(
+            'Esta partida es de otra cuenta. Recarga la página para seguir '
+            'jugando con la cuenta actual.',
+            codigo='cuenta_distinta', status=409,
+        )
+
     try:
         validados, total = _validar_archivos(cuerpo.get('archivos'))
     except ValueError as exc:

@@ -118,6 +118,10 @@
                 case 'guardado':
                     pintar('guardado', 'Progreso guardado en tu cuenta' + hora(datos.cuando) + '.');
                     break;
+                case 'cuenta-cambiada':
+                    pintar('error', 'Has entrado con otra cuenta en este navegador: ' +
+                                    'recarga la página para jugar con la cuenta actual.');
+                    break;
                 case 'sin-sesion':
                     pintar('error', 'Tu sesión ha caducado: vuelve a iniciar sesión para guardar.');
                     break;

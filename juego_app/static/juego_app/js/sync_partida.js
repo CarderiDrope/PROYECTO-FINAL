@@ -316,7 +316,11 @@
             }
         });
 
-        return { formato: 1, archivos: archivos };
+        // La cuenta va grabada dentro de la propia instantánea. El servidor la
+        // compara con la sesión antes de escribir nada: si esta pestaña lleva
+        // abierta desde antes de un cambio de cuenta, su partida se rechaza en
+        // vez de aterrizar en la cuenta equivocada.
+        return { formato: 1, usuario_id: usuarioSesion, archivos: archivos };
     }
 
     /**
@@ -388,6 +392,7 @@
     // --------------------------------------------------------------------- //
 
     var sesionValida = true;      // pasa a false si el servidor responde 401
+    var usuarioSesion = null;     // cuenta dueña de la partida de esta pestaña
     var ultimaHuella = null;      // contenido de la última subida aceptada
     var ultimaFirma = null;       // firma del directorio ya procesada
     var subidaEnCurso = false;
@@ -396,6 +401,20 @@
     var momentoUltimaSubida = 0;
     var temporizadorAgrupacion = null;
     var temporizadorAvisoGuardando = null;
+
+    /**
+     * Apaga la sincronización de esta pestaña de forma definitiva.
+     *
+     * Se usa en cuanto deja de poder garantizarse de qué cuenta es la partida
+     * que hay en el navegador. Seguir subiendo a ciegas es justo lo que metía
+     * el progreso de un jugador en la cuenta de otro.
+     */
+    function detenerSincronizacion(estado, extra) {
+        sesionValida = false;
+        clearTimeout(temporizadorAgrupacion);
+        clearTimeout(temporizadorAvisoGuardando);
+        avisarPagina(estado, extra);
+    }
 
     // --------------------------------------------------------------------- //
     // Descarga del progreso
@@ -445,6 +464,14 @@
                 avisarPagina('sin-sesion');
                 return null;
             }
+            if (respuesta.status === 409) {
+                // El navegador ha iniciado sesión con otra cuenta mientras
+                // esta pestaña seguía jugando: lo que hay aquí ya no es suyo.
+                log('La sesión del navegador ha cambiado de cuenta:',
+                    'esta pestaña deja de guardar.');
+                detenerSincronizacion('cuenta-cambiada');
+                return null;
+            }
             if (!respuesta.ok || respuesta.redirected) {
                 throw new Error('HTTP ' + respuesta.status);
             }
@@ -470,7 +497,7 @@
     }
 
     function sincronizarAhora() {
-        if (!sesionValida || !fs()) {
+        if (!sesionValida || !usuarioSesion || !fs()) {
             return;
         }
 
@@ -546,7 +573,7 @@
 
     /** Guardado de emergencia al cerrar o esconder la pestaña. */
     function sincronizarConBeacon() {
-        if (!sesionValida || !fs() || !navigator.sendBeacon) {
+        if (!sesionValida || !usuarioSesion || !fs() || !navigator.sendBeacon) {
             return;
         }
 
@@ -662,10 +689,20 @@
      */
     function aplicarProgreso(progreso) {
         if (!progreso) {
-            // La sesión ha caducado o la API no ha respondido. No se toca nada
-            // de lo que haya en el navegador: borrarlo sería perder progreso
-            // por un fallo de red.
-            log('Sin respuesta del servidor: se juega con lo que haya en local.');
+            // La sesión ha caducado o la API no ha respondido, así que no hay
+            // forma de saber de qué cuenta es lo que hay en el navegador.
+            //
+            // Antes se seguía jugando con ello, y ahí estaba el problema: si
+            // quien acaba de entrar es otro jugador, se le enseñaba la partida
+            // del anterior. Ahora se descarta. No se pierde nada, porque la
+            // copia buena está en el servidor y vuelve al recargar.
+            log('Sin respuesta del servidor: no se sabe de quién es la partida.');
+            vaciarGuardadosLocales();
+            if (sesionValida) {
+                detenerSincronizacion('error', {
+                    mensaje: 'No se ha podido cargar tu partida. Recarga la página.',
+                });
+            }
             return;
         }
 
@@ -677,6 +714,21 @@
         if (progreso.usuario_id !== undefined && progreso.usuario_id !== null) {
             usuario = String(progreso.usuario_id);
         }
+
+        if (!usuario) {
+            // El servidor no ha dicho de quién es la partida: mismo caso que
+            // el de arriba, y se trata igual.
+            log('El servidor no ha identificado la cuenta: se descarta lo local.');
+            vaciarGuardadosLocales();
+            detenerSincronizacion('error', {
+                mensaje: 'No se ha podido cargar tu partida. Recarga la página.',
+            });
+            return;
+        }
+
+        // A partir de aquí, esta pestaña sólo guardará en esta cuenta, pase lo
+        // que pase con la sesión del navegador mientras siga abierta.
+        usuarioSesion = usuario;
 
         // ¿Consta que los guardados que hay en el navegador son de esta misma
         // cuenta?
@@ -710,8 +762,11 @@
 
         if (archivos.length) {
             var escritos = restaurarInstantanea(archivos);
+            // Mismo orden de claves que en construirInstantanea(), o la huella
+            // no coincidiría y se re-subiría lo que se acaba de descargar.
             ultimaHuella = huella(JSON.stringify({
                 formato: 1,
+                usuario_id: usuarioSesion,
                 archivos: archivos,
             }));
             log('Progreso restaurado desde el servidor:', escritos, 'fichero(s).');
