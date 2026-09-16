@@ -371,18 +371,51 @@
         return escritos;
     }
 
-    /** Deja el navegador como recién estrenado: ni guardados ni clave. */
+    /** Borra recursivamente todo lo que haya dentro de una carpeta. */
+    function borrarTodoEn(ruta) {
+        var sistema = fs();
+
+        if (!sistema.analyzePath(ruta).exists) {
+            return;
+        }
+
+        sistema.readdir(ruta).forEach(function (nombre) {
+            if (nombre === '.' || nombre === '..') {
+                return;
+            }
+            var hijo = ruta + '/' + nombre;
+            try {
+                if (sistema.isDir(sistema.stat(hijo).mode)) {
+                    borrarTodoEn(hijo);
+                    sistema.rmdir(hijo);
+                } else {
+                    sistema.unlink(hijo);
+                }
+            } catch (error) {
+                log('No se ha podido borrar', hijo, error);
+            }
+        });
+    }
+
+    /**
+     * Deja el navegador como recién estrenado: ni guardados, ni clave, ni
+     * nada de la cuenta anterior.
+     *
+     * Vacía las carpetas ENTERAS a propósito, sin filtrar por
+     * esSincronizable(). Ese filtro decide qué viaja al servidor y deja fuera
+     * los ficheros que empiezan por "_" (los "_tracesave-N-LT1.save" que Ren'Py
+     * escribe por su cuenta) y el fichero "sync". Usarlo también para limpiar
+     * era el fallo: al cambiar de cuenta se borraban las ranuras visibles pero
+     * sobrevivían esos otros ficheros del jugador anterior, y el motor
+     * acababa reanudando su partida.
+     */
     function vaciarGuardadosLocales() {
         var sistema = fs();
         if (!sistema) {
             return;
         }
-        listarSincronizables().forEach(function (archivo) {
-            try {
-                sistema.unlink(archivo.ruta);
-            } catch (error) {
-                /* Ya no existe. */
-            }
+        ZONAS.forEach(function (zona) {
+            borrarTodoEn(rutaZona(zona));
         });
         persistirEnNavegador();
     }
