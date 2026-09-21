@@ -1,0 +1,162 @@
+{% extends 'juego_app/base.html' %}
+
+{% block title %} Capítulos - TFG Novela Visual {% endblock %}
+
+{% block content %}
+
+    <h2>Capítulos</h2>
+    <p class="intro-capitulos">
+        Elige por dónde quieres jugar. Tu progreso se guarda solo.
+    </p>
+
+    <div class="rejilla-capitulos">
+        {% for capitulo in capitulos %}
+            <div class="tarjeta-capitulo{% if not capitulo.jugable %} apagada{% elif capitulo.atenuado %} jugado{% endif %}">
+                <div class="numero">Capítulo {{ capitulo.numero }}</div>
+                <div class="titulo">{{ capitulo.titulo }}</div>
+
+                {% if capitulo.avisa_sobrescritura %}
+                    <p class="aviso-sobrescritura">
+                        Al repetirlo, tu partida guardada actual se sustituirá por
+                        la nueva. Los capítulos que ya has terminado seguirán
+                        marcados como completados.
+                    </p>
+                {% else %}
+                    <p class="aviso-hueco"></p>
+                {% endif %}
+
+                {% if capitulo.jugable %}
+                    <a class="boton-capitulo"
+                       href="{% url 'inicio_juego' %}?capitulo={{ capitulo.numero }}"
+                       {% if capitulo.avisa_sobrescritura %}data-avisar="1"{% endif %}>
+                        {{ capitulo.texto_boton }}
+                    </a>
+                {% else %}
+                    <span class="boton-capitulo desactivado">
+                        {{ capitulo.texto_boton }}
+                    </span>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p>Todavía no hay capítulos publicados.</p>
+        {% endfor %}
+    </div>
+
+    <style>
+        .intro-capitulos {
+            color: #bdbdbd;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+        .rejilla-capitulos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        .tarjeta-capitulo {
+            background-color: #3b3b3b;
+            border-radius: 8px;
+            padding: 18px;
+            width: 260px;
+            display: flex;
+            flex-direction: column;
+            text-align: center;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+        }
+        .tarjeta-capitulo.apagada {
+            opacity: 0.55;
+        }
+        /* Capítulo que ya queda por detrás: se aclara, no se oscurece.
+           Tiene que leerse como "esto ya lo pasaste", nunca como "esto no
+           está disponible", que es lo que dice el gris oscuro de .apagada. */
+        .tarjeta-capitulo.jugado {
+            background-color: #5a5a5a;
+        }
+        .tarjeta-capitulo.jugado .numero {
+            color: #ffd0ea;
+        }
+        .tarjeta-capitulo.jugado .titulo {
+            color: #ededed;
+        }
+        .tarjeta-capitulo.jugado .aviso-sobrescritura {
+            color: #ffd98a;
+        }
+        .tarjeta-capitulo.jugado .boton-capitulo {
+            background-color: #e59ec7;
+            color: #3b3b3b;
+        }
+        .tarjeta-capitulo.jugado .boton-capitulo:hover {
+            background-color: #ff69b4;
+            color: white;
+        }
+        .tarjeta-capitulo .numero {
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            color: #ff9ed2;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+        .tarjeta-capitulo .titulo {
+            font-size: 18px;
+            margin: 6px 0 10px 0;
+        }
+        .aviso-sobrescritura {
+            font-size: 12px;
+            line-height: 1.4;
+            color: #ffc107;
+            margin: 0 0 12px 0;
+            flex-grow: 1;
+        }
+        .aviso-hueco {
+            margin: 0 0 12px 0;
+            flex-grow: 1;
+        }
+        .boton-capitulo {
+            display: block;
+            background-color: #ff69b4;
+            color: white;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .boton-capitulo:hover {
+            background-color: #ff1493;
+        }
+        .boton-capitulo.desactivado {
+            background-color: #555;
+            color: #bbb;
+            cursor: default;
+        }
+    </style>
+
+    <script>
+    (function () {
+        'use strict';
+
+        // Sólo llevan data-avisar los capítulos ya terminados: son los únicos
+        // en los que volver a jugar sustituye la partida en curso.
+        var enlaces = document.querySelectorAll('.boton-capitulo[data-avisar]');
+
+        Array.prototype.forEach.call(enlaces, function (enlace) {
+            enlace.addEventListener('click', function (evento) {
+                var seguir = window.confirm(
+                    'Vas a repetir este capítulo.\n\n' +
+                    'Tu partida guardada actual se sustituirá por la nueva. ' +
+                    'Los capítulos que ya has terminado seguirán marcados como ' +
+                    'completados.\n\n' +
+                    '¿Quieres continuar?'
+                );
+                if (!seguir) {
+                    evento.preventDefault();
+                }
+            });
+        });
+    })();
+    </script>
+
+{% endblock %}

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import PartidaUsuario
+from .models import Capitulo, CapituloCompletado, PartidaUsuario
 
 
 @admin.register(PartidaUsuario)
@@ -20,3 +20,17 @@ class PartidaUsuarioAdmin(admin.ModelAdmin):
         self.message_user(
             request, f'Se ha reiniciado el progreso de {queryset.count()} partida(s).'
         )
+
+
+@admin.register(Capitulo)
+class CapituloAdmin(admin.ModelAdmin):
+    list_display = ('numero', 'titulo', 'etiqueta_renpy', 'publicado')
+    list_editable = ('publicado',)
+    ordering = ('numero',)
+
+
+@admin.register(CapituloCompletado)
+class CapituloCompletadoAdmin(admin.ModelAdmin):
+    list_display = ('usuario', 'capitulo', 'completado_en')
+    list_filter = ('capitulo',)
+    search_fields = ('usuario__username',)

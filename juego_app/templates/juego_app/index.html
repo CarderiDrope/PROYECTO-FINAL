@@ -18,7 +18,7 @@
     <!-- Contenedor del juego de Ren'Py en el iframe -->
     <div class="marco-juego">
         <iframe id="game_frame"
-                src="{% static 'juego_vn/TFG_Videojuego-1.0-web/index.html' %}"
+                src="{% static 'juego_vn/TFG_Videojuego-1.0-web/index.html' %}{% if capitulo %}?capitulo={{ capitulo }}{% endif %}"
                 width="960"
                 height="600"
                 title="TFG Novela Visual"></iframe>

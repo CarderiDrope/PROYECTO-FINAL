@@ -77,6 +77,28 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        'OPTIONS': {
+            # El juego sube un autoguardado cada pocos cientos de
+            # milisegundos y, mientras tanto, la web sirve sus páginas. Con la
+            # configuración por defecto de SQLite eso acababa en
+            # "database is locked" y un error 500. Tres ajustes lo evitan:
+            #
+            # - journal_mode=WAL: las lecturas dejan de bloquearse con las
+            #   escrituras, así que cargar /capitulos/ ya no compite con el
+            #   autoguardado.
+            # - transaction_mode=IMMEDIATE: SQLite pide el bloqueo de
+            #   escritura al abrir la transacción, no a mitad. Sin esto, una
+            #   transacción que empieza leyendo y luego escribe falla al
+            #   instante si otra se le adelantó, SIN esperar el timeout de
+            #   abajo. Era exactamente lo que pasaba en guardar_partida.
+            # - timeout: segundos que espera su turno antes de rendirse.
+            'init_command': (
+                'PRAGMA journal_mode=WAL;'
+                'PRAGMA synchronous=NORMAL;'
+            ),
+            'transaction_mode': 'IMMEDIATE',
+            'timeout': 20,
+        },
     }
 }
 
@@ -125,6 +147,40 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # corto y haría fallar la petición antes de que la vista pudiera validarla;
 # el tope real por cuenta lo aplica juego_app.views (MAX_BYTES_TOTAL).
 DATA_UPLOAD_MAX_MEMORY_SIZE = 24 * 1024 * 1024
+
+# Registro de errores del servidor.
+#
+# Con DEBUG activo, Django pinta el traceback en la consola y manda una página
+# de error al navegador. Cuando el fallo lo provoca el juego desde dentro del
+# iframe, ese traceback se pierde entre el ruido del terminal y sólo queda la
+# línea del 500. Esto lo guarda además en un fichero, para poder revisarlo con
+# calma. El fichero está cubierto por el *.log del .gitignore.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'detallado': {
+            'format': '[{asctime}] {levelname} {name}: {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'fichero_errores': {
+            'level': 'ERROR',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'errores_servidor.log',
+            'encoding': 'utf-8',
+            'formatter': 'detallado',
+        },
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['fichero_errores'],
+            'level': 'ERROR',
+            'propagate': True,
+        },
+    },
+}
 
 LOGIN_REDIRECT_URL = '/'  # Redirige al juego después del inicio de sesión
 LOGOUT_REDIRECT_URL = '/accounts/login/'  # Redirige a la página de inicio de sesión después del cierre de sesión

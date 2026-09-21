@@ -10,14 +10,19 @@ el servidor escribía esa partida en la cuenta recién creada.
 
 import base64
 import json
+import os
 import shutil
 import tempfile
 
+from unittest import mock
+
 from django.contrib.auth.models import User
+from django.http import UnreadablePostError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from .models import PartidaUsuario
+from .capitulos import capitulo_jugable, estado_de_capitulos
+from .models import Capitulo, CapituloCompletado, PartidaUsuario
 
 
 def instantanea(usuario_id, contenido=b'partida de ejemplo'):
@@ -133,6 +138,64 @@ class SincronizacionPartidaTests(TestCase):
         self.assertEqual(base64.b64decode(archivos[0]['datos']),
                          b'la partida de Ana')
 
+    def test_un_multipart_truncado_se_rechaza_con_400(self):
+        """El navegador corta la subida al cambiar de página.
+
+        Pasa al cerrar la pestaña y, sobre todo, al terminar un capítulo:
+        la página navega a la sección de capítulos mientras puede haber un
+        autoguardado en vuelo. Antes eso salía como un 500 con una página de
+        error de 200 KB en el terminal.
+        """
+        self.client.force_login(self.ana)
+
+        crlf = bytes([13, 10])
+        cuerpo = (b'--xyz' + crlf
+                  + b'Content-Disposition: form-data; name="snapshot"'
+                  + crlf)
+
+        respuesta = self.client.post(
+            self.url_guardar,
+            data=cuerpo,
+            content_type='multipart/form-data; boundary=xyz',
+        )
+
+        self.assertEqual(respuesta.status_code, 400)
+
+    def test_una_conexion_cortada_no_revienta_el_servidor(self):
+        """Django lanza UnreadablePostError si el cuerpo no llega entero.
+
+        Es lo que ocurre cuando el navegador cambia de página mientras sube un
+        autoguardado, y desde que terminar un capítulo lleva a la sección de
+        capítulos pasa a menudo. Sin capturarlo salía un 500.
+        """
+        self.client.force_login(self.ana)
+
+        with mock.patch('juego_app.views._leer_snapshot_de_peticion',
+                        side_effect=UnreadablePostError('conexion cortada')):
+            respuesta = self.guardar(instantanea(self.ana.pk))
+
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertEqual(respuesta.json()['error'], 'peticion_incompleta')
+
+    def test_si_la_base_esta_ocupada_responde_503_y_no_500(self):
+        """SQLite sólo deja escribir a uno a la vez.
+
+        El juego sube una partida cada pocos cientos de milisegundos, así que
+        dos peticiones pueden coincidir. La configuración de DATABASES hace
+        que esperen turno, pero si aun así se agota el plazo la respuesta
+        tiene que ser un 503 que el cliente reintenta, no un 500.
+        """
+        from django.db import OperationalError
+
+        self.client.force_login(self.ana)
+
+        with mock.patch('juego_app.views.transaction.atomic',
+                        side_effect=OperationalError('database is locked')):
+            respuesta = self.guardar(instantanea(self.ana.pk))
+
+        self.assertEqual(respuesta.status_code, 503)
+        self.assertEqual(respuesta.json()['error'], 'base_ocupada')
+
     def test_cargar_identifica_siempre_la_cuenta(self):
         """El cliente necesita el usuario_id para marcar sus subidas."""
         self.client.force_login(self.bruno)
@@ -140,3 +203,279 @@ class SincronizacionPartidaTests(TestCase):
         cuerpo = self.client.get(self.url_cargar).json()
 
         self.assertEqual(cuerpo['usuario_id'], self.bruno.pk)
+
+
+    def test_guardar_muchas_veces_no_deja_ficheros_sueltos(self):
+        """Cada cuenta tiene una instantánea: no deben acumularse copias.
+
+        Si el nombre ya está ocupado, Django por defecto no sobrescribe:
+        inventa otro (partida_A1b2C3.json). Como el modelo apunta a un único
+        fichero, los demás quedaban huérfanos ocupando disco. Se vio en el
+        media/ real, con varios sobrantes por cuenta.
+        """
+        self.client.force_login(self.ana)
+
+        for i in range(6):
+            respuesta = self.guardar(
+                instantanea(self.ana.pk, b'partida numero %d' % i))
+            self.assertEqual(respuesta.status_code, 200)
+
+        carpeta = os.path.join(self.media_temporal, 'saves', str(self.ana.pk))
+
+        self.assertEqual(sorted(os.listdir(carpeta)), ['partida.json'])
+
+    def test_el_guardado_bueno_es_el_ultimo(self):
+        """Sobrescribir de verdad, no sólo no dejar sobras."""
+        self.client.force_login(self.ana)
+
+        self.guardar(instantanea(self.ana.pk, b'la primera'))
+        self.guardar(instantanea(self.ana.pk, b'la ultima'))
+
+        archivos = self.client.get(self.url_cargar).json()['archivos']
+
+        self.assertEqual(base64.b64decode(archivos[0]['datos']), b'la ultima')
+
+
+class CapitulosTests(TestCase):
+    """Pruebas de la sección de capítulos.
+
+    Lo que se comprueba es que un jugador no pueda colarse en un capítulo que
+    todavía no le toca, y que terminar uno quede apuntado en su cuenta y sólo
+    en la suya.
+    """
+
+    def setUp(self):
+        # La migración de datos ya deja capítulos creados. Las pruebas montan
+        # los suyos para no depender de ellos.
+        Capitulo.objects.all().delete()
+
+        self.ana = User.objects.create_user('ana', password='clave-de-prueba')
+        self.bruno = User.objects.create_user('bruno', password='clave-de-prueba')
+
+        self.uno = Capitulo.objects.create(
+            numero=1, titulo='El despertar',
+            etiqueta_renpy='capitulo_1', publicado=True)
+        self.dos = Capitulo.objects.create(
+            numero=2, titulo='La biblioteca',
+            etiqueta_renpy='capitulo_2', publicado=True)
+        self.tres = Capitulo.objects.create(
+            numero=3, titulo='Por decidir',
+            etiqueta_renpy='capitulo_3', publicado=False)
+
+        self.url_completar = reverse('completar_capitulo')
+
+    def estados(self, usuario):
+        return {f['numero']: f['estado'] for f in estado_de_capitulos(usuario)}
+
+    def completar(self, datos):
+        return self.client.post(self.url_completar,
+                                data=json.dumps(datos),
+                                content_type='application/json')
+
+    # -- estados --------------------------------------------------------- #
+
+    def test_cuenta_nueva_solo_puede_empezar_el_primero(self):
+        estados = self.estados(self.ana)
+
+        self.assertEqual(estados[1], 'empezar')
+        self.assertEqual(estados[2], 'bloqueado')
+        self.assertEqual(estados[3], 'proximamente')
+
+    def test_al_terminar_el_primero_se_desbloquea_el_segundo(self):
+        CapituloCompletado.objects.create(usuario=self.ana, capitulo=self.uno)
+
+        estados = self.estados(self.ana)
+
+        self.assertEqual(estados[1], 'repetir')
+        self.assertEqual(estados[2], 'empezar')
+        self.assertEqual(estados[3], 'proximamente')
+
+    def test_el_progreso_de_una_cuenta_no_afecta_a_otra(self):
+        CapituloCompletado.objects.create(usuario=self.ana, capitulo=self.uno)
+
+        self.assertEqual(self.estados(self.bruno)[1], 'empezar')
+        self.assertEqual(self.estados(self.bruno)[2], 'bloqueado')
+
+    def test_solo_avisa_de_sobrescritura_al_repetir(self):
+        CapituloCompletado.objects.create(usuario=self.ana, capitulo=self.uno)
+
+        avisos = {f['numero']: f['avisa_sobrescritura']
+                  for f in estado_de_capitulos(self.ana)}
+
+        self.assertTrue(avisos[1])
+        self.assertFalse(avisos[2])
+        self.assertFalse(avisos[3])
+
+    def test_lo_que_queda_por_detras_sale_palido_y_dice_repetir(self):
+        """Terminados el 1 y el 2, el jugador está en el 2.
+
+        El 1 queda por detrás: se ve pálido, pero sigue ofreciendo repetirlo.
+        """
+        self.client.force_login(self.ana)
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 2})
+
+        filas = {f['numero']: f for f in estado_de_capitulos(self.ana)}
+
+        self.assertEqual(filas[1]['estado'], 'jugado')
+        self.assertEqual(filas[1]['texto_boton'], 'Repetir capítulo')
+        self.assertTrue(filas[1]['atenuado'])
+        self.assertTrue(filas[1]['jugable'])
+        self.assertTrue(filas[1]['avisa_sobrescritura'])
+
+        self.assertEqual(filas[2]['estado'], 'repetir')
+        self.assertEqual(filas[2]['texto_boton'], 'Repetir capítulo')
+        self.assertFalse(filas[2]['atenuado'])
+
+    def test_lo_que_queda_por_delante_vuelve_a_empezar_aunque_este_jugado(self):
+        """Terminados el 1 y el 2, el jugador rehace el 1 y vuelve atrás.
+
+        Ahora está en el 1, así que el 2 le queda por delante: se ofrece como
+        el siguiente paso normal, sin palidecer, aunque ya lo jugara.
+        """
+        self.client.force_login(self.ana)
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 2})
+
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+
+        filas = {f['numero']: f for f in estado_de_capitulos(self.ana)}
+
+        self.assertEqual(filas[1]['estado'], 'repetir')
+        self.assertFalse(filas[1]['atenuado'])
+
+        self.assertEqual(filas[2]['estado'], 'empezar')
+        self.assertEqual(filas[2]['texto_boton'], 'Empezar capítulo')
+        self.assertFalse(filas[2]['atenuado'])
+        self.assertFalse(filas[2]['avisa_sobrescritura'])
+
+    def test_empezar_a_repetir_el_1_adelanta_el_2_al_momento(self):
+        """No hay que terminar la repetición para que el 2 se actualice."""
+        self.client.force_login(self.ana)
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 2})
+
+        # Pulsa "Repetir capítulo 1", pero todavía no lo ha terminado.
+        self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
+
+        filas = {f['numero']: f for f in estado_de_capitulos(self.ana)}
+
+        self.assertEqual(filas[1]['estado'], 'repetir')
+        self.assertEqual(filas[2]['estado'], 'empezar')
+        self.assertEqual(filas[2]['texto_boton'], 'Empezar capítulo')
+        self.assertFalse(filas[2]['atenuado'])
+
+    def test_jugar_lleva_a_capitulos_si_ya_termino_el_suyo(self):
+        self.client.force_login(self.ana)
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+
+        respuesta = self.client.get(reverse('inicio_juego'))
+
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(respuesta.url, reverse('capitulos'))
+
+    def test_jugar_no_redirige_a_quien_esta_a_medias(self):
+        self.client.force_login(self.ana)
+
+        # Cuenta nueva: no ha terminado nada, tiene que entrar al juego.
+        self.assertEqual(
+            self.client.get(reverse('inicio_juego')).status_code, 200)
+
+        # Empieza el capítulo 1 y lo deja a medias: sigue habiendo partida.
+        self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
+        self.assertEqual(
+            self.client.get(reverse('inicio_juego')).status_code, 200)
+
+    # -- validación de lo que llega por la URL --------------------------- #
+
+    def test_no_se_puede_colar_un_capitulo_bloqueado(self):
+        self.assertIsNone(capitulo_jugable(self.ana, '2'))
+        self.assertIsNone(capitulo_jugable(self.ana, '3'))
+        self.assertIsNone(capitulo_jugable(self.ana, '99'))
+        self.assertIsNone(capitulo_jugable(self.ana, 'hola'))
+        self.assertIsNone(capitulo_jugable(self.ana, None))
+
+    def test_se_acepta_el_capitulo_que_toca(self):
+        self.assertEqual(capitulo_jugable(self.ana, '1'), 1)
+
+    def test_la_pagina_del_juego_solo_pasa_capitulos_permitidos(self):
+        self.client.force_login(self.ana)
+
+        permitido = self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
+        bloqueado = self.client.get(reverse('inicio_juego'), {'capitulo': '2'})
+
+        self.assertEqual(permitido.context['capitulo'], 1)
+        self.assertIsNone(bloqueado.context['capitulo'])
+
+    # -- marcar un capítulo como terminado -------------------------------- #
+
+    def test_completar_marca_el_capitulo(self):
+        self.client.force_login(self.ana)
+
+        respuesta = self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTrue(CapituloCompletado.objects.filter(
+            usuario=self.ana, capitulo=self.uno).exists())
+
+    def test_completar_dos_veces_no_duplica(self):
+        self.client.force_login(self.ana)
+
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+
+        self.assertEqual(CapituloCompletado.objects.filter(
+            usuario=self.ana).count(), 1)
+
+    def test_completar_con_marca_de_otra_cuenta_devuelve_409(self):
+        """La pestaña vieja abierta con la sesión anterior."""
+        self.client.force_login(self.bruno)
+
+        respuesta = self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertEqual(respuesta.json()['error'], 'cuenta_distinta')
+        self.assertFalse(CapituloCompletado.objects.exists())
+
+    def test_no_se_puede_completar_un_capitulo_sin_publicar(self):
+        self.client.force_login(self.ana)
+
+        respuesta = self.completar({'usuario_id': self.ana.pk, 'capitulo': 3})
+
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertFalse(CapituloCompletado.objects.exists())
+
+    def test_completar_sin_sesion_devuelve_401(self):
+        respuesta = self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+
+        self.assertEqual(respuesta.status_code, 401)
+
+    # -- la página -------------------------------------------------------- #
+
+    def test_la_seccion_pide_iniciar_sesion(self):
+        respuesta = self.client.get(reverse('capitulos'))
+
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIn('/accounts/login/', respuesta.url)
+
+    def test_la_seccion_muestra_los_capitulos(self):
+        self.client.force_login(self.ana)
+
+        respuesta = self.client.get(reverse('capitulos'))
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, 'El despertar')
+        self.assertContains(respuesta, 'Empezar capítulo')
+        self.assertContains(respuesta, 'Próximamente')
+
+    def test_la_tarjeta_del_ya_jugado_sale_apagada_en_el_html(self):
+        """La clase la pone la plantilla: hay que verla en el HTML."""
+        self.client.force_login(self.ana)
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 2})
+
+        html = self.client.get(reverse('capitulos')).content.decode('utf-8')
+
+        self.assertIn('tarjeta-capitulo jugado', html)
+        self.assertIn('Repetir capítulo', html)
+        self.assertEqual(html.count('tarjeta-capitulo jugado'), 1)

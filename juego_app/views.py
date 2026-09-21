@@ -4,17 +4,21 @@ import json
 import re
 from functools import wraps
 
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import RequestDataTooBig
 from django.core.files.base import ContentFile
-from django.db import transaction
-from django.http import JsonResponse
+from django.db import OperationalError, transaction
+from django.http import JsonResponse, UnreadablePostError
+from django.http.multipartparser import MultiPartParserError
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import PartidaUsuario
+from .capitulos import (capitulo_jugable, estado_de_capitulos,
+                        ha_terminado_lo_que_juega)
+from .models import Capitulo, CapituloCompletado, PartidaUsuario
 
 # --------------------------------------------------------------------------- #
 # Reglas de validación de la instantánea de guardado
@@ -100,8 +104,33 @@ def _estado(partida):
 def inicio_juego(request):
     if not request.user.is_authenticated:
         return redirect('login')
+
     partida, _ = PartidaUsuario.objects.get_or_create(usuario=request.user)
-    return render(request, 'juego_app/index.html', {'partida': partida})
+
+    # El capítulo llega por la query string, así que puede ser cualquier cosa.
+    # Se valida contra lo que esta cuenta puede jugar de verdad antes de
+    # pasárselo al juego.
+    capitulo = capitulo_jugable(request.user, request.GET.get('capitulo'))
+
+    if capitulo is not None:
+        # Desde este momento el jugador está en ese capítulo, aunque no lo
+        # haya terminado. La sección tiene que reflejarlo ya: si vuelve a
+        # jugar el 1 teniendo hecho el 2, el 2 debe salir como "por delante"
+        # sin esperar a que acabe la repetición.
+        partida.capitulo_actual = Capitulo.objects.filter(
+            numero=capitulo).first()
+        partida.save(update_fields=['capitulo_actual'])
+
+    elif ha_terminado_lo_que_juega(request.user):
+        # Ya terminó el capítulo que tenía entre manos, así que no hay nada
+        # que continuar: se le lleva a elegir el siguiente en vez de dejarlo
+        # en la última línea de lo que ya jugó.
+        return redirect('capitulos')
+
+    return render(request, 'juego_app/index.html', {
+        'partida': partida,
+        'capitulo': capitulo,
+    })
 
 
 def registro_usuario(request):
@@ -241,6 +270,16 @@ def guardar_partida(request):
         # caso el juego recibiría una página de error HTML en vez de JSON.
         return _error('La partida enviada es demasiado grande.',
                       codigo='demasiado_grande', status=413)
+    except (UnreadablePostError, MultiPartParserError):
+        # El navegador cortó la petición a mitad de enviarla. Ocurre al cerrar
+        # la pestaña, o al cambiar de página justo mientras subía un
+        # autoguardado; desde que terminar un capítulo lleva a la sección de
+        # capítulos, pasa a menudo. No es un fallo del servidor: sin esto
+        # Django respondía con un 500 y una página de error de 200 KB, que es
+        # el error en rojo que salía en el terminal. El cliente ya no está
+        # escuchando, así que basta con no romperse.
+        return _error('La petición se ha cortado antes de llegar entera.',
+                      codigo='peticion_incompleta', status=400)
     except (ValueError, UnicodeDecodeError) as exc:
         return _error(str(exc) or 'Cuerpo de la petición no válido.')
 
@@ -281,19 +320,30 @@ def guardar_partida(request):
     }
     payload = json.dumps(normalizado, separators=(',', ':')).encode('utf-8')
 
-    with transaction.atomic():
-        partida = (PartidaUsuario.objects
-                   .select_for_update()
-                   .get_or_create(usuario=request.user)[0])
-        if partida.archivo_save:
-            partida.archivo_save.delete(save=False)
-        partida.archivo_save.save(
-            'partida.json', ContentFile(payload), save=False
-        )
-        partida.num_archivos = len(validados)
-        partida.tamano_bytes = total
-        partida.version += 1
-        partida.save()
+    try:
+        with transaction.atomic():
+            partida = (PartidaUsuario.objects
+                       .select_for_update()
+                       .get_or_create(usuario=request.user)[0])
+            # No se borra la instantánea anterior: AlmacenSobrescribible la
+            # sustituye en el sitio. Borrar y volver a crear es lo que dejaba
+            # ficheros huérfanos en Windows, y podía tumbar la petición con un
+            # 500 si el borrado fallaba (ver el comentario del almacenamiento).
+            partida.archivo_save.save(
+                'partida.json', ContentFile(payload), save=False
+            )
+            partida.num_archivos = len(validados)
+            partida.tamano_bytes = total
+            partida.version += 1
+            partida.save()
+    except OperationalError:
+        # SQLite sólo admite una escritura a la vez. La configuración de
+        # DATABASES hace que las peticiones esperen su turno en vez de fallar,
+        # pero si aun así se agota el plazo es mejor decirlo con un 503 que
+        # caerse con un 500: el cliente reintenta solo unos milisegundos
+        # después y no se pierde nada.
+        return _error('La base de datos está ocupada. Se reintentará.',
+                      codigo='base_ocupada', status=503)
 
     return JsonResponse(_estado(partida))
 
@@ -306,3 +356,64 @@ def reiniciar_partida(request):
     partida, _ = PartidaUsuario.objects.get_or_create(usuario=request.user)
     partida.borrar_progreso()
     return JsonResponse(_estado(partida))
+
+
+# --------------------------------------------------------------------------- #
+# Sección de capítulos
+# --------------------------------------------------------------------------- #
+
+@login_required
+def lista_capitulos(request):
+    """Página con una tarjeta por capítulo y el botón que le corresponde."""
+    return render(request, 'juego_app/capitulos.html', {
+        'capitulos': estado_de_capitulos(request.user),
+    })
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def completar_capitulo(request):
+    """El juego avisa de que el jugador acaba de terminar un capítulo."""
+    try:
+        cuerpo = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return _error('Cuerpo de la petición no válido.')
+
+    if not isinstance(cuerpo, dict):
+        return _error('El cuerpo debe ser un objeto JSON.')
+
+    # Misma defensa que en guardar_partida: la petición lleva escrita la cuenta
+    # que la produjo. Sin esto, una pestaña que se quedase abierta con la sesión
+    # anterior le apuntaría capítulos a la cuenta que haya entrado después.
+    declarada = cuerpo.get('usuario_id')
+    if declarada is None or str(declarada) != str(request.user.pk):
+        return _error('Esta partida es de otra cuenta. Recarga la página.',
+                      codigo='cuenta_distinta', status=409)
+
+    try:
+        capitulo = Capitulo.objects.get(numero=cuerpo.get('capitulo'),
+                                        publicado=True)
+    except (Capitulo.DoesNotExist, ValueError, TypeError):
+        return _error('Ese capítulo no existe o no está publicado.',
+                      codigo='capitulo_desconocido')
+
+    # get_or_create: repetir un capítulo no duplica el registro ni falla.
+    completado, creado = CapituloCompletado.objects.get_or_create(
+        usuario=request.user, capitulo=capitulo
+    )
+    if not creado:
+        # Se vuelve a guardar para que completado_en (auto_now) marque ahora.
+        # Es lo que hace que, al repetir un capítulo viejo, sea ése y no otro
+        # el que aparezca como "recién terminado" en la sección.
+        completado.save()
+
+    # El jugador se queda posicionado en el capítulo que acaba de terminar.
+    # Con update_fields para no tocar ultima_actualizacion, que habla del
+    # autoguardado y no de los capítulos.
+    partida, _ = PartidaUsuario.objects.get_or_create(usuario=request.user)
+    if partida.capitulo_actual_id != capitulo.pk:
+        partida.capitulo_actual = capitulo
+        partida.save(update_fields=['capitulo_actual'])
+
+    return JsonResponse({'ok': True, 'capitulo': capitulo.numero})

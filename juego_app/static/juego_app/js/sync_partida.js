@@ -41,6 +41,12 @@
         urlCargar: personalizada.urlCargar || '/api/partida/cargar/',
         urlGuardar: personalizada.urlGuardar || '/api/partida/guardar/',
 
+        // Sección de capítulos: a dónde se vuelve al terminar uno, y a dónde
+        // se avisa de que ha quedado completado.
+        urlCapitulos: personalizada.urlCapitulos || '/capitulos/',
+        urlCompletarCapitulo: personalizada.urlCompletarCapitulo
+            || '/api/capitulos/completar/',
+
         // Red de seguridad: cada cuánto se mira el directorio por si el aviso
         // directo de Ren'Py (ver engancharAvisoDeGuardado) no llegase.
         msVigilancia: 1000,
@@ -57,6 +63,23 @@
     };
 
     var CLAVE_PROPIETARIO = 'tfg_partida_propietario';
+
+    /**
+     * Capítulo que la web pide empezar, si es que pide alguno.
+     *
+     * Viaja en la URL de este iframe porque la página del juego es un fichero
+     * estático: Django no puede escribir dentro de ella. Se deja en una
+     * variable global para que el guion de Ren'Py la lea con
+     * emscripten.run_script_string (ver capitulo_pedido en script.rpy).
+     */
+    window.CAPITULO_PEDIDO = (function () {
+        try {
+            return new URLSearchParams(window.location.search)
+                .get('capitulo') || '';
+        } catch (error) {
+            return '';
+        }
+    })();
 
     // --------------------------------------------------------------------- //
     // Utilidades
@@ -895,6 +918,54 @@
             console.error('[partida] Fallo al preparar la sincronización:', error);
         })
         .then(cargarMotor);
+
+    // --------------------------------------------------------------------- //
+    // Capítulos
+    // --------------------------------------------------------------------- //
+
+    /**
+     * La llama Ren'Py al terminar un capítulo (ver terminar_capitulo en
+     * script.rpy). Apunta el capítulo en la cuenta y después lleva al jugador
+     * a la sección de capítulos.
+     *
+     * La navegación va DESPUÉS de que el servidor conteste, no antes: si se
+     * cambiase de página a mitad de la petición, el navegador la cancelaría y
+     * el capítulo podría quedar sin marcar. Se vuelve igualmente aunque la
+     * petición falle, para no dejar al jugador encallado en el juego.
+     */
+    window.marcarCapituloTerminado = function (numero) {
+
+        function irALaSeccion() {
+            try {
+                window.parent.location.href = CONFIG.urlCapitulos;
+            } catch (error) {
+                log('No se ha podido volver a la sección de capítulos:', error);
+            }
+        }
+
+        if (!sesionValida || !usuarioSesion) {
+            log('Sin sesión válida: no se marca el capítulo', numero);
+            irALaSeccion();
+            return;
+        }
+
+        fetch(CONFIG.urlCompletarCapitulo, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': obtenerCookie('csrftoken') || '',
+            },
+            body: JSON.stringify({
+                usuario_id: usuarioSesion,
+                capitulo: numero,
+            }),
+        }).then(function (respuesta) {
+            log('Capitulo', numero, 'marcado ->', respuesta.status);
+        }).catch(function (error) {
+            log('No se ha podido marcar el capitulo', numero, error.message);
+        }).then(irALaSeccion);
+    };
 
     // Expuesto para depurar desde la consola del navegador.
     window.partidaSync = {

@@ -87,6 +87,62 @@ init python:
 
         return RANURA_AUTOGUARDADO, None
 
+    # ----------------------------------------------------------------- #
+    # Capítulos
+    #
+    # La web manda el capítulo a jugar en la URL del iframe, y
+    # sync_partida.js lo deja en window.CAPITULO_PEDIDO antes de que
+    # arranque el motor. Aquí se lee de vuelta.
+    # ----------------------------------------------------------------- #
+
+    def capitulo_pedido():
+        """Número de capítulo que pide la web, o None si no pide ninguno.
+
+        Fuera del navegador (por ejemplo al probar desde el launcher de
+        Ren'Py) no hay JavaScript, así que devuelve None y el juego se
+        comporta como siempre.
+        """
+        if not renpy.emscripten:
+            return None
+
+        try:
+            import emscripten
+            valor = emscripten.run_script_string("window.CAPITULO_PEDIDO || ''")
+            return int(valor) if valor.strip() else None
+        except Exception as error:
+            registrar("No se ha podido leer el capitulo pedido: %s" % error)
+            return None
+
+    def olvidar_capitulo_pedido():
+        """Vacía la petición: se consume una sola vez.
+
+        Si no se borrase, cualquier reinicio del motor volvería a saltar al
+        mismo capítulo una y otra vez.
+        """
+        if not renpy.emscripten:
+            return
+        try:
+            import emscripten
+            emscripten.run_script("window.CAPITULO_PEDIDO = ''")
+        except Exception as error:
+            registrar("No se ha podido olvidar el capitulo pedido: %s" % error)
+
+    def terminar_capitulo(numero):
+        """Avisa a la web de que este capítulo ha quedado completado.
+
+        La web lo apunta en la cuenta y después lleva al jugador a la
+        sección de capítulos (ver marcarCapituloTerminado en
+        sync_partida.js).
+        """
+        registrar("Capitulo %d terminado" % numero)
+        if not renpy.emscripten:
+            return
+        try:
+            import emscripten
+            emscripten.run_script("window.marcarCapituloTerminado(%d)" % numero)
+        except Exception as error:
+            registrar("No se ha podido avisar del capitulo: %s" % error)
+
 
 # Ren'Py llama a esta etiqueta en lugar de mostrar el menú principal, que en
 # esta build está desactivado. Aquí se decide si el jugador continúa su
@@ -115,7 +171,18 @@ label main_menu:
         # La página web ya ha volcado en el directorio de guardado el
         # progreso que la cuenta tenía en el servidor; de eso se encarga
         # sync_partida.js antes de arrancar el motor.
-        _ranura_continuar, _descarte = elegir_autoguardado()
+        #
+        # Pero si el jugador ha pulsado un capítulo concreto en la sección
+        # de la web, eso manda sobre el autoguardado: no se continúa nada,
+        # se empieza ese capítulo. El salto en sí se hace en "start", nunca
+        # aquí (ver el aviso de arriba sobre el contexto del menú).
+        _capitulo_web = capitulo_pedido()
+
+        if _capitulo_web is not None:
+            registrar("La web pide empezar el capitulo %d" % _capitulo_web)
+            _ranura_continuar, _descarte = None, None
+        else:
+            _ranura_continuar, _descarte = elegir_autoguardado()
 
         if _descarte:
             registrar("Autoguardado descartado -> %s" % _descarte)
@@ -145,20 +212,26 @@ label main_menu:
     return
 
 
+# Ren'Py llega aquí desde main_menu, ya en el contexto del juego: éste es el
+# único sitio desde el que se puede saltar a un capítulo sin estropear los
+# autoguardados.
 label start:
     python:
-        # En Ren'Py web, las variables persistent SÍ persisten entre recargas de página
-        # porque el motor mapea el directorio de saves al almacenamiento del navegador.
-        try:
-            # Asignamos un valor por defecto si no existe
-            if getattr(persistent, 'fase_juego', 0) > 0:
-                debe_avanzar = True
-            else:
-                debe_avanzar = False
-        except:
-            debe_avanzar = False
+        _numero = capitulo_pedido()
+        _etiqueta = None
 
-    if debe_avanzar:
-        jump end
-    else:
-        jump inicio
+        if _numero is not None:
+            _candidata = "capitulo_%d" % _numero
+            if renpy.has_label(_candidata):
+                _etiqueta = _candidata
+            else:
+                registrar("No existe la etiqueta %s" % _candidata)
+            # Se consume la petición para que un reinicio no vuelva a saltar.
+            olvidar_capitulo_pedido()
+
+    if _etiqueta:
+        $ registrar("Empezando %s" % _etiqueta)
+        jump expression _etiqueta
+
+    # Sin capítulo pedido y sin partida que continuar: por el principio.
+    jump capitulo_1
