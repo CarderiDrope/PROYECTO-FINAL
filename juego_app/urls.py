@@ -5,8 +5,11 @@ from . import views
 
 urlpatterns = [
 
+    # Portada: hace las veces de menú principal.
+    path('', views.portada, name='portada'),
+
     # Ruta protegida de nuestro juego
-    path('', views.inicio_juego, name='inicio_juego'),
+    path('jugar/', views.inicio_juego, name='inicio_juego'),
 
     # Rutas de login y logout
     path('accounts/login/',

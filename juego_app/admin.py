@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Capitulo, CapituloCompletado, PartidaUsuario
+from .models import Capitulo, CapituloCompletado, Noticia, PartidaUsuario
 
 
 @admin.register(PartidaUsuario)
@@ -34,3 +34,12 @@ class CapituloCompletadoAdmin(admin.ModelAdmin):
     list_display = ('usuario', 'capitulo', 'completado_en')
     list_filter = ('capitulo',)
     search_fields = ('usuario__username',)
+
+
+@admin.register(Noticia)
+class NoticiaAdmin(admin.ModelAdmin):
+    list_display = ('titulo', 'fecha', 'publicada', 'destacada')
+    list_editable = ('publicada', 'destacada')
+    list_filter = ('publicada', 'destacada')
+    search_fields = ('titulo', 'cuerpo')
+    date_hierarchy = 'fecha'

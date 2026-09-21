@@ -102,32 +102,26 @@ def posicion_del_jugador(usuario, completados):
     return None
 
 
-def ha_terminado_lo_que_juega(usuario):
-    """¿El jugador ya acabó el capítulo que tenía entre manos?
+def debe_ir_a_capitulos(usuario):
+    """¿Pulsar "Jugar" tiene que llevar a elegir capítulo, y no al juego?
 
-    Si es así no hay partida que continuar: lo suyo es llevarlo a elegir el
-    siguiente, y no devolverlo a la última línea de lo que ya jugó.
+    Sí cuando no hay nada que continuar: el jugador terminó el capítulo que
+    tenía entre manos y no ha empezado otro. Devolverlo al juego lo dejaría
+    en la última línea de lo que ya jugó, que no sirve de nada.
 
-    Se apoya en posicion_del_jugador y no en el campo capitulo_actual a secas
-    para que también funcione con las cuentas anteriores a ese campo, que lo
-    tienen vacío pero sí tienen capítulos terminados.
+    Si tiene un capítulo a medias se le deja seguir, AUNQUE ese capítulo ya lo
+    hubiera completado en otra ocasión. Mirar sólo el registro de completados
+    era el fallo: como no caduca, quien repetía un capítulo viejo no podía
+    volver a su partida a medias, porque "Jugar" lo rebotaba a la lista.
     """
-    completados = set(
-        CapituloCompletado.objects
-        .filter(usuario=usuario)
-        .values_list('capitulo__numero', flat=True)
-    )
-    if not completados:
+    partida = PartidaUsuario.objects.filter(usuario=usuario).first()
+
+    if partida is None or partida.capitulo_en_curso:
         return False
 
-    fechas = dict(
-        CapituloCompletado.objects
-        .filter(usuario=usuario)
-        .values_list('capitulo__numero', 'completado_en')
-    )
-    posicion = posicion_del_jugador(usuario, fechas)
-
-    return posicion is not None and posicion in completados
+    # Sin capítulo a medias: sólo se le manda a la lista si ya ha terminado
+    # algo. A quien acaba de llegar se le deja entrar directo al juego.
+    return CapituloCompletado.objects.filter(usuario=usuario).exists()
 
 
 def capitulo_jugable(usuario, pedido):

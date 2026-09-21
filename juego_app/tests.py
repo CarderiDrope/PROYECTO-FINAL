@@ -22,7 +22,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .capitulos import capitulo_jugable, estado_de_capitulos
-from .models import Capitulo, CapituloCompletado, PartidaUsuario
+from .models import Capitulo, CapituloCompletado, Noticia, PartidaUsuario
 
 
 def instantanea(usuario_id, contenido=b'partida de ejemplo'):
@@ -374,6 +374,36 @@ class CapitulosTests(TestCase):
         self.assertEqual(respuesta.status_code, 302)
         self.assertEqual(respuesta.url, reverse('capitulos'))
 
+    def test_jugar_retoma_un_capitulo_a_medias_ya_completado_antes(self):
+        """El jugador repite el capítulo 1 y se va a la lista a mirar algo.
+
+        Al pulsar "Jugar" tiene que volver a su partida a medias. Antes le
+        rebotaba a la lista, porque el capítulo constaba como completado de
+        la vez anterior y se daba por hecho que no había nada que continuar.
+        """
+        self.client.force_login(self.ana)
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+
+        # Pulsa "Repetir capítulo 1" y lo deja a medias.
+        self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
+
+        respuesta = self.client.get(reverse('inicio_juego'))
+
+        self.assertEqual(respuesta.status_code, 200)
+
+    def test_jugar_vuelve_a_llevar_a_la_lista_al_terminar_la_repeticion(self):
+        """Y cuando acaba esa repetición, sí debe llevar a la lista."""
+        self.client.force_login(self.ana)
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+        self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
+
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+
+        respuesta = self.client.get(reverse('inicio_juego'))
+
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(respuesta.url, reverse('capitulos'))
+
     def test_jugar_no_redirige_a_quien_esta_a_medias(self):
         self.client.force_login(self.ana)
 
@@ -479,3 +509,60 @@ class CapitulosTests(TestCase):
         self.assertIn('tarjeta-capitulo jugado', html)
         self.assertIn('Repetir capítulo', html)
         self.assertEqual(html.count('tarjeta-capitulo jugado'), 1)
+
+
+class PortadaTests(TestCase):
+    """La portada hace las veces de menú principal."""
+
+    def setUp(self):
+        # La migración de datos deja noticias creadas: las pruebas montan las
+        # suyas para no depender de ellas.
+        Noticia.objects.all().delete()
+
+        self.ana = User.objects.create_user('ana', password='clave-de-prueba')
+        self.url = reverse('portada')
+
+    def test_la_portada_es_la_raiz_y_el_juego_se_ha_mudado(self):
+        self.assertEqual(self.url, '/')
+        self.assertEqual(reverse('inicio_juego'), '/jugar/')
+
+    def test_pide_iniciar_sesion(self):
+        respuesta = self.client.get(self.url)
+
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIn('/accounts/login/', respuesta.url)
+
+    def test_muestra_solo_las_noticias_publicadas(self):
+        Noticia.objects.create(titulo='NOTICIA-VISIBLE', cuerpo='Se ve.')
+        Noticia.objects.create(titulo='NOTICIA-OCULTA', cuerpo='Borrador.',
+                               publicada=False)
+        self.client.force_login(self.ana)
+
+        respuesta = self.client.get(self.url)
+
+        self.assertContains(respuesta, 'NOTICIA-VISIBLE')
+        self.assertNotContains(respuesta, 'NOTICIA-OCULTA')
+
+    def test_las_destacadas_salen_primero(self):
+        Noticia.objects.create(titulo='NOTICIA-NORMAL', cuerpo='x')
+        Noticia.objects.create(titulo='NOTICIA-ARRIBA', cuerpo='y',
+                               destacada=True)
+        self.client.force_login(self.ana)
+
+        html = self.client.get(self.url).content.decode('utf-8')
+
+        self.assertLess(html.index('NOTICIA-ARRIBA'),
+                        html.index('NOTICIA-NORMAL'))
+
+    def test_lleva_al_juego_y_a_los_capitulos(self):
+        self.client.force_login(self.ana)
+
+        respuesta = self.client.get(self.url)
+
+        self.assertContains(respuesta, 'href="%s"' % reverse('inicio_juego'))
+        self.assertContains(respuesta, 'href="%s"' % reverse('capitulos'))
+
+    def test_si_no_hay_noticias_lo_dice(self):
+        self.client.force_login(self.ana)
+
+        self.assertContains(self.client.get(self.url), 'no hay novedades')

@@ -16,9 +16,9 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
-from .capitulos import (capitulo_jugable, estado_de_capitulos,
-                        ha_terminado_lo_que_juega)
-from .models import Capitulo, CapituloCompletado, PartidaUsuario
+from .capitulos import (capitulo_jugable, debe_ir_a_capitulos,
+                        estado_de_capitulos)
+from .models import Capitulo, CapituloCompletado, Noticia, PartidaUsuario
 
 # --------------------------------------------------------------------------- #
 # Reglas de validación de la instantánea de guardado
@@ -100,6 +100,18 @@ def _estado(partida):
 # Páginas
 # --------------------------------------------------------------------------- #
 
+@login_required
+def portada(request):
+    """Pantalla principal: hace las veces de menú principal del juego.
+
+    Reúne las novedades para el jugador y los accesos grandes a cada sección,
+    al estilo de la pantalla de inicio de Eldarya o Corazón de Melón.
+    """
+    return render(request, 'juego_app/portada.html', {
+        'noticias': Noticia.objects.filter(publicada=True)[:6],
+    })
+
+
 @ensure_csrf_cookie
 def inicio_juego(request):
     if not request.user.is_authenticated:
@@ -119,9 +131,10 @@ def inicio_juego(request):
         # sin esperar a que acabe la repetición.
         partida.capitulo_actual = Capitulo.objects.filter(
             numero=capitulo).first()
-        partida.save(update_fields=['capitulo_actual'])
+        partida.capitulo_en_curso = True
+        partida.save(update_fields=['capitulo_actual', 'capitulo_en_curso'])
 
-    elif ha_terminado_lo_que_juega(request.user):
+    elif debe_ir_a_capitulos(request.user):
         # Ya terminó el capítulo que tenía entre manos, así que no hay nada
         # que continuar: se le lleva a elegir el siguiente en vez de dejarlo
         # en la última línea de lo que ya jugó.
@@ -412,8 +425,8 @@ def completar_capitulo(request):
     # Con update_fields para no tocar ultima_actualizacion, que habla del
     # autoguardado y no de los capítulos.
     partida, _ = PartidaUsuario.objects.get_or_create(usuario=request.user)
-    if partida.capitulo_actual_id != capitulo.pk:
-        partida.capitulo_actual = capitulo
-        partida.save(update_fields=['capitulo_actual'])
+    partida.capitulo_actual = capitulo
+    partida.capitulo_en_curso = False
+    partida.save(update_fields=['capitulo_actual', 'capitulo_en_curso'])
 
     return JsonResponse({'ok': True, 'capitulo': capitulo.numero})

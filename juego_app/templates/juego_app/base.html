@@ -77,7 +77,7 @@
 <body>
     <!-- Header superior con usuario y salida -->
     <header class="main-header">
-        <a href="{% url 'inicio_juego' %}" class="header-title"> TFG Novela Visual</a>
+        <a href="{% url 'portada' %}" class="header-title"> TFG Novela Visual</a>
         <div class="user-info">
             <span>Hola, <b>{{ user.username }}</b></span>
             <form action="{% url 'logout' %}" method="post" style="display:inline;">
@@ -89,6 +89,7 @@
 
     <!-- Menú de botones estilo Corazón de Melón / Eldarya -->
     <nav class="game-nav">
+        <a href="{% url 'portada' %}" class="nav-btn"> Inicio</a>
         <a href="{% url 'inicio_juego' %}" class="nav-btn"> Jugar</a>
         <a href="{% url 'capitulos' %}" class="nav-btn"> Capítulos</a>
         

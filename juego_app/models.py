@@ -1,6 +1,7 @@
 from django.contrib.auth.models import User
 from django.core.files.storage import FileSystemStorage
 from django.db import models
+from django.utils import timezone
 
 
 class AlmacenSobrescribible(FileSystemStorage):
@@ -60,6 +61,12 @@ class PartidaUsuario(models.Model):
         'Capitulo', on_delete=models.SET_NULL, null=True, blank=True,
         related_name='+',
     )
+    # ¿Ese capítulo está empezado y sin terminar? Se enciende al lanzarlo y se
+    # apaga al completarlo. Hace falta aparte de capitulo_actual porque el
+    # registro de capítulos completados no caduca: si el jugador repite uno
+    # que ya había terminado, sigue constando como completado aunque en este
+    # momento lo tenga a medias.
+    capitulo_en_curso = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = 'partida de usuario'
@@ -126,3 +133,32 @@ class CapituloCompletado(models.Model):
     def __str__(self):
         return "%s terminó el capítulo %d" % (self.usuario.username,
                                               self.capitulo.numero)
+
+
+class Noticia(models.Model):
+    """Aviso para los jugadores, que se muestra en la portada.
+
+    Se escribe desde el panel de administración: la idea es poder contar
+    novedades (un capítulo nuevo, una corrección) sin tocar el código ni
+    volver a desplegar nada.
+    """
+
+    titulo = models.CharField(max_length=140)
+    cuerpo = models.TextField()
+    fecha = models.DateTimeField(default=timezone.now)
+    publicada = models.BooleanField(
+        default=True,
+        help_text='Desmárcalo para dejarla escrita sin que se vea todavía.',
+    )
+    destacada = models.BooleanField(
+        default=False,
+        help_text='Las destacadas salen primero y con el borde resaltado.',
+    )
+
+    class Meta:
+        ordering = ['-destacada', '-fecha']
+        verbose_name = 'noticia'
+        verbose_name_plural = 'noticias'
+
+    def __str__(self):
+        return self.titulo
