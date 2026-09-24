@@ -4,6 +4,7 @@ import json
 import re
 from functools import wraps
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import RequestDataTooBig
@@ -18,7 +19,10 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .capitulos import (capitulo_jugable, debe_ir_a_capitulos,
                         estado_de_capitulos)
-from .models import Capitulo, CapituloCompletado, Noticia, PartidaUsuario
+from .forms import MAX_REDES, PerfilForm, RedesFormSet
+from .models import (Capitulo, CapituloCompletado, Noticia, PartidaUsuario,
+                     PerfilUsuario)
+from .zodiaco import SIGNOS
 
 # --------------------------------------------------------------------------- #
 # Reglas de validación de la instantánea de guardado
@@ -430,3 +434,54 @@ def completar_capitulo(request):
     partida.save(update_fields=['capitulo_actual', 'capitulo_en_curso'])
 
     return JsonResponse({'ok': True, 'capitulo': capitulo.numero})
+
+
+# --------------------------------------------------------------------------- #
+# Perfil del jugador
+# --------------------------------------------------------------------------- #
+
+@login_required
+def perfil(request):
+    """Ficha del jugador: nombre visible, cumpleaños, redes y biografía.
+
+    El perfil se crea la primera vez que alguien entra aquí, no al registrarse.
+    Así las cuentas que ya existían antes de que hubiera perfiles no necesitan
+    ninguna migración de datos: la primera visita se lo monta.
+    """
+    ficha, _ = PerfilUsuario.objects.get_or_create(usuario=request.user)
+
+    if request.method == 'POST':
+        # request.FILES es lo que trae la foto: sin él, el formulario recibiría
+        # el resto de campos y daría por hecho que no se ha subido ninguna.
+        form = PerfilForm(request.POST, request.FILES, instance=ficha)
+        redes = RedesFormSet(request.POST, instance=ficha)
+
+        # Los dos is_valid() se evalúan siempre, sin cortocircuito: si sólo se
+        # mirase el primero, un fallo en el nombre escondería los errores de
+        # las redes y habría que guardar dos veces para verlos todos.
+        form_ok = form.is_valid()
+        redes_ok = redes.is_valid()
+
+        if form_ok and redes_ok:
+            form.save()
+            redes.save()
+            messages.success(request, 'Tu perfil se ha guardado.')
+            # Redirección después de guardar (patrón POST/Redirect/GET): así
+            # recargar la página no vuelve a enviar el formulario, y la fila
+            # en blanco para añadir otra red aparece limpia.
+            return redirect('perfil')
+
+        messages.error(request, 'Revisa los campos marcados en rojo.')
+    else:
+        form = PerfilForm(instance=ficha)
+        redes = RedesFormSet(instance=ficha)
+
+    return render(request, 'juego_app/perfil.html', {
+        'ficha': ficha,
+        'form': form,
+        'redes': redes,
+        # La tabla del zodiaco viaja a la página para que el signo se
+        # actualice al elegir fecha, sin esperar a guardar.
+        'tabla_signos': SIGNOS,
+        'max_redes': MAX_REDES,
+    })

@@ -1,6 +1,8 @@
 from django.contrib import admin
+from django.utils.html import format_html
 
-from .models import Capitulo, CapituloCompletado, Noticia, PartidaUsuario
+from .models import (Capitulo, CapituloCompletado, Noticia, PartidaUsuario,
+                     PerfilUsuario, RedSocial)
 
 
 @admin.register(PartidaUsuario)
@@ -43,3 +45,35 @@ class NoticiaAdmin(admin.ModelAdmin):
     list_filter = ('publicada', 'destacada')
     search_fields = ('titulo', 'cuerpo')
     date_hierarchy = 'fecha'
+
+
+class RedSocialInline(admin.TabularInline):
+    """Las redes se editan dentro del perfil, que es de donde cuelgan."""
+
+    model = RedSocial
+    extra = 0
+
+
+@admin.register(PerfilUsuario)
+class PerfilUsuarioAdmin(admin.ModelAdmin):
+    list_display = ('usuario', 'miniatura', 'nombre_visible',
+                    'fecha_nacimiento', 'signo_legible', 'actualizado_en')
+    search_fields = ('usuario__username', 'nombre_visible')
+    readonly_fields = ('actualizado_en',)
+    inlines = (RedSocialInline,)
+
+    @admin.display(description='signo')
+    def signo_legible(self, perfil):
+        """El signo no es una columna de la tabla, así que se pinta a mano."""
+        signo = perfil.signo
+        return f"{signo['simbolo']} {signo['nombre']}" if signo else '—'
+
+    @admin.display(description='foto')
+    def miniatura(self, perfil):
+        """La foto en pequeño, para reconocer la cuenta de un vistazo."""
+        if not perfil.foto:
+            return '—'
+        return format_html(
+            '<img src="{}" style="width:34px;height:34px;border-radius:50%;'
+            'object-fit:cover;">', perfil.foto.url
+        )

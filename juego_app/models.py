@@ -3,6 +3,8 @@ from django.core.files.storage import FileSystemStorage
 from django.db import models
 from django.utils import timezone
 
+from .zodiaco import signo_de
+
 
 class AlmacenSobrescribible(FileSystemStorage):
     """Almacenamiento que sustituye el fichero en vez de duplicarlo.
@@ -31,6 +33,18 @@ class AlmacenSobrescribible(FileSystemStorage):
 def ruta_snapshot(instancia, nombre_original):
     """Cada usuario tiene un único fichero de progreso dentro de MEDIA_ROOT."""
     return f"saves/{instancia.usuario_id}/partida.json"
+
+
+def ruta_foto_perfil(instancia, nombre_original):
+    """Cada usuario tiene una única foto, siempre con el mismo nombre.
+
+    El nombre no depende del fichero que suba el jugador: el formulario
+    convierte toda foto a JPEG antes de guardarla, así que la extensión es
+    siempre la misma. Eso, junto a AlmacenSobrescribible, hace que cambiar de
+    foto sustituya la anterior en el sitio en vez de ir dejando fotos viejas
+    olvidadas en el disco.
+    """
+    return f"perfiles/{instancia.usuario_id}/foto.jpg"
 
 
 class PartidaUsuario(models.Model):
@@ -162,3 +176,161 @@ class Noticia(models.Model):
 
     def __str__(self):
         return self.titulo
+
+
+class PerfilUsuario(models.Model):
+    """Ficha pública del jugador: cómo quiere que le llamen y qué cuenta de sí.
+
+    Va aparte de PartidaUsuario a propósito. Aquella guarda el progreso, que es
+    del juego y se reinicia; esto es de la persona y no se toca al empezar la
+    historia de nuevo.
+
+    Tampoco toca el User de Django: el username es con el que se inicia sesión
+    y debe seguir siendo estable (es la clave de la cuenta y la que aparece en
+    el admin). El nombre que se ve por la web es nombre_visible, que sí se
+    puede cambiar las veces que haga falta.
+    """
+
+    usuario = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name='perfil'
+    )
+    nombre_visible = models.CharField(
+        'nombre de usuario', max_length=30, blank=True,
+        help_text='El nombre con el que te verá la web. Si lo dejas vacío, se '
+                  'usará el de tu cuenta.',
+    )
+    fecha_nacimiento = models.DateField(
+        'cumpleaños', null=True, blank=True,
+        help_text='Sólo se usa para calcular tu signo del zodiaco.',
+    )
+    biografia = models.TextField(
+        'biografía', max_length=300, blank=True,
+        help_text='Unas líneas sobre ti, como mucho 300 caracteres.',
+    )
+    foto = models.ImageField(
+        'foto de perfil', upload_to=ruta_foto_perfil,
+        storage=AlmacenSobrescribible(), blank=True, null=True,
+        help_text='Se recorta en cuadrado y se reduce automáticamente.',
+    )
+    actualizado_en = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'perfil de usuario'
+        verbose_name_plural = 'perfiles de usuario'
+
+    def __str__(self):
+        return f"Perfil de {self.usuario.username}"
+
+    @property
+    def nombre_para_mostrar(self):
+        """El nombre visible si lo hay; si no, el de la cuenta.
+
+        Así una cuenta recién creada ya tiene algo que enseñar sin que su
+        dueño haya pasado por el formulario.
+        """
+        return self.nombre_visible or self.usuario.username
+
+    def borrar_foto(self):
+        """Quita la foto del disco y deja el perfil sin ella.
+
+        No guarda el modelo: lo hace quien llama, que normalmente va a
+        escribir más cambios en la misma pasada.
+        """
+        if self.foto:
+            self.foto.delete(save=False)
+        self.foto = None
+
+    @property
+    def signo(self):
+        """Diccionario del signo del zodiaco, o None si no hay cumpleaños.
+
+        Se calcula al vuelo en vez de guardarse en una columna: la fecha de
+        nacimiento es el dato de verdad y el signo se deduce de ella siempre
+        igual, así que guardarlo sólo daría ocasión de que los dos se
+        contradijeran.
+        """
+        return signo_de(self.fecha_nacimiento)
+
+
+class RedSocial(models.Model):
+    """Una cuenta del jugador en otra web, enlazada desde su perfil.
+
+    Es un modelo aparte y no un puñado de columnas en PerfilUsuario porque
+    nadie usa las mismas redes: así cada jugador pone las suyas, en el orden
+    que quiera, y añadir una plataforma nueva a la lista no obliga a migrar la
+    tabla del perfil.
+    """
+
+    # La primera posición de cada par es lo que se guarda; la segunda, lo que
+    # se lee en pantalla.
+    PLATAFORMAS = [
+        ('twitter', 'X (Twitter)'),
+        ('instagram', 'Instagram'),
+        ('tiktok', 'TikTok'),
+        ('youtube', 'YouTube'),
+        ('twitch', 'Twitch'),
+        ('discord', 'Discord'),
+        ('bluesky', 'Bluesky'),
+        ('tumblr', 'Tumblr'),
+        ('itchio', 'itch.io'),
+        ('otra', 'Otra'),
+    ]
+
+    # Con qué se construye el enlace a partir del nombre de usuario. Discord y
+    # "otra" no están: en Discord el nombre no lleva a ninguna página pública,
+    # y en "otra" se pide la dirección entera porque no hay forma de adivinarla.
+    BASE_ENLACE = {
+        'twitter': 'https://x.com/',
+        'instagram': 'https://www.instagram.com/',
+        'tiktok': 'https://www.tiktok.com/@',
+        'youtube': 'https://www.youtube.com/@',
+        'twitch': 'https://www.twitch.tv/',
+        'bluesky': 'https://bsky.app/profile/',
+        'tumblr': 'https://www.tumblr.com/',
+        'itchio': 'https://itch.io/profile/',
+    }
+
+    perfil = models.ForeignKey(
+        PerfilUsuario, on_delete=models.CASCADE, related_name='redes'
+    )
+    plataforma = models.CharField(
+        'red social', max_length=20, choices=PLATAFORMAS
+    )
+    identificador = models.CharField(
+        'usuario o enlace', max_length=120,
+        help_text='Tu nombre de usuario en esa red, o la dirección completa.',
+    )
+    # Se rellena al guardar con la posición de la fila en el formulario, para
+    # que la lista salga siempre en el mismo orden que dejó el jugador.
+    orden = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['orden', 'pk']
+        verbose_name = 'red social'
+        verbose_name_plural = 'redes sociales'
+
+    def __str__(self):
+        return f"{self.get_plataforma_display()}: {self.identificador}"
+
+    @property
+    def enlace(self):
+        """Dirección a la que apunta la red, o cadena vacía si no hay ninguna.
+
+        La plantilla la usa para decidir si pinta un enlace o texto suelto: en
+        Discord no hay página a la que ir, así que el nombre se queda como
+        texto para poder copiarlo.
+        """
+        valor = self.identificador.strip()
+
+        # Si ya han pegado una dirección entera, se respeta tal cual. Sólo se
+        # aceptan http y https: un "javascript:..." metido aquí se ejecutaría
+        # en el navegador de quien mirase el perfil.
+        if valor.lower().startswith(('http://', 'https://')):
+            return valor
+        if '://' in valor:
+            return ''
+
+        base = self.BASE_ENLACE.get(self.plataforma)
+        if not base:
+            return ''
+        return base + valor.lstrip('@')

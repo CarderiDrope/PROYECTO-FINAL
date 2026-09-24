@@ -1,0 +1,786 @@
+{% extends 'juego_app/base.html' %}
+
+{% block title %} Perfil - TFG Novela Visual {% endblock %}
+
+{% block content %}
+
+    <h2>Tu perfil</h2>
+    <p class="intro-perfil">
+        Así es como te ve el resto de la web. Puedes cambiarlo cuando quieras.
+    </p>
+
+    {% if messages %}
+        <ul class="avisos">
+            {% for mensaje in messages %}
+                <li class="aviso {{ mensaje.tags }}">{{ mensaje }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <div class="perfil-rejilla">
+
+        <!-- Columna izquierda: cómo queda el perfil con lo que hay guardado -->
+        <aside class="tarjeta-resumen">
+            {% if ficha.foto %}
+                <img class="avatar avatar-foto" src="{{ ficha.foto.url }}"
+                     alt="Foto de perfil de {{ ficha.nombre_para_mostrar }}">
+            {% else %}
+                <div class="avatar">{{ ficha.nombre_para_mostrar|first|upper }}</div>
+            {% endif %}
+
+            <p class="resumen-nombre">{{ ficha.nombre_para_mostrar }}</p>
+            <p class="resumen-cuenta">Cuenta: {{ user.username }}</p>
+
+            {% if ficha.signo %}
+                <div class="resumen-signo">
+                    <span class="signo-simbolo">{{ ficha.signo.simbolo }}</span>
+                    <span class="signo-nombre">{{ ficha.signo.nombre }}</span>
+                    <span class="signo-detalle">
+                        Elemento {{ ficha.signo.elemento }} · {{ ficha.signo.rango }}
+                    </span>
+                </div>
+                <p class="resumen-cumple">
+                    Cumpleaños: {{ ficha.fecha_nacimiento|date:"j \d\e F" }}
+                </p>
+            {% else %}
+                <p class="resumen-vacio">
+                    Pon tu cumpleaños y aquí saldrá tu signo del zodiaco.
+                </p>
+            {% endif %}
+
+            {% if ficha.biografia %}
+                <p class="resumen-bio">{{ ficha.biografia|linebreaksbr }}</p>
+            {% else %}
+                <p class="resumen-vacio">Todavía no has escrito tu biografía.</p>
+            {% endif %}
+
+            {% if ficha.redes.all %}
+                <ul class="resumen-redes">
+                    {% for red in ficha.redes.all %}
+                        <li>
+                            <span class="red-nombre">{{ red.get_plataforma_display }}</span>
+                            {% if red.enlace %}
+                                <a href="{{ red.enlace }}" target="_blank"
+                                   rel="noopener noreferrer nofollow">{{ red.identificador }}</a>
+                            {% else %}
+                                <span class="red-suelta">{{ red.identificador }}</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="resumen-vacio">Aún no has añadido redes sociales.</p>
+            {% endif %}
+        </aside>
+
+        <!-- Columna derecha: el formulario -->
+        <form class="panel-formulario" method="post" novalidate
+              enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <ul class="errores">
+                    {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+
+            <!-- Foto de perfil ---------------------------------------- -->
+            <section class="bloque">
+                <h3 class="titulo-bloque">Foto de perfil</h3>
+                <p class="ayuda">
+                    JPG, PNG, WEBP o GIF, hasta 5 MB. Se recorta en cuadrado por
+                    el centro y se reduce sola, así que no hace falta que la
+                    prepares antes.
+                </p>
+
+                <div class="fila-foto">
+                    <img class="vista-previa" id="vista-previa"
+                         src="{% if ficha.foto %}{{ ficha.foto.url }}{% endif %}"
+                         alt="Vista previa de la foto"
+                         {% if not ficha.foto %}hidden{% endif %}>
+                    <div class="sin-foto" id="sin-foto"
+                         {% if ficha.foto %}hidden{% endif %}>Sin foto</div>
+
+                    <div class="controles-foto">
+                        {{ form.foto }}
+                        {% if ficha.foto %}
+                            <label class="quitar">
+                                {{ form.quitar_foto }} Quitar la foto actual
+                            </label>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% for error in form.foto.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+                {% for error in form.quitar_foto.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+            </section>
+
+            <!-- Nombre de usuario ------------------------------------- -->
+            <section class="bloque">
+                <h3 class="titulo-bloque">Nombre de usuario</h3>
+                <p class="ayuda">
+                    No es el nombre con el que inicias sesión
+                    (ése sigue siendo <b>{{ user.username }}</b>), sino el que
+                    se ve por la web.
+                </p>
+                {{ form.nombre_visible }}
+                {% for error in form.nombre_visible.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+            </section>
+
+            <!-- Cumpleaños y signo ------------------------------------ -->
+            <section class="bloque">
+                <h3 class="titulo-bloque">Cumpleaños</h3>
+                <p class="ayuda">
+                    Elige el día en el calendario. Tu signo del zodiaco se
+                    calcula solo.
+                </p>
+                {{ form.fecha_nacimiento }}
+                {% for error in form.fecha_nacimiento.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+
+                <div class="caja-signo" id="caja-signo">
+                    <span class="signo-simbolo" id="signo-simbolo">
+                        {% if ficha.signo %}{{ ficha.signo.simbolo }}{% else %}?{% endif %}
+                    </span>
+                    <span class="signo-texto" id="signo-texto">
+                        {% if ficha.signo %}
+                            {{ ficha.signo.nombre }} ·
+                            elemento {{ ficha.signo.elemento }}
+                        {% else %}
+                            Sin fecha, sin signo
+                        {% endif %}
+                    </span>
+                </div>
+            </section>
+
+            <!-- Redes sociales ---------------------------------------- -->
+            <section class="bloque">
+                <h3 class="titulo-bloque">Redes sociales</h3>
+                <p class="ayuda">
+                    Escribe tu usuario y la web se encarga del enlace. Puedes
+                    poner hasta {{ max_redes }}. Para quitar una, marca
+                    &laquo;Quitar&raquo; y guarda.
+                </p>
+
+                {{ redes.management_form }}
+
+                {% if redes.non_form_errors %}
+                    <ul class="errores">
+                        {% for error in redes.non_form_errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+
+                <div id="lista-redes">
+                    {% for fila in redes %}
+                        <div class="fila-red">
+                            {% for oculto in fila.hidden_fields %}{{ oculto }}{% endfor %}
+                            {{ fila.plataforma }}
+                            {{ fila.identificador }}
+                            {% if fila.instance.pk %}
+                                <label class="quitar">
+                                    {{ fila.DELETE }} Quitar
+                                </label>
+                            {% endif %}
+                            {% if fila.errors %}
+                                <div class="errores-fila">
+                                    {% for campo, errores in fila.errors.items %}
+                                        {% for error in errores %}
+                                            <p class="error">{{ error }}</p>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Molde que copia el botón de abajo. Va oculto y sus
+                     nombres llevan __prefix__, que el guion sustituye por el
+                     número de fila que toque. -->
+                <template id="molde-red">
+                    <div class="fila-red">
+                        {{ redes.empty_form.plataforma }}
+                        {{ redes.empty_form.identificador }}
+                    </div>
+                </template>
+
+                <button type="button" class="boton-secundario" id="anadir-red">
+                    + Añadir otra red
+                </button>
+            </section>
+
+            <!-- Biografía --------------------------------------------- -->
+            <section class="bloque">
+                <h3 class="titulo-bloque">Biografía corta</h3>
+                <p class="ayuda">Unas líneas sobre ti. Máximo 300 caracteres.</p>
+                {{ form.biografia }}
+                <p class="contador"><span id="contador-bio">0</span>/300</p>
+                {% for error in form.biografia.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+            </section>
+
+            <button type="submit" class="boton-guardar">Guardar cambios</button>
+        </form>
+
+    </div>
+
+    {{ tabla_signos|json_script:"tabla-signos" }}
+
+    <style>
+        .intro-perfil {
+            color: #bdbdbd;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        /* --- Avisos de guardado -------------------------------------- */
+        .avisos {
+            list-style: none;
+            max-width: 1100px;
+            margin: 0 auto 18px auto;
+            padding: 0;
+            text-align: left;
+        }
+        .aviso {
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .aviso.success {
+            background-color: #2f5d3a;
+            border-left: 4px solid #6ddf8f;
+        }
+        .aviso.error {
+            background-color: #5d2f2f;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .perfil-rejilla {
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+            max-width: 1100px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        /* --- Tarjeta de resumen -------------------------------------- */
+        .tarjeta-resumen {
+            width: 300px;
+            flex-shrink: 0;
+            background-color: #3b3b3b;
+            border-radius: 10px;
+            padding: 22px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+        .avatar {
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 12px auto;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff69b4, #d64a94);
+            color: #ffffff;
+            font-size: 36px;
+            font-weight: bold;
+            line-height: 78px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+        }
+        /* Con la foto puesta, el círculo es la propia imagen: object-fit
+           evita que se deforme si el navegador la pide antes de tiempo. */
+        .avatar-foto {
+            display: block;
+            object-fit: cover;
+            background: #454545;
+        }
+        .resumen-nombre {
+            margin: 0;
+            font-size: 21px;
+            font-weight: bold;
+            color: #ffffff;
+            word-break: break-word;
+        }
+        .resumen-cuenta {
+            margin: 4px 0 16px 0;
+            font-size: 12px;
+            color: #9e9e9e;
+        }
+        .resumen-signo {
+            background-color: #454545;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .resumen-signo .signo-simbolo {
+            display: block;
+            font-size: 30px;
+            color: #ff9ed2;
+            line-height: 1.2;
+        }
+        .resumen-signo .signo-nombre {
+            display: block;
+            font-size: 17px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        .resumen-signo .signo-detalle {
+            display: block;
+            margin-top: 3px;
+            font-size: 11.5px;
+            color: #c4c4c4;
+        }
+        .resumen-cumple {
+            margin: 0 0 14px 0;
+            font-size: 13px;
+            color: #d6d6d6;
+        }
+        .resumen-bio {
+            margin: 14px 0;
+            padding-top: 14px;
+            border-top: 1px solid #4f4f4f;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: #d6d6d6;
+            text-align: left;
+            word-break: break-word;
+        }
+        .resumen-vacio {
+            margin: 12px 0;
+            font-size: 12.5px;
+            color: #8e8e8e;
+            font-style: italic;
+        }
+        .resumen-redes {
+            list-style: none;
+            margin: 14px 0 0 0;
+            padding: 14px 0 0 0;
+            border-top: 1px solid #4f4f4f;
+            text-align: left;
+        }
+        .resumen-redes li {
+            margin-bottom: 8px;
+            font-size: 13px;
+            word-break: break-all;
+        }
+        .red-nombre {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #ff9ed2;
+            font-weight: bold;
+        }
+        .resumen-redes a {
+            color: #ffffff;
+            text-decoration: none;
+            border-bottom: 1px dotted #ff69b4;
+        }
+        .resumen-redes a:hover {
+            color: #ff9ed2;
+        }
+        .red-suelta {
+            color: #d6d6d6;
+        }
+
+        /* --- Formulario ---------------------------------------------- */
+        .panel-formulario {
+            flex: 1;
+            min-width: 0;
+            background-color: #3b3b3b;
+            border-radius: 10px;
+            padding: 22px 26px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+        }
+        .bloque {
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #4a4a4a;
+        }
+        .titulo-bloque {
+            margin: 0 0 6px 0;
+            font-size: 17px;
+            color: #ff69b4;
+        }
+        .ayuda {
+            margin: 0 0 10px 0;
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: #b0b0b0;
+        }
+        .campo {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 10px;
+            border: 1px solid #555;
+            border-radius: 5px;
+            background: #2b2b2b;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        .campo:focus {
+            outline: none;
+            border-color: #ff69b4;
+        }
+        textarea.campo {
+            resize: vertical;
+        }
+        /* --- Bloque de la foto --------------------------------------- */
+        .fila-foto {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .vista-previa,
+        .sin-foto {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+        .vista-previa {
+            object-fit: cover;
+            background: #454545;
+            border: 2px solid #ff69b4;
+        }
+        .sin-foto {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #454545;
+            border: 2px dashed #6a6a6a;
+            color: #8e8e8e;
+            font-size: 11.5px;
+        }
+        /* El atributo hidden oculta poniendo display:none, pero eso viene de
+           la hoja de estilos del navegador y cualquier regla de aquí le gana.
+           Sin esta línea, el display:flex de arriba dejaba el redondel de
+           "Sin foto" a la vista aunque el guion lo hubiese ocultado. */
+        .sin-foto[hidden] {
+            display: none;
+        }
+        .controles-foto {
+            flex: 1;
+            min-width: 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        /* El botón que pinta el navegador dentro del input de fichero no se
+           puede estilar; lo que sí se puede es la caja que lo rodea. */
+        .campo-foto {
+            padding: 7px;
+            font-size: 13px;
+        }
+        .campo-foto::file-selector-button {
+            background-color: #ff69b4;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 12.5px;
+            cursor: pointer;
+            margin-right: 10px;
+            font-family: inherit;
+        }
+        .campo-foto::file-selector-button:hover {
+            background-color: #ff1493;
+        }
+
+        .contador {
+            margin: 5px 0 0 0;
+            font-size: 11.5px;
+            color: #9e9e9e;
+            text-align: right;
+        }
+        .error {
+            margin: 6px 0 0 0;
+            font-size: 12.5px;
+            color: #ff6b6b;
+        }
+        .errores {
+            margin: 0 0 12px 0;
+            padding-left: 18px;
+            font-size: 12.5px;
+            color: #ff6b6b;
+        }
+        .errores-fila {
+            flex-basis: 100%;
+        }
+
+        /* Caja del signo, debajo del calendario. */
+        .caja-signo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+            padding: 12px 14px;
+            background-color: #454545;
+            border-radius: 8px;
+        }
+        .caja-signo .signo-simbolo {
+            font-size: 28px;
+            color: #ff9ed2;
+            line-height: 1;
+        }
+        .caja-signo .signo-texto {
+            font-size: 14px;
+            color: #e0e0e0;
+        }
+
+        /* Cada red: desplegable + usuario en la misma línea. */
+        .fila-red {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .fila-red .campo-red {
+            width: 150px;
+            flex-shrink: 0;
+        }
+        .fila-red .campo:not(.campo-red) {
+            flex: 1;
+            min-width: 140px;
+        }
+        .quitar {
+            font-size: 12px;
+            color: #ffb3b3;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .boton-secundario {
+            background: none;
+            border: 1px dashed #ff69b4;
+            color: #ff9ed2;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .boton-secundario:hover {
+            background-color: #4a4a4a;
+        }
+        .boton-secundario[disabled] {
+            border-color: #666;
+            color: #777;
+            cursor: default;
+        }
+        .boton-guardar {
+            background-color: #ff69b4;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-family: inherit;
+        }
+        .boton-guardar:hover {
+            background-color: #ff1493;
+        }
+
+        /* En pantallas estrechas, la tarjeta se va encima del formulario. */
+        @media (max-width: 860px) {
+            .perfil-rejilla {
+                flex-direction: column;
+            }
+            .tarjeta-resumen {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+
+    <script>
+    (function () {
+        'use strict';
+
+        // --- El signo, al vuelo ------------------------------------------
+        //
+        // La tabla es la misma que usa Python (juego_app/zodiaco.py): viaja
+        // en un json_script para no tener dos listas de fechas que puedan
+        // acabar diciendo cosas distintas.
+        var tabla = JSON.parse(
+            document.getElementById('tabla-signos').textContent
+        );
+        var campoFecha = document.getElementById('{{ form.fecha_nacimiento.auto_id }}');
+        var simbolo = document.getElementById('signo-simbolo');
+        var texto = document.getElementById('signo-texto');
+
+        function signoDe(mes, dia) {
+            for (var i = 0; i < tabla.length; i++) {
+                var signo = tabla[i];
+                var desdeMes = signo.inicio[0], desdeDia = signo.inicio[1];
+                var hastaMes = signo.fin[0], hastaDia = signo.fin[1];
+
+                var despuesDelInicio = (mes > desdeMes) ||
+                                       (mes === desdeMes && dia >= desdeDia);
+                var antesDelFin = (mes < hastaMes) ||
+                                  (mes === hastaMes && dia <= hastaDia);
+
+                if (desdeMes < hastaMes || (desdeMes === hastaMes && desdeDia <= hastaDia)) {
+                    if (despuesDelInicio && antesDelFin) { return signo; }
+                } else if (despuesDelInicio || antesDelFin) {
+                    // Capricornio, que se parte por el cambio de año.
+                    return signo;
+                }
+            }
+            return null;
+        }
+
+        function refrescarSigno() {
+            // El valor de un input type="date" siempre viaja como
+            // AAAA-MM-DD, sea cual sea el idioma del navegador.
+            var partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(campoFecha.value || '');
+            var signo = partes ? signoDe(Number(partes[2]), Number(partes[3])) : null;
+
+            if (signo) {
+                simbolo.textContent = signo.simbolo;
+                texto.textContent = signo.nombre + ' · elemento ' + signo.elemento +
+                                    ' (' + signo.rango + ')';
+            } else {
+                simbolo.textContent = '?';
+                texto.textContent = 'Sin fecha, sin signo';
+            }
+        }
+
+        if (campoFecha) {
+            campoFecha.addEventListener('change', refrescarSigno);
+            campoFecha.addEventListener('input', refrescarSigno);
+            refrescarSigno();
+        }
+
+        // --- Vista previa de la foto -------------------------------------
+        //
+        // La foto se enseña antes de subirla leyendo el fichero elegido con
+        // una URL temporal del navegador (createObjectURL). No se manda nada
+        // al servidor hasta que se pulsa Guardar.
+        var campoFoto = document.getElementById('{{ form.foto.auto_id }}');
+        var vistaPrevia = document.getElementById('vista-previa');
+        var sinFoto = document.getElementById('sin-foto');
+        var casillaQuitar = document.getElementById('{{ form.quitar_foto.auto_id }}');
+        var urlTemporal = null;
+
+        function mostrarPrevia(url) {
+            if (url) {
+                vistaPrevia.src = url;
+                vistaPrevia.hidden = false;
+                sinFoto.hidden = true;
+            } else {
+                vistaPrevia.hidden = true;
+                sinFoto.hidden = false;
+            }
+        }
+
+        if (campoFoto && vistaPrevia && sinFoto) {
+            campoFoto.addEventListener('change', function () {
+                // Cada URL temporal ocupa memoria hasta que se suelta a mano;
+                // si no, cambiar de foto diez veces deja diez imágenes vivas.
+                if (urlTemporal) {
+                    URL.revokeObjectURL(urlTemporal);
+                    urlTemporal = null;
+                }
+
+                var fichero = campoFoto.files && campoFoto.files[0];
+                if (!fichero) {
+                    return;
+                }
+
+                urlTemporal = URL.createObjectURL(fichero);
+                mostrarPrevia(urlTemporal);
+
+                // Elegir una foto y pedir que se quite la actual a la vez no
+                // tiene sentido: manda lo último que se ha hecho.
+                if (casillaQuitar) {
+                    casillaQuitar.checked = false;
+                }
+            });
+        }
+
+        if (casillaQuitar) {
+            casillaQuitar.addEventListener('change', function () {
+                if (!casillaQuitar.checked) {
+                    return;
+                }
+                // Al marcar "quitar", se descarta el fichero que hubiera
+                // elegido y la vista previa vuelve al hueco vacío, que es lo
+                // que va a quedar después de guardar.
+                if (campoFoto) {
+                    campoFoto.value = '';
+                }
+                if (urlTemporal) {
+                    URL.revokeObjectURL(urlTemporal);
+                    urlTemporal = null;
+                }
+                mostrarPrevia(null);
+            });
+        }
+
+        // --- Contador de la biografía ------------------------------------
+        var bio = document.getElementById('{{ form.biografia.auto_id }}');
+        var contador = document.getElementById('contador-bio');
+
+        function refrescarContador() {
+            contador.textContent = bio.value.length;
+        }
+
+        if (bio && contador) {
+            bio.addEventListener('input', refrescarContador);
+            refrescarContador();
+        }
+
+        // --- Añadir otra fila de red social ------------------------------
+        //
+        // Django numera los campos del formulario (redes-0-plataforma,
+        // redes-1-plataforma...) y lleva la cuenta en TOTAL_FORMS. Para
+        // añadir una fila hay que copiar el molde, cambiarle el __prefix__
+        // por el número siguiente y subir esa cuenta; si no, el servidor
+        // ignora la fila nueva.
+        var lista = document.getElementById('lista-redes');
+        var molde = document.getElementById('molde-red');
+        var boton = document.getElementById('anadir-red');
+        var total = document.getElementById('id_{{ redes.prefix }}-TOTAL_FORMS');
+        var MAXIMO = {{ max_redes }};
+
+        function comprobarTope() {
+            boton.disabled = lista.querySelectorAll('.fila-red').length >= MAXIMO;
+        }
+
+        if (lista && molde && boton && total) {
+            boton.addEventListener('click', function () {
+                var indice = Number(total.value);
+                if (lista.querySelectorAll('.fila-red').length >= MAXIMO) {
+                    return;
+                }
+                var html = molde.innerHTML.replace(/__prefix__/g, indice);
+                var envoltorio = document.createElement('div');
+                envoltorio.innerHTML = html;
+                lista.appendChild(envoltorio.firstElementChild);
+                total.value = indice + 1;
+                comprobarTope();
+            });
+            comprobarTope();
+        }
+    })();
+    </script>
+
+{% endblock %}

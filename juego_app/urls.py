@@ -27,6 +27,9 @@ urlpatterns = [
     path('api/partida/reiniciar/', views.reiniciar_partida,
          name='reiniciar_partida'),
 
+    # Perfil del jugador
+    path('perfil/', views.perfil, name='perfil'),
+
     # Sección de capítulos
     path('capitulos/', views.lista_capitulos, name='capitulos'),
     path('api/capitulos/completar/', views.completar_capitulo,
