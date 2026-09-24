@@ -1,8 +1,8 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import (Capitulo, CapituloCompletado, Noticia, PartidaUsuario,
-                     PerfilUsuario, RedSocial)
+from .models import (Capitulo, CapituloCompletado, EntradaBiblioteca,
+                     Noticia, PartidaUsuario, PerfilUsuario, RedSocial)
 
 
 @admin.register(PartidaUsuario)
@@ -77,3 +77,12 @@ class PerfilUsuarioAdmin(admin.ModelAdmin):
             '<img src="{}" style="width:34px;height:34px;border-radius:50%;'
             'object-fit:cover;">', perfil.foto.url
         )
+
+
+@admin.register(EntradaBiblioteca)
+class EntradaBibliotecaAdmin(admin.ModelAdmin):
+    list_display = ('nombre', 'categoria', 'capitulo', 'orden', 'publicada')
+    list_editable = ('orden', 'publicada')
+    list_filter = ('categoria', 'capitulo', 'publicada')
+    search_fields = ('nombre', 'descripcion')
+    ordering = ('categoria', 'orden', 'nombre')

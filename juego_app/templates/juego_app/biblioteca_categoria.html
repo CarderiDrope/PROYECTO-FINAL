@@ -1,0 +1,148 @@
+{% extends 'juego_app/base.html' %}
+
+{% block title %} {{ apartado.nombre }} - Biblioteca {% endblock %}
+
+{% block content %}
+
+    <p class="migas">
+        <a href="{% url 'biblioteca' %}">&larr; Biblioteca</a>
+    </p>
+
+    <h2>{{ apartado.icono }} {{ apartado.nombre }}</h2>
+
+    {% if entradas %}
+        <p class="intro-apartado">
+            {{ entradas|length }}
+            {% if entradas|length == 1 %}{{ apartado.singular }}{% else %}{{ apartado.plural }}{% endif %}
+            descubierto{{ entradas|length|pluralize:"s" }}.
+            {% if por_descubrir %}
+                Te queda{{ por_descubrir|pluralize:"n" }} {{ por_descubrir }}
+                por descubrir.
+            {% endif %}
+        </p>
+
+        <div class="lista-entradas">
+            {% for entrada in entradas %}
+                <article class="ficha">
+                    <div class="ficha-cabecera">
+                        <h3 class="ficha-nombre">{{ entrada.nombre }}</h3>
+                        <span class="ficha-capitulo">
+                            Capítulo {{ entrada.capitulo_numero }}
+                        </span>
+                    </div>
+                    <p class="ficha-descripcion">
+                        {{ entrada.descripcion|linebreaksbr }}
+                    </p>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Nada descubierto todavía: es lo que ve una partida empezada de
+             cero. El mensaje lo pone cada apartado (ver biblioteca.py). -->
+        <div class="apartado-vacio">
+            <span class="vacio-icono">{{ apartado.icono }}</span>
+            <p class="vacio-mensaje">{{ apartado.vacio }}</p>
+            <a class="boton-jugar" href="{% url 'inicio_juego' %}">
+                Seguir jugando
+            </a>
+        </div>
+    {% endif %}
+
+    <style>
+        .migas {
+            max-width: 820px;
+            margin: 0 auto 10px auto;
+            text-align: left;
+            font-size: 13px;
+        }
+        .migas a {
+            color: #ff9ed2;
+            text-decoration: none;
+        }
+        .migas a:hover {
+            text-decoration: underline;
+        }
+        .intro-apartado {
+            color: #bdbdbd;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        /* --- Fichas descubiertas ------------------------------------- */
+        .lista-entradas {
+            max-width: 820px;
+            margin: 0 auto;
+            text-align: left;
+        }
+        .ficha {
+            background-color: #3b3b3b;
+            border-radius: 8px;
+            border-left: 3px solid #ff69b4;
+            padding: 16px 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+        }
+        .ficha-cabecera {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .ficha-nombre {
+            margin: 0;
+            font-size: 18px;
+            color: #ffffff;
+        }
+        .ficha-capitulo {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #ff9ed2;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .ficha-descripcion {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #d6d6d6;
+        }
+
+        /* --- Apartado sin nada descubierto --------------------------- */
+        .apartado-vacio {
+            max-width: 520px;
+            margin: 0 auto;
+            background-color: #3b3b3b;
+            border: 2px dashed #5a5a5a;
+            border-radius: 10px;
+            padding: 36px 28px;
+        }
+        .vacio-icono {
+            display: block;
+            font-size: 44px;
+            opacity: 0.5;
+            margin-bottom: 12px;
+        }
+        .vacio-mensaje {
+            margin: 0 0 22px 0;
+            font-size: 14.5px;
+            line-height: 1.6;
+            color: #b0b0b0;
+        }
+        .boton-jugar {
+            display: inline-block;
+            background-color: #ff69b4;
+            color: white;
+            text-decoration: none;
+            padding: 10px 22px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .boton-jugar:hover {
+            background-color: #ff1493;
+        }
+    </style>
+
+{% endblock %}

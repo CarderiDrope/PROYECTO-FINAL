@@ -10,13 +10,15 @@ from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import RequestDataTooBig
 from django.core.files.base import ContentFile
 from django.db import OperationalError, transaction
-from django.http import JsonResponse, UnreadablePostError
+from django.http import Http404, JsonResponse, UnreadablePostError
 from django.http.multipartparser import MultiPartParserError
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
+from .biblioteca import (categoria_por_slug, entradas_de_categoria,
+                         resumen_de_biblioteca)
 from .capitulos import (capitulo_jugable, debe_ir_a_capitulos,
                         estado_de_capitulos)
 from .forms import MAX_REDES, PerfilForm, RedesFormSet
@@ -484,4 +486,36 @@ def perfil(request):
         # actualice al elegir fecha, sin esperar a guardar.
         'tabla_signos': SIGNOS,
         'max_redes': MAX_REDES,
+    })
+
+
+# --------------------------------------------------------------------------- #
+# Biblioteca
+# --------------------------------------------------------------------------- #
+
+@login_required
+def biblioteca(request):
+    """Portada de la biblioteca: los tres apartados con su contador."""
+    return render(request, 'juego_app/biblioteca.html', {
+        'apartados': resumen_de_biblioteca(request.user),
+    })
+
+
+@login_required
+def biblioteca_categoria(request, slug):
+    """Lo que el jugador lleva descubierto en un apartado concreto."""
+    # El slug viene de la dirección, así que se comprueba contra la lista de
+    # apartados antes de usarlo. Uno inventado es un 404, no un error.
+    categoria = categoria_por_slug(slug)
+    if categoria is None:
+        raise Http404('Ese apartado de la biblioteca no existe.')
+
+    descubiertas, por_descubrir = entradas_de_categoria(
+        request.user, categoria['clave']
+    )
+
+    return render(request, 'juego_app/biblioteca_categoria.html', {
+        'apartado': categoria,
+        'entradas': descubiertas,
+        'por_descubrir': por_descubrir,
     })

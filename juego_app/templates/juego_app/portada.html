@@ -25,8 +25,7 @@
             {% endfor %}
         </section>
 
-        <!-- Accesos grandes a cada sección. El último es provisional:
-             está para ver cómo quedará la columna cuando exista. -->
+        <!-- Accesos grandes a cada sección. -->
         <nav class="accesos">
             <a class="acceso" href="{% url 'inicio_juego' %}">
                 <span class="acceso-titulo">Jugar</span>
@@ -43,10 +42,10 @@
                 <span class="acceso-pie">Tu nombre, tu signo y tus redes</span>
             </a>
 
-            <span class="acceso desactivado">
-                <span class="acceso-titulo">Logros</span>
-                <span class="acceso-pie">Próximamente</span>
-            </span>
+            <a class="acceso" href="{% url 'biblioteca' %}">
+                <span class="acceso-titulo">Biblioteca</span>
+                <span class="acceso-pie">Lugares, personajes y archivos que has descubierto</span>
+            </a>
         </nav>
 
     </div>

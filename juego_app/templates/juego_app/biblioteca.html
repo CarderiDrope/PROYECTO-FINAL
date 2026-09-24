@@ -1,0 +1,130 @@
+{% extends 'juego_app/base.html' %}
+
+{% block title %} Biblioteca - TFG Novela Visual {% endblock %}
+
+{% block content %}
+
+    <h2>Biblioteca</h2>
+    <p class="intro-biblioteca">
+        Todo lo que vas descubriendo en la historia se guarda aquí. Entra en
+        cualquiera de los tres apartados para consultarlo.
+    </p>
+
+    <div class="rejilla-apartados">
+        {% for apartado in apartados %}
+            <a class="tarjeta-apartado{% if apartado.vacia %} vacia{% endif %}"
+               href="{% url 'biblioteca_categoria' apartado.slug %}">
+                <span class="apartado-icono">{{ apartado.icono }}</span>
+                <span class="apartado-nombre">{{ apartado.nombre }}</span>
+                <span class="apartado-pie">{{ apartado.pie }}</span>
+
+                <span class="apartado-contador">
+                    {% if apartado.vacia %}
+                        Sin descubrir
+                    {% else %}
+                        {{ apartado.descubiertas }} de {{ apartado.total }}
+                        descubierto{{ apartado.descubiertas|pluralize:"s" }}
+                    {% endif %}
+                </span>
+
+                <!-- Barra de progreso del apartado. El ancho se calcula en la
+                     plantilla con el filtro widthratio, que es la forma que
+                     tiene Django de hacer una regla de tres sin meter el
+                     cálculo en la vista. -->
+                <span class="barra">
+                    <span class="barra-relleno"
+                          style="width: {% widthratio apartado.descubiertas apartado.total 100 %}%"></span>
+                </span>
+            </a>
+        {% endfor %}
+    </div>
+
+    <style>
+        .intro-biblioteca {
+            color: #bdbdbd;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .rejilla-apartados {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        .tarjeta-apartado {
+            display: flex;
+            flex-direction: column;
+            width: 260px;
+            padding: 22px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            text-align: center;
+            background: linear-gradient(135deg, #ff69b4, #d64a94);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .tarjeta-apartado:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 16px rgba(0, 0, 0, 0.45);
+        }
+        /* Un apartado sin nada descubierto se pinta apagado, pero se sigue
+           pudiendo abrir: dentro está el mensaje que explica de qué va. */
+        .tarjeta-apartado.vacia {
+            background: #454545;
+        }
+        .apartado-icono {
+            font-size: 34px;
+            line-height: 1.2;
+        }
+        .apartado-nombre {
+            font-size: 21px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-top: 4px;
+        }
+        .tarjeta-apartado.vacia .apartado-nombre {
+            color: #c4c4c4;
+        }
+        .apartado-pie {
+            font-size: 12.5px;
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.85);
+            margin-top: 6px;
+            flex-grow: 1;
+        }
+        .tarjeta-apartado.vacia .apartado-pie {
+            color: #8e8e8e;
+        }
+        .apartado-contador {
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: bold;
+            color: #ffffff;
+            margin-top: 14px;
+        }
+        .tarjeta-apartado.vacia .apartado-contador {
+            color: #8e8e8e;
+        }
+        .barra {
+            display: block;
+            height: 6px;
+            margin-top: 8px;
+            border-radius: 3px;
+            background-color: rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        .barra-relleno {
+            display: block;
+            height: 100%;
+            background-color: #ffffff;
+            border-radius: 3px;
+        }
+        .tarjeta-apartado.vacia .barra-relleno {
+            background-color: #6a6a6a;
+        }
+    </style>
+
+{% endblock %}

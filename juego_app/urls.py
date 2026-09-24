@@ -30,6 +30,11 @@ urlpatterns = [
     # Perfil del jugador
     path('perfil/', views.perfil, name='perfil'),
 
+    # Biblioteca: lugares, personajes y archivos descubiertos
+    path('biblioteca/', views.biblioteca, name='biblioteca'),
+    path('biblioteca/<slug:slug>/', views.biblioteca_categoria,
+         name='biblioteca_categoria'),
+
     # Sección de capítulos
     path('capitulos/', views.lista_capitulos, name='capitulos'),
     path('api/capitulos/completar/', views.completar_capitulo,

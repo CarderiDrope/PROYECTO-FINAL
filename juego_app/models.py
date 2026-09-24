@@ -334,3 +334,59 @@ class RedSocial(models.Model):
         if not base:
             return ''
         return base + valor.lstrip('@')
+
+
+class EntradaBiblioteca(models.Model):
+    """Una ficha de la biblioteca: un lugar, un personaje o un archivo.
+
+    El catálogo es igual para todos los jugadores, como el de capítulos. Lo que
+    cambia de una cuenta a otra es cuáles están descubiertas, y eso no se
+    guarda aquí: se deduce de por dónde va cada jugador (ver biblioteca.py).
+    Así, añadir una ficha nueva no obliga a tocar el progreso de nadie, y quien
+    ya había pasado por ese capítulo la ve aparecer descubierta.
+    """
+
+    LUGAR = 'lugar'
+    PERSONAJE = 'personaje'
+    ARCHIVO = 'archivo'
+
+    CATEGORIAS = [
+        (LUGAR, 'Lugar'),
+        (PERSONAJE, 'Personaje'),
+        (ARCHIVO, 'Archivo'),
+    ]
+
+    categoria = models.CharField(
+        'apartado', max_length=20, choices=CATEGORIAS
+    )
+    nombre = models.CharField(max_length=120)
+    descripcion = models.TextField(
+        'descripción',
+        help_text='Lo que se lee en la ficha una vez descubierta.',
+    )
+    # En qué capítulo aparece. Es lo que decide cuándo se desbloquea: el
+    # jugador la ve en cuanto llega a ese capítulo.
+    capitulo = models.ForeignKey(
+        Capitulo, on_delete=models.CASCADE, related_name='entradas_biblioteca',
+        verbose_name='capítulo en el que aparece',
+    )
+    orden = models.PositiveIntegerField(
+        default=0,
+        help_text='Para colocarlas dentro del apartado. A igual número, '
+                  'mandan el capítulo y el nombre.',
+    )
+    publicada = models.BooleanField(
+        default=True,
+        help_text='Desmárcalo para dejarla escrita sin que se vea todavía.',
+    )
+
+    class Meta:
+        ordering = ['orden', 'capitulo__numero', 'nombre']
+        # Dos fichas del mismo apartado no pueden llamarse igual: sería
+        # imposible distinguirlas en la lista.
+        unique_together = ('categoria', 'nombre')
+        verbose_name = 'entrada de biblioteca'
+        verbose_name_plural = 'entradas de biblioteca'
+
+    def __str__(self):
+        return "%s: %s" % (self.get_categoria_display(), self.nombre)
