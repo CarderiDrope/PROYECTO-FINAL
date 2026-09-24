@@ -5,33 +5,22 @@ from . import views
 
 urlpatterns = [
 
-    # Portada: hace las veces de menú principal.
-    path('', views.portada, name='portada'),
+# Ruta protegida de nuestro juego
+     path('', views.inicio_juego, name='inicio_juego'),
 
-    # Ruta protegida de nuestro juego
-    path('jugar/', views.inicio_juego, name='inicio_juego'),
+     # Rutas de login y logout
+     path('accounts/login/',
+          auth_views.LoginView.as_view(template_name='juego_app/login.html'),
+          name='login'),
+     path('accounts/logout/', auth_views.LogoutView.as_view(), name='logout'),
 
-    # Rutas de login y logout
-    path('accounts/login/',
-         auth_views.LoginView.as_view(template_name='juego_app/login.html'),
-         name='login'),
-    path('accounts/logout/', auth_views.LogoutView.as_view(), name='logout'),
+     # Ruta de registro
+     path('registro/', views.registro_usuario, name='registro'),
 
-    # Ruta de registro
-    path('registro/', views.registro_usuario, name='registro'),
-
-    # API de sincronización de la partida con la cuenta del usuario
-    path('api/partida/estado/', views.estado_partida, name='estado_partida'),
-    path('api/partida/cargar/', views.cargar_partida, name='cargar_partida'),
-    path('api/partida/guardar/', views.guardar_partida, name='guardar_partida'),
-    path('api/partida/reiniciar/', views.reiniciar_partida,
-         name='reiniciar_partida'),
-
-    # Perfil del jugador
-    path('perfil/', views.perfil, name='perfil'),
-
-    # Sección de capítulos
-    path('capitulos/', views.lista_capitulos, name='capitulos'),
-    path('api/capitulos/completar/', views.completar_capitulo,
-         name='completar_capitulo'),
+     # API de sincronización de la partida con la cuenta del usuario
+     path('api/partida/estado/', views.estado_partida, name='estado_partida'),
+     path('api/partida/cargar/', views.cargar_partida, name='cargar_partida'),
+     path('api/partida/guardar/', views.guardar_partida, name='guardar_partida'),
+     path('api/partida/reiniciar/', views.reiniciar_partida,
+          name='reiniciar_partida'),
 ]
