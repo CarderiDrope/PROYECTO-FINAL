@@ -390,3 +390,102 @@ class EntradaBiblioteca(models.Model):
 
     def __str__(self):
         return "%s: %s" % (self.get_categoria_display(), self.nombre)
+
+
+class Objeto(models.Model):
+    """Un objeto que el jugador puede llevar encima. El catálogo es común.
+
+    Como el de capítulos y el de la biblioteca: describe qué objetos existen,
+    no quién los tiene. Lo que tiene cada cuenta vive en ObjetoDeUsuario.
+    """
+
+    # Identificador estable con el que el guion de Ren'Py pide el objeto
+    # ("llave_oxidada"). Se usa el nombre para leerlo y la clave para
+    # referirse a él desde el juego, de forma que cambiar el nombre visible no
+    # rompa nada.
+    clave = models.SlugField(max_length=60, unique=True)
+    nombre = models.CharField(max_length=120)
+    descripcion = models.TextField(
+        'descripción',
+        help_text='Lo que se lee en la ficha del objeto.',
+    )
+    icono = models.CharField(
+        max_length=8, blank=True,
+        help_text='Un emoji para la lista. Opcional.',
+    )
+    # Dónde se coge. Es lo que hace que aparezca al llegar ahí.
+    capitulo_obtencion = models.ForeignKey(
+        Capitulo, on_delete=models.CASCADE, related_name='objetos_que_aparecen',
+        verbose_name='capítulo en el que se consigue',
+    )
+    # Dónde se gasta, si es que se gasta. En blanco, el objeto se queda para
+    # siempre: no todos los objetos son de un solo uso.
+    capitulo_uso = models.ForeignKey(
+        Capitulo, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='objetos_que_se_usan',
+        verbose_name='capítulo en el que se usa',
+        help_text='Déjalo vacío si el objeto no se gasta.',
+    )
+    orden = models.PositiveIntegerField(default=0)
+    publicado = models.BooleanField(
+        default=True,
+        help_text='Desmárcalo para dejarlo preparado sin que se pueda coger.',
+    )
+
+    class Meta:
+        ordering = ['orden', 'capitulo_obtencion__numero', 'nombre']
+        verbose_name = 'objeto'
+        verbose_name_plural = 'objetos'
+
+    def __str__(self):
+        return self.nombre
+
+
+class ObjetoDeUsuario(models.Model):
+    """Qué objetos tiene una cuenta, y cuáles ya ha gastado.
+
+    Esta tabla es la que manda sobre el inventario, por encima de la partida
+    guardada de Ren'Py. Es lo que cumple las dos reglas del inventario:
+
+    - Un objeto se coge UNA sola vez. La restricción unique_together lo
+      garantiza a nivel de base de datos: por mucho que se repita el capítulo
+      donde aparece, no puede haber una segunda fila, así que no se acumulan
+      copias.
+
+    - Un objeto perdido por un fallo vuelve al recargar. Como el que manda es
+      el servidor y no el fichero de guardado del navegador, si la partida se
+      corrompe o se pierde, el objeto sigue aquí y reaparece solo.
+
+    Lo único que lo retira de la lista es haberlo usado, que es justo lo que
+    marca el campo "usado".
+    """
+
+    usuario = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='objetos'
+    )
+    objeto = models.ForeignKey(
+        Objeto, on_delete=models.CASCADE, related_name='en_inventarios'
+    )
+    obtenido_en = models.DateTimeField(auto_now_add=True)
+    usado = models.BooleanField(default=False)
+    usado_en = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        # La regla de "sólo una vez", escrita donde no se puede saltar: ni
+        # repitiendo el capítulo, ni con dos pestañas a la vez.
+        unique_together = ('usuario', 'objeto')
+        ordering = ['objeto__orden', 'objeto__nombre']
+        verbose_name = 'objeto de usuario'
+        verbose_name_plural = 'objetos de usuario'
+
+    def __str__(self):
+        estado = 'usado' if self.usado else 'en el inventario'
+        return "%s: %s (%s)" % (self.usuario.username, self.objeto.nombre, estado)
+
+    def marcar_usado(self):
+        """Gasta el objeto. No borra la fila, para que no se pueda recoger."""
+        if self.usado:
+            return
+        self.usado = True
+        self.usado_en = timezone.now()
+        self.save(update_fields=['usado', 'usado_en'])

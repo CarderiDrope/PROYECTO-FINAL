@@ -2,7 +2,8 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from .models import (Capitulo, CapituloCompletado, EntradaBiblioteca,
-                     Noticia, PartidaUsuario, PerfilUsuario, RedSocial)
+                     Noticia, Objeto, ObjetoDeUsuario, PartidaUsuario,
+                     PerfilUsuario, RedSocial)
 
 
 @admin.register(PartidaUsuario)
@@ -86,3 +87,34 @@ class EntradaBibliotecaAdmin(admin.ModelAdmin):
     list_filter = ('categoria', 'capitulo', 'publicada')
     search_fields = ('nombre', 'descripcion')
     ordering = ('categoria', 'orden', 'nombre')
+
+
+@admin.register(Objeto)
+class ObjetoAdmin(admin.ModelAdmin):
+    list_display = ('nombre', 'clave', 'capitulo_obtencion', 'capitulo_uso',
+                    'orden', 'publicado')
+    list_editable = ('orden', 'publicado')
+    list_filter = ('capitulo_obtencion', 'publicado')
+    search_fields = ('nombre', 'clave', 'descripcion')
+    prepopulated_fields = {'clave': ('nombre',)}
+
+
+@admin.register(ObjetoDeUsuario)
+class ObjetoDeUsuarioAdmin(admin.ModelAdmin):
+    list_display = ('usuario', 'objeto', 'usado', 'obtenido_en', 'usado_en')
+    list_filter = ('usado', 'objeto')
+    search_fields = ('usuario__username', 'objeto__nombre')
+    readonly_fields = ('obtenido_en', 'usado_en')
+    actions = ('devolver_al_inventario',)
+
+    @admin.action(description='Devolver al inventario (deshacer el uso)')
+    def devolver_al_inventario(self, request, queryset):
+        """Escotilla de emergencia por si algo se gasta cuando no debía.
+
+        No crea filas nuevas ni duplica nada: sólo quita la marca de usado de
+        objetos que la cuenta ya tenía.
+        """
+        cambiados = queryset.filter(usado=True).update(usado=False, usado_en=None)
+        self.message_user(
+            request, f'Se han devuelto {cambiados} objeto(s) al inventario.'
+        )

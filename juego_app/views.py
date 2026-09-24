@@ -22,6 +22,7 @@ from .biblioteca import (categoria_por_slug, entradas_de_categoria,
 from .capitulos import (capitulo_jugable, debe_ir_a_capitulos,
                         estado_de_capitulos)
 from .forms import MAX_REDES, PerfilForm, RedesFormSet
+from .inventario import entregar_objeto, inventario_de, usar_objeto
 from .models import (Capitulo, CapituloCompletado, Noticia, PartidaUsuario,
                      PerfilUsuario)
 from .zodiaco import SIGNOS
@@ -519,3 +520,91 @@ def biblioteca_categoria(request, slug):
         'entradas': descubiertas,
         'por_descubrir': por_descubrir,
     })
+
+
+# --------------------------------------------------------------------------- #
+# Inventario
+# --------------------------------------------------------------------------- #
+
+@login_required
+@never_cache
+def inventario(request):
+    """Los objetos que lleva encima el jugador.
+
+    never_cache a propósito: si el navegador sirviera esta página de su caché,
+    recargar no arreglaría un inventario que se hubiera quedado a medias, que
+    es justo para lo que está pensado recargar aquí.
+    """
+    objetos, usados = inventario_de(request.user)
+
+    return render(request, 'juego_app/inventario.html', {
+        'objetos': objetos,
+        'usados': usados,
+    })
+
+
+def _peticion_de_objeto(request):
+    """Parte común de las dos rutas de la API: valida cuenta y clave."""
+    try:
+        cuerpo = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return None, _error('Cuerpo de la petición no válido.')
+
+    if not isinstance(cuerpo, dict):
+        return None, _error('El cuerpo debe ser un objeto JSON.')
+
+    # Misma defensa que en guardar_partida y completar_capitulo: la petición
+    # lleva escrita la cuenta que la produjo. Sin esto, una pestaña que se
+    # quedase abierta con la sesión anterior le daría objetos a la cuenta que
+    # haya entrado después.
+    declarada = cuerpo.get('usuario_id')
+    if declarada is None or str(declarada) != str(request.user.pk):
+        return None, _error('Esta partida es de otra cuenta. Recarga la página.',
+                            codigo='cuenta_distinta', status=409)
+
+    clave = cuerpo.get('objeto')
+    if not isinstance(clave, str) or not clave:
+        return None, _error('Falta la clave del objeto.')
+
+    return clave, None
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def coger_objeto(request):
+    """El juego avisa de que el jugador acaba de coger un objeto.
+
+    Es idempotente: pedirlo dos veces no da dos objetos. La respuesta dice con
+    "entregado" si se ha añadido ahora o si la cuenta ya lo tenía, para que el
+    juego pueda decidir si enseña el mensaje de "has conseguido...".
+    """
+    clave, fallo = _peticion_de_objeto(request)
+    if fallo is not None:
+        return fallo
+
+    fila, entregado = entregar_objeto(request.user, clave)
+    if fila is None:
+        return _error('Ese objeto no existe o no está publicado.',
+                      codigo='objeto_desconocido')
+
+    return JsonResponse({'ok': True, 'objeto': clave, 'entregado': entregado,
+                         'usado': fila.usado})
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def gastar_objeto(request):
+    """El juego avisa de que el jugador acaba de usar un objeto."""
+    clave, fallo = _peticion_de_objeto(request)
+    if fallo is not None:
+        return fallo
+
+    fila, usado_ahora = usar_objeto(request.user, clave)
+    if fila is None:
+        return _error('El jugador no tiene ese objeto.',
+                      codigo='objeto_no_tenido')
+
+    return JsonResponse({'ok': True, 'objeto': clave, 'usado_ahora': usado_ahora,
+                         'usado': fila.usado})
