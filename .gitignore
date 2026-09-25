@@ -49,3 +49,17 @@ node_modules/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Builds de Ren'Py
+#
+# Lo que genera Ren'Py al compilar el juego para web: producto derivado, no
+# codigo fuente. Se regenera entero con cada build, asi que versionarlo hacia
+# crecer el repositorio unos 19 MB por compilacion, y ademas el zip de 43 MB
+# rompia "git add": el antivirus bloquea el fichero recien escrito mientras lo
+# escanea y git no consigue renombrarlo.
+#
+# Lo que SI se versiona es la copia que sirve la web,
+# juego_app/static/juego_vn/, para que quien clone el proyecto pueda jugarlo
+# sin tener que compilar nada.
+/TFG_Videojuego-1.0-dists/
+/-dists/

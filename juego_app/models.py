@@ -489,3 +489,40 @@ class ObjetoDeUsuario(models.Model):
         self.usado = True
         self.usado_en = timezone.now()
         self.save(update_fields=['usado', 'usado_en'])
+
+
+class PuntosAccion(models.Model):
+    """Los PA (Puntos de Acción) que le quedan hoy a una cuenta.
+
+    Son la moneda con la que se avanza en la historia: cada paso del juego
+    cuesta 1 PA, y cuando el saldo llega a cero el juego deja de responder
+    hasta el día siguiente. Es el mismo recurso que la "energía" de Eldarya o
+    Corazón de Melón.
+
+    El saldo lo lleva el servidor y no el navegador a propósito: si viviera en
+    el fichero de guardado o en el almacenamiento local, bastaría con borrarlo
+    para tener PA infinitos.
+    """
+
+    usuario = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name='puntos_accion'
+    )
+    saldo = models.PositiveIntegerField(default=0)
+    # Día natural de la última recarga. Es lo que impide que recargar la
+    # página dé PA otra vez: mientras siga siendo la fecha de hoy, no se
+    # vuelve a ingresar nada.
+    ultima_recarga = models.DateField(null=True, blank=True)
+    # Contadores informativos, para el panel de administración.
+    total_recargado = models.PositiveIntegerField(default=0)
+    total_gastado = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = 'puntos de acción'
+        verbose_name_plural = 'puntos de acción'
+
+    def __str__(self):
+        return "%s: %d PA" % (self.usuario.username, self.saldo)
+
+    @property
+    def sin_puntos(self):
+        return self.saldo <= 0

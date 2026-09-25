@@ -35,6 +35,12 @@ urlpatterns = [
     path('biblioteca/<slug:slug>/', views.biblioteca_categoria,
          name='biblioteca_categoria'),
 
+    # PA (Puntos de Acción)
+    path('api/pa/estado/', views.estado_puntos, name='estado_puntos'),
+    path('api/pa/gastar/', views.gastar_puntos, name='gastar_puntos'),
+    path('api/pa/establecer/', views.establecer_puntos,
+         name='establecer_puntos'),
+
     # Inventario del jugador
     path('inventario/', views.inventario, name='inventario'),
     path('api/inventario/coger/', views.coger_objeto, name='coger_objeto'),

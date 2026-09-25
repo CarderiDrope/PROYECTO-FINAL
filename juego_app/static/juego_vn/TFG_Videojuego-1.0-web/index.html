@@ -216,8 +216,28 @@
   </div>
 
   <script>
-      // The URL to game.zip, relative to the URL of this file.
-      window.gameZipURL = 'game.zip';
+      // PARCHE TFG: al juego se le pone el mismo ?v= que trae esta página.
+      //
+      // game.zip es el paquete con el guión ya compilado: todos los .rpyc del
+      // juego viajan ahí dentro. Django lo sirve SIN cabecera Cache-Control,
+      // así que el navegador decide por su cuenta si reutiliza la copia que ya
+      // tenía, y recargar con Ctrl+F5 no basta: este fichero no lo pide la
+      // página, lo pide renpy-pre.js con fetch() desde dentro del iframe.
+      //
+      // Sin el parámetro pasaba justo esto: se regeneraba la build, se
+      // copiaban los ficheros nuevos, y el navegador seguía jugando al juego
+      // VIEJO. Los cambios del guión no aparecían por ningún lado y no había
+      // forma de saberlo desde fuera.
+      //
+      // El número sale de VERSION_ESTATICOS (core_web/settings.py), así que
+      // subirlo ahí basta para forzar la descarga del juego recién compilado.
+      (function () {
+          var version = new URLSearchParams(window.location.search).get('v') || '';
+          var sufijo = version ? ('?v=' + encodeURIComponent(version)) : '';
+
+          // De aquí saca renpy-pre.js el juego (ver su función loadGameZip).
+          window.gameZipURL = 'game.zip' + sufijo;
+      })();
 
       // PARCHE TFG: aquí iba el registro del service worker de Ren'Py.
       // Se ha quitado a propósito, ver el bloque del final de la página.
@@ -228,8 +248,16 @@
 <!--                                                                       -->
 <!-- Este es el ÚNICO fichero de la build web que lleva cambios propios.   -->
 <!-- Al regenerar la build desde Ren'Py, sustituye todos los ficheros       -->
-<!-- MENOS este index.html. La lógica de guardado vive fuera de la build,   -->
-<!-- en juego_app/static/juego_app/js/sync_partida.js.                      -->
+<!-- MENOS este index.html. La lógica vive fuera de la build, en            -->
+<!-- juego_app/static/juego_app/js/: sync_partida.js (guardado) y           -->
+<!-- puntos_accion.js (PA).                                                 -->
+<!--                                                                        -->
+<!-- Lo que este fichero aporta, y que se perdería al sobrescribirlo:       -->
+<!--   1. Oculta el menú de importar/exportar partidas de Ren'Py.           -->
+<!--   2. Desactiva el WebSocket local y el service worker.                 -->
+<!--   3. Le pone ?v= a game.zip para que el navegador no sirva el juego    -->
+<!--      viejo tras regenerar la build.                                    -->
+<!--   4. Carga los dos guiones propios, también con ?v=.                   -->
 <!-- ===================================================================== -->
 
 <style>
@@ -293,9 +321,34 @@
     };
 </script>
 
-  <!-- 4. Este script descarga la partida de la cuenta, la inyecta en el
-       sistema de ficheros de Ren'Py y, cuando termina, carga el motor
-       (renpy-pre.js y renpy.js). Por eso ya no se cargan aquí. -->
-  <script src="/static/juego_app/js/sync_partida.js"></script>
+  <!-- 4. Los dos guiones propios, que viven fuera de la build:
+
+         - puntos_accion.js: cobra 1 PA por paso y corta el avance a cero.
+           Va primero para que sus oyentes queden puestos cuanto antes.
+         - sync_partida.js: descarga la partida de la cuenta, la inyecta en
+           el sistema de ficheros de Ren'Py y, al terminar, arranca el motor
+           (renpy-pre.js y renpy.js). Por eso ésos ya no se cargan aquí.
+
+       Se cargan a mano, y no con dos <script src> sueltos, para arrastrarles
+       el ?v= que trae esta misma página desde Django (VERSION_ESTATICOS en
+       settings.py). Sin ese parámetro el navegador sigue sirviendo la copia
+       que ya tenía en caché, y se juega con una versión vieja del guion sin
+       enterarse: recargar con Ctrl+F5 refresca la página de fuera, pero no
+       siempre revalida lo que se carga dentro del iframe. -->
+  <script>
+    (function () {
+      var version = new URLSearchParams(window.location.search).get('v') || '';
+      var sufijo = version ? ('?v=' + encodeURIComponent(version)) : '';
+
+      ['puntos_accion.js', 'sync_partida.js'].forEach(function (nombre) {
+        var etiqueta = document.createElement('script');
+        etiqueta.src = '/static/juego_app/js/' + nombre + sufijo;
+        // async=false en un <script> creado a mano conserva el orden de
+        // ejecución: puntos_accion.js antes que sync_partida.js.
+        etiqueta.async = false;
+        document.body.appendChild(etiqueta);
+      });
+    })();
+  </script>
 </body>
 </html>

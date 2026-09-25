@@ -31,6 +31,49 @@
             align-items: center;
             gap: 15px;
         }
+        /* --- Contador de PA ------------------------------------------ */
+        .pa-caja {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #2b2b2b;
+            border: 1px solid #ff69b4;
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 14px;
+        }
+        .pa-icono { font-size: 15px; line-height: 1; }
+        .pa-saldo { font-weight: bold; color: #ff9ed2; }
+        .pa-etiqueta { font-size: 11px; color: #9e9e9e; letter-spacing: 0.06em; }
+        /* Sin PA: el contador se pone en rojo, que es la señal de que el
+           juego ha dejado de responder. */
+        .pa-caja.agotado { border-color: #e74c3c; }
+        .pa-caja.agotado .pa-saldo { color: #ff8b8b; }
+        /* Por debajo de 50 PA se avisa con color, antes de quedarse a cero. */
+        .pa-caja.pocos { border-color: #ffc107; }
+        .pa-caja.pocos .pa-saldo { color: #ffd98a; }
+        /* Destello al bajar la cifra. Como el juego va dentro del iframe y el
+           contador está aquí arriba, sin esto el cambio pasa desapercibido:
+           el jugador está mirando el diálogo, no la cabecera.
+           Se hace con una animación y no con una clase que se quita luego con
+           setTimeout: mientras el motor del juego corre, los temporizadores
+           pueden tardar en saltar y la pastilla se quedaría resaltada. Una
+           animación termina sola y vuelve al estado de partida. */
+        @keyframes destello-pa {
+            0%   { background-color: #52324a; transform: scale(1.08); }
+            100% { background-color: #2b2b2b; transform: scale(1); }
+        }
+        .pa-caja.cambiando {
+            animation: destello-pa 0.45s ease-out;
+        }
+        /* Sólo con PA_EDITABLE: el contador se puede pulsar. */
+        .pa-caja.editable { cursor: pointer; }
+        .pa-caja.editable:hover { background-color: #3b3b3b; }
+        .pa-recarga {
+            font-size: 11px;
+            color: #6ddf8f;
+            white-space: nowrap;
+        }
         .logout-btn {
             background-color: #e74c3c;
             color: white;
@@ -73,12 +116,46 @@
             text-align: center;
         }
     </style>
+    {% if pa %}
+    <script>
+        // El saldo de PA, disponible desde el primer instante y sin consultas.
+        //
+        // Va en el <head>, antes de que exista el iframe del juego, porque el
+        // guion de dentro lo lee nada más arrancar. Es lo que le permite saber
+        // cuántos PA hay sin esperar a una respuesta del servidor: mientras el
+        // motor de Ren'Py corre, el hilo está tan ocupado que una respuesta
+        // puede tardar todo un capítulo en atenderse.
+        window.PA_ESTADO = {
+            saldo: {{ pa.saldo }},
+            usuario_id: {{ user.pk }}
+        };
+    </script>
+    {% endif %}
 </head>
 <body>
     <!-- Header superior con usuario y salida -->
     <header class="main-header">
         <a href="{% url 'portada' %}" class="header-title"> TFG Novela Visual</a>
         <div class="user-info">
+            {% if pa %}
+                <!-- Saldo de PA. El title cambia según se pueda pulsar o no,
+                     para que se entienda qué hace al hacer clic. -->
+                <div id="pa-caja"
+                     class="pa-caja{% if pa.sin_puntos %} agotado{% endif %}{% if pa_editable %} editable{% endif %}"
+                     {% if pa_editable %}
+                        title="Pulsa para cambiar el saldo (modo de pruebas)"
+                        role="button" tabindex="0"
+                     {% else %}
+                        title="Puntos de Acción: cada paso de la historia cuesta 1"
+                     {% endif %}>
+                    <span class="pa-icono">⚡</span>
+                    <span class="pa-saldo" id="pa-saldo">{{ pa.saldo }}</span>
+                    <span class="pa-etiqueta">PA</span>
+                </div>
+                {% if pa_recargado_ahora %}
+                    <span class="pa-recarga">+{{ pa.pa_diarios }} de hoy</span>
+                {% endif %}
+            {% endif %}
             <span>Hola, <b>{{ user.username }}</b></span>
             <form action="{% url 'logout' %}" method="post" style="display:inline;">
                 {% csrf_token %}
@@ -102,5 +179,198 @@
         {% block content %}
         {% endblock %}
     </div>
+    {% if user.is_authenticated %}
+    <script>
+    (function () {
+        'use strict';
+
+        var caja = document.getElementById('pa-caja');
+        var saldo = document.getElementById('pa-saldo');
+        if (!caja || !saldo) {
+            return;
+        }
+
+        var EDITABLE = {% if pa_editable %}true{% else %}false{% endif %};
+
+        var ultimoPintado = null;
+
+        function pintar(datos) {
+            var nuevo = datos.saldo;
+            if (nuevo === ultimoPintado) {
+                return;   // Nada que repintar: evita destellos falsos.
+            }
+
+            // Sólo destella cuando la cifra BAJA, que es lo que interesa ver
+            // mientras se juega. Al recargar la página o al ingresar los PA
+            // del día no hace falta llamar la atención.
+            var haBajado = (ultimoPintado !== null && nuevo < ultimoPintado);
+
+            ultimoPintado = nuevo;
+            saldo.textContent = nuevo;
+            caja.classList.toggle('agotado', nuevo <= 0);
+            caja.classList.toggle('pocos', nuevo > 0 && nuevo <= 50);
+
+            if (!haBajado) {
+                return;
+            }
+            // Quitar la clase, forzar un reflujo y volver a ponerla es la
+            // forma de reiniciar una animación CSS que ya estaba en marcha.
+            // Sin el reflujo, el navegador no se entera de que ha cambiado
+            // nada y la animación no se repite en los clics seguidos.
+            caja.classList.remove('cambiando');
+            void caja.offsetWidth;
+            caja.classList.add('cambiando');
+        }
+
+        // Se arranca con lo que ya pintó el servidor, para que el primer
+        // aviso del juego no cuente como una bajada inventada.
+        ultimoPintado = parseInt(saldo.textContent, 10);
+        if (isNaN(ultimoPintado)) {
+            ultimoPintado = null;
+        }
+
+        // Puerta de entrada para el juego.
+        //
+        // El iframe es del mismo origen que esta página, así que su guion
+        // puede llamar aquí directamente: window.parent.actualizarPA(n). Eso
+        // repinta la cifra DENTRO de la misma llamada, sin pasar por el bucle
+        // de eventos.
+        //
+        // Es la diferencia entre que la cifra baje con cada clic o que se
+        // quede congelada hasta el final del capítulo: mientras el motor de
+        // Ren'Py corre en WebAssembly, el hilo que comparten iframe y página
+        // va tan justo que las tareas aplazadas (postMessage, setInterval) no
+        // se atienden hasta que el motor suelta.
+        window.actualizarPA = function (nuevoSaldo) {
+            if (typeof nuevoSaldo === 'number') {
+                pintar({saldo: nuevoSaldo});
+            }
+        };
+
+        // El juego va dentro de un iframe y avisa por postMessage cada vez que
+        // gasta PA, para que el contador de la cabecera baje en directo sin
+        // tener que recargar la página.
+        window.addEventListener('message', function (evento) {
+            if (evento.origin !== window.location.origin) {
+                return;
+            }
+            var datos = evento.data || {};
+            if (datos.fuente === 'tfg-pa' && typeof datos.saldo === 'number') {
+                pintar(datos);
+            }
+        });
+
+        // Red de seguridad, sólo en la página del juego: se pregunta el saldo
+        // al servidor cada dos segundos.
+        //
+        // El aviso de arriba es lo que hace que la cifra baje al instante,
+        // pero depende de que el mensaje del iframe llegue. Desde que el juego
+        // ya no pinta su propio contador, ésta es la única cifra que ve el
+        // jugador, así que más vale que no pueda quedarse colgada con un
+        // número viejo pase lo que pase con los mensajes. Fuera de la página
+        // del juego no se consulta nada: no hay nada que pueda gastar PA.
+        var marcoJuego = document.getElementById('game_frame');
+        if (marcoJuego) {
+            window.setInterval(function () {
+                if (document.visibilityState === 'hidden') {
+                    // Pestaña en segundo plano: nadie está mirando la cifra.
+                    return;
+                }
+                fetch('/api/pa/estado/', {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    headers: {'Accept': 'application/json'}
+                })
+                .then(function (r) { return r.json(); })
+                .then(function (datos) {
+                    if (datos.ok) {
+                        pintar(datos);
+                    }
+                })
+                .catch(function () {
+                    /* Sin conexión: se deja la cifra como está. */
+                });
+            }, 2000);
+        }
+
+        if (!EDITABLE) {
+            return;
+        }
+
+        // ------------------------------------------------------------------
+        // PROVISIONAL, SÓLO PARA PRUEBAS (PA_EDITABLE en settings.py).
+        //
+        // Pulsando el contador se escribe el saldo a mano. Sirve para dejarlo
+        // en 3 y comprobar qué pasa al llegar a cero sin dar mil clics.
+        // ------------------------------------------------------------------
+        function obtenerCookie(nombre) {
+            var trozos = (document.cookie || '').split(';');
+            for (var i = 0; i < trozos.length; i++) {
+                var trozo = trozos[i].trim();
+                if (trozo.indexOf(nombre + '=') === 0) {
+                    return decodeURIComponent(trozo.slice(nombre.length + 1));
+                }
+            }
+            return null;
+        }
+
+        function editar() {
+            var escrito = window.prompt(
+                'Saldo de PA (modo de pruebas).' +
+                String.fromCharCode(10, 10) +
+                'Escribe un número entero. Con 0 el juego deja de avanzar.',
+                saldo.textContent
+            );
+            if (escrito === null) {
+                return;
+            }
+
+            var numero = parseInt(escrito, 10);
+            if (isNaN(numero) || numero < 0 || String(numero) !== escrito.trim()) {
+                window.alert('Tiene que ser un número entero de 0 en adelante.');
+                return;
+            }
+
+            fetch('/api/pa/establecer/', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': obtenerCookie('csrftoken') || ''
+                },
+                body: JSON.stringify({saldo: numero})
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (datos) {
+                if (!datos.ok) {
+                    window.alert(datos.mensaje || 'No se ha podido cambiar el saldo.');
+                    return;
+                }
+                pintar(datos);
+                // El juego, que va en el iframe, tiene su propia copia del
+                // saldo: se le avisa para que se entere del cambio sin
+                // recargar. Si no hay iframe en esta página, no pasa nada.
+                var marco = document.getElementById('game_frame');
+                if (marco && marco.contentWindow) {
+                    marco.contentWindow.postMessage({
+                        fuente: 'tfg-pa-cambiado', saldo: datos.saldo
+                    }, window.location.origin);
+                }
+            })
+            .catch(function () {
+                window.alert('No se ha podido contactar con el servidor.');
+            });
+        }
+
+        caja.addEventListener('click', editar);
+        caja.addEventListener('keydown', function (evento) {
+            if (evento.key === 'Enter' || evento.key === ' ') {
+                evento.preventDefault();
+                editar();
+            }
+        });
+    })();
+    </script>
+    {% endif %}
 </body>
 </html>

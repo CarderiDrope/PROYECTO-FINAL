@@ -4,6 +4,7 @@ import json
 import re
 from functools import wraps
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
@@ -23,6 +24,10 @@ from .capitulos import (capitulo_jugable, debe_ir_a_capitulos,
                         estado_de_capitulos)
 from .forms import MAX_REDES, PerfilForm, RedesFormSet
 from .inventario import entregar_objeto, inventario_de, usar_objeto
+from .puntos_accion import asegurar_recarga_diaria
+from .puntos_accion import establecer as establecer_pa
+from .puntos_accion import estado as estado_pa
+from .puntos_accion import gastar as gastar_pa
 from .models import (Capitulo, CapituloCompletado, Noticia, PartidaUsuario,
                      PerfilUsuario)
 from .zodiaco import SIGNOS
@@ -120,6 +125,7 @@ def portada(request):
 
 
 @ensure_csrf_cookie
+@never_cache
 def inicio_juego(request):
     if not request.user.is_authenticated:
         return redirect('login')
@@ -608,3 +614,99 @@ def gastar_objeto(request):
 
     return JsonResponse({'ok': True, 'objeto': clave, 'usado_ahora': usado_ahora,
                          'usado': fila.usado})
+
+
+# --------------------------------------------------------------------------- #
+# API de PA (Puntos de Acción)
+# --------------------------------------------------------------------------- #
+
+def _cuenta_correcta(request, cuerpo):
+    """Comprueba que la petición la manda la cuenta de la sesión.
+
+    Misma defensa que en guardar_partida y en el inventario: una pestaña vieja
+    con la sesión anterior no debe poder gastarle los PA a la cuenta que haya
+    entrado después en el mismo navegador.
+    """
+    declarada = cuerpo.get('usuario_id')
+    return declarada is not None and str(declarada) == str(request.user.pk)
+
+
+@login_requerido_api
+@require_GET
+@never_cache
+def estado_puntos(request):
+    """Saldo actual. El juego lo pide al arrancar, antes del primer clic."""
+    cartera, _ = asegurar_recarga_diaria(request.user)
+    return JsonResponse(estado_pa(cartera))
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def gastar_puntos(request):
+    """Descuenta los PA de los pasos que ha dado el jugador.
+
+    El juego los manda agrupados cada pocas décimas, no uno a uno: con un PA
+    por clic, mandarlos de uno en uno serían cientos de peticiones por partida.
+
+    La respuesta lleva el saldo de verdad, y el juego se queda con ése. Por eso
+    da igual lo que diga el contador del navegador: quien lo manipule sólo
+    consigue que su pantalla mienta hasta la siguiente respuesta.
+    """
+    # Igual que en guardar_partida: al cerrar la pestaña, lo que queda por
+    # cobrar se manda con sendBeacon, que no admite cabeceras. En esa ruta
+    # llega como formulario, con el testigo CSRF dentro del cuerpo.
+    if (request.content_type or '').startswith('application/json'):
+        try:
+            cuerpo = json.loads(request.body.decode('utf-8'))
+        except (ValueError, UnicodeDecodeError):
+            return _error('Cuerpo de la petición no válido.')
+    else:
+        cuerpo = {'usuario_id': request.POST.get('usuario_id'),
+                  'cantidad': request.POST.get('cantidad')}
+
+    if not isinstance(cuerpo, dict):
+        return _error('El cuerpo debe ser un objeto JSON.')
+    if not _cuenta_correcta(request, cuerpo):
+        return _error('Esta partida es de otra cuenta. Recarga la página.',
+                      codigo='cuenta_distinta', status=409)
+
+    # Por si la pestaña ha cruzado la medianoche con el juego abierto: así los
+    # PA del día nuevo entran sin tener que recargar la página.
+    asegurar_recarga_diaria(request.user)
+
+    cartera, gastados = gastar_pa(request.user, cuerpo.get('cantidad', 1))
+    return JsonResponse({**estado_pa(cartera), 'gastados': gastados})
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def establecer_puntos(request):
+    """Pone el saldo a mano. PROVISIONAL, sólo para pruebas.
+
+    Se apaga con PA_EDITABLE=False en settings.py, y entonces esta ruta
+    responde 403 aunque alguien la llame a pelo: no basta con quitar el botón
+    de la cabecera.
+    """
+    if not getattr(settings, 'PA_EDITABLE', False):
+        return _error('La edición manual de PA está desactivada.',
+                      codigo='edicion_desactivada', status=403)
+
+    try:
+        cuerpo = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return _error('Cuerpo de la petición no válido.')
+
+    if not isinstance(cuerpo, dict):
+        return _error('El cuerpo debe ser un objeto JSON.')
+
+    try:
+        saldo = int(cuerpo.get('saldo'))
+    except (TypeError, ValueError):
+        return _error('El saldo tiene que ser un número entero.')
+    if saldo < 0:
+        return _error('El saldo no puede ser negativo.')
+
+    cartera = establecer_pa(request.user, saldo)
+    return JsonResponse(estado_pa(cartera))

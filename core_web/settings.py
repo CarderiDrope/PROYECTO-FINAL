@@ -62,6 +62,9 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                # Saldo de PA en todas las páginas; es además donde se
+                # hace la recarga diaria (ver juego_app/context_processors.py).
+                'juego_app.context_processors.puntos_accion',
             ],
         },
     },
@@ -184,3 +187,39 @@ LOGGING = {
 
 LOGIN_REDIRECT_URL = '/'  # Redirige al juego después del inicio de sesión
 LOGOUT_REDIRECT_URL = '/accounts/login/'  # Redirige a la página de inicio de sesión después del cierre de sesión
+
+
+# --------------------------------------------------------------------------- #
+# PA (Puntos de Acción)
+# --------------------------------------------------------------------------- #
+
+# Cuántos PA se ingresan la primera vez que una cuenta se conecta cada día.
+PA_DIARIOS = 1000
+
+# PROVISIONAL, SÓLO PARA PRUEBAS.
+#
+# Con esto en True, el contador de PA de la cabecera se puede pulsar para
+# escribir a mano el saldo que se quiera. Sirve para comprobar sin dar mil
+# clics qué pasa cuando se llega a cero.
+#
+# Ponlo a False (o bórralo) antes de entregar: apaga a la vez el botón de la
+# cabecera y la ruta /api/pa/establecer/, así que no queda forma de cambiarse
+# los PA a mano.
+PA_EDITABLE = True
+
+
+# --------------------------------------------------------------------------- #
+# Versión de los ficheros estáticos propios
+# --------------------------------------------------------------------------- #
+#
+# Viaja como ?v=N en la dirección del iframe del juego. De ahí la copian el
+# game.zip y los dos guiones propios, de forma que el navegador no pueda servir
+# una versión vieja de ninguno.
+#
+# En desarrollo (DEBUG=True) NO se usa este valor: se calcula solo a partir de
+# la fecha de esos ficheros, en juego_app/context_processors.py. Así, al
+# regenerar la build basta con recargar, sin acordarse de tocar nada aquí.
+#
+# Este valor es el que se usa con DEBUG=False, donde los estáticos los sirve
+# otro servidor y la versión se fija al desplegar.
+VERSION_ESTATICOS = '8'

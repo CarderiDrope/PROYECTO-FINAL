@@ -209,7 +209,22 @@ screen choice(items):
 
     vbox:
         for i in items:
-            textbutton i.caption action i.action
+            # PARCHE TFG: elegir una respuesta cuesta 1 PA, igual que pasar de
+            # línea (ver game/pa.rpy).
+            #
+            # El cobro va aquí, en el botón, y no en pa.rpy, porque es el único
+            # sitio donde consta que el jugador ha ELEGIDO. Ren'Py no avisa de
+            # los menús por el camino de los personajes, que es el que usa
+            # pa.rpy para el diálogo normal.
+            #
+            # El orden importa: primero el cobro y después la acción del menú.
+            # renpy.run() devuelve el resultado de la última acción que
+            # devuelva un valor, y pa_cobrar() no devuelve nada, así que la
+            # respuesta elegida sigue llegando intacta al guion.
+            #
+            # Si algún día regeneras screens.rpy desde una plantilla de Ren'Py,
+            # esta línea se pierde y las respuestas dejan de costar PA.
+            textbutton i.caption action [Function(pa_cobrar, 1), i.action]
 
 
 style choice_vbox is vbox
