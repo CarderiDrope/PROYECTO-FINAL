@@ -30,6 +30,9 @@ urlpatterns = [
     # Perfil del jugador
     path('perfil/', views.perfil, name='perfil'),
 
+    # Tienda de PA (maqueta: no se compra nada de verdad)
+    path('tienda/', views.tienda, name='tienda'),
+
     # Biblioteca: lugares, personajes y archivos descubiertos
     path('biblioteca/', views.biblioteca, name='biblioteca'),
     path('biblioteca/<slug:slug>/', views.biblioteca_categoria,

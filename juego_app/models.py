@@ -1,5 +1,8 @@
+from decimal import Decimal
+
 from django.contrib.auth.models import User
 from django.core.files.storage import FileSystemStorage
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -526,3 +529,60 @@ class PuntosAccion(models.Model):
     @property
     def sin_puntos(self):
         return self.saldo <= 0
+
+
+class PaquetePA(models.Model):
+    """Un lote de PA a la venta en la tienda.
+
+    OJO: la tienda es una maqueta. Aquí sólo se describe qué se ofrecería y a
+    qué precio; no hay pasarela de pago, ni pedidos, ni forma de que una compra
+    llegue a sumar PA a ninguna cuenta. Por eso este modelo no tiene ninguna
+    relación con User: describe el catálogo, no lo que compra nadie.
+
+    Si algún día hubiera compras de verdad, lo que haría falta es otro modelo
+    (algo como CompraPA) con el usuario, el paquete, la fecha y el
+    identificador de la transacción; esto se quedaría como está.
+    """
+
+    nombre = models.CharField(max_length=80)
+    descripcion = models.CharField(
+        'descripción', max_length=160, blank=True,
+        help_text='Una línea de texto bajo el nombre. Opcional.',
+    )
+    icono = models.CharField(
+        max_length=8, blank=True,
+        help_text='Un emoji para la tarjeta. Opcional.',
+    )
+    cantidad_pa = models.PositiveIntegerField(
+        'PA que entrega',
+        validators=[MinValueValidator(1)],
+    )
+    precio = models.DecimalField(
+        'precio en euros', max_digits=6, decimal_places=2,
+        validators=[MinValueValidator(Decimal('0.01'))],
+    )
+    destacado = models.BooleanField(
+        default=False,
+        help_text='Lo resalta en la tienda, al estilo de "el más popular".',
+    )
+    orden = models.PositiveIntegerField(default=0)
+    publicado = models.BooleanField(
+        default=True,
+        help_text='Desmárcalo para dejarlo preparado sin que se vea.',
+    )
+
+    class Meta:
+        ordering = ['orden', 'precio']
+        verbose_name = 'paquete de PA'
+        verbose_name_plural = 'paquetes de PA'
+
+    def __str__(self):
+        return "%s (%d PA por %s €)" % (self.nombre, self.cantidad_pa,
+                                        self.precio)
+
+    @property
+    def pa_por_euro(self):
+        """Cuántos PA sale cada euro. Es lo que permite comparar paquetes."""
+        if not self.precio:
+            return 0
+        return int(self.cantidad_pa / self.precio)

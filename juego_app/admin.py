@@ -2,8 +2,9 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from .models import (Capitulo, CapituloCompletado, EntradaBiblioteca,
-                     Noticia, Objeto, ObjetoDeUsuario, PartidaUsuario,
-                     PerfilUsuario, PuntosAccion, RedSocial)
+                     Noticia, Objeto, ObjetoDeUsuario, PaquetePA,
+                     PartidaUsuario, PerfilUsuario, PuntosAccion,
+                     RedSocial)
 
 
 @admin.register(PartidaUsuario)
@@ -128,3 +129,17 @@ class PuntosAccionAdmin(admin.ModelAdmin):
     list_filter = ('ultima_recarga',)
     search_fields = ('usuario__username',)
     readonly_fields = ('total_recargado', 'total_gastado')
+
+
+@admin.register(PaquetePA)
+class PaquetePAAdmin(admin.ModelAdmin):
+    list_display = ('nombre', 'cantidad_pa', 'precio', 'pa_por_euro',
+                    'destacado', 'orden', 'publicado')
+    list_editable = ('precio', 'destacado', 'orden', 'publicado')
+    search_fields = ('nombre', 'descripcion')
+    ordering = ('orden', 'precio')
+
+    @admin.display(description='PA por euro')
+    def pa_por_euro(self, paquete):
+        """Se calcula al vuelo: no es una columna de la tabla."""
+        return paquete.pa_por_euro

@@ -28,6 +28,7 @@ from .puntos_accion import asegurar_recarga_diaria
 from .puntos_accion import establecer as establecer_pa
 from .puntos_accion import estado as estado_pa
 from .puntos_accion import gastar as gastar_pa
+from .tienda import catalogo
 from .models import (Capitulo, CapituloCompletado, Noticia, PartidaUsuario,
                      PerfilUsuario)
 from .zodiaco import SIGNOS
@@ -710,3 +711,27 @@ def establecer_puntos(request):
 
     cartera = establecer_pa(request.user, saldo)
     return JsonResponse(estado_pa(cartera))
+
+
+# --------------------------------------------------------------------------- #
+# Tienda
+# --------------------------------------------------------------------------- #
+
+@login_required
+@require_GET
+def tienda(request):
+    """Escaparate de paquetes de PA.
+
+    Es una maqueta a propósito: no hay pasarela de pago, ni se apunta ninguna
+    compra, ni existe forma de que un paquete sume PA a la cuenta.
+
+    El require_GET no es decorativo: sin él la vista contestaría igual a un
+    POST, y una tienda que responde a POST invita a pensar que en algún sitio
+    se procesa algo. Aquí no se procesa nada, y el 405 lo deja dicho.
+
+    Los botones se enseñan y el flujo se recorre hasta el resumen, que es lo
+    que permite ver cómo quedaría la sección sin cobrar nada a nadie.
+    """
+    return render(request, 'juego_app/tienda.html', {
+        'paquetes': catalogo(),
+    })
