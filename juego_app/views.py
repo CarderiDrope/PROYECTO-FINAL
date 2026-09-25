@@ -18,6 +18,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
+from .ayuda import sesiones_de_ayuda, total_de_preguntas
 from .biblioteca import (categoria_por_slug, entradas_de_categoria,
                          resumen_de_biblioteca)
 from .capitulos import (capitulo_jugable, debe_ir_a_capitulos,
@@ -737,4 +738,22 @@ def tienda(request):
     """
     return render(request, 'juego_app/tienda.html', {
         'paquetes': catalogo(),
+    })
+
+
+# --------------------------------------------------------------------------- #
+# Ayuda
+# --------------------------------------------------------------------------- #
+
+@login_required
+@require_GET
+def ayuda(request):
+    """Preguntas frecuentes sobre cómo funciona la web.
+
+    El contenido vive en juego_app/ayuda.py, junto al código que describe, y
+    no en la base de datos: ver el comentario de ese fichero.
+    """
+    return render(request, 'juego_app/ayuda.html', {
+        'secciones': sesiones_de_ayuda(),
+        'total_preguntas': total_de_preguntas(),
     })

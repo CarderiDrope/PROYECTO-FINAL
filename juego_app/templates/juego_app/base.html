@@ -74,6 +74,22 @@
             color: #6ddf8f;
             white-space: nowrap;
         }
+        /* Ayuda: al lado del de salir, pero sin competir con él. Aquel es
+           rojo y macizo porque es una acción destructiva; éste va en línea,
+           que es lo que corresponde a un enlace de consulta. */
+        .ayuda-btn {
+            color: #ff9ed2;
+            text-decoration: none;
+            border: 1px solid #ff69b4;
+            border-radius: 4px;
+            padding: 5px 12px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .ayuda-btn:hover {
+            background-color: #ff69b4;
+            color: #ffffff;
+        }
         .logout-btn {
             background-color: #e74c3c;
             color: white;
@@ -164,6 +180,10 @@
                  saludando en vez de quedar un "Hola," a medias. -->
             <span title="Cuenta: {{ user.username }}">Hola,
                 <b>{{ nombre_jugador|default:user.username }}</b></span>
+            <!-- Ayuda: va aquí, entre el saludo y el botón de salir. -->
+            <a href="{% url 'ayuda' %}" class="ayuda-btn"
+               title="Cómo funciona la web">Ayuda</a>
+
             <form action="{% url 'logout' %}" method="post" style="display:inline;">
                 {% csrf_token %}
                 <button type="submit" class="logout-btn">Cerrar Sesión</button>

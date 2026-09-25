@@ -30,6 +30,9 @@ urlpatterns = [
     # Perfil del jugador
     path('perfil/', views.perfil, name='perfil'),
 
+    # Ayuda: preguntas frecuentes sobre la web
+    path('ayuda/', views.ayuda, name='ayuda'),
+
     # Tienda de PA (maqueta: no se compra nada de verdad)
     path('tienda/', views.tienda, name='tienda'),
 
