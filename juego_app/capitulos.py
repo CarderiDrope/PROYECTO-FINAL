@@ -25,6 +25,35 @@ TEXTO_BOTON = {
 }
 
 
+# Lo que dice el banner de la portada sobre cada capítulo. Va aquí, al lado
+# de TEXTO_BOTON, porque es lo mismo: una traducción del estado a algo que el
+# jugador entienda. Tenerlos juntos evita que uno diga una cosa y otro otra.
+TEXTO_BANNER = {
+    PROXIMAMENTE: 'Todavía se está escribiendo. Vuelve otro día.',
+    BLOQUEADO: 'Termina el capítulo anterior para poder abrir éste.',
+    EMPEZAR: 'Es por donde te toca seguir.',
+    REPETIR: 'Aquí lo dejaste. Puedes volver a jugarlo cuando quieras.',
+    JUGADO: 'Ya lo terminaste. Repetirlo sustituirá tu partida guardada.',
+}
+
+
+def indice_del_capitulo_actual(filas):
+    """Qué capítulo debe salir primero en el banner de la portada.
+
+    Por este orden: donde está el jugador ahora mismo, lo siguiente que puede
+    empezar, o el primero de todos. Así, quien abre la portada se encuentra
+    directamente con lo que le toca y no tiene que buscarlo con las flechas.
+
+    Devuelve una posición dentro de la lista, no un número de capítulo: son
+    cosas distintas en cuanto falte un capítulo por el medio.
+    """
+    for estado_buscado in (REPETIR, EMPEZAR):
+        for posicion, fila in enumerate(filas):
+            if fila['estado'] == estado_buscado:
+                return posicion
+    return 0
+
+
 def estado_de_capitulos(usuario):
     """Devuelve la lista de capítulos con el estado que le toca a este usuario."""
     completados = dict(
@@ -63,6 +92,7 @@ def estado_de_capitulos(usuario):
             'etiqueta_renpy': capitulo.etiqueta_renpy,
             'estado': estado,
             'texto_boton': TEXTO_BOTON[estado],
+            'texto_banner': TEXTO_BANNER[estado],
             'jugable': estado in (EMPEZAR, REPETIR, JUGADO),
             # Volver a un capítulo ya jugado sustituye la partida en curso, así
             # que hay que avisar. Empezar uno nuevo no pisa nada que el jugador

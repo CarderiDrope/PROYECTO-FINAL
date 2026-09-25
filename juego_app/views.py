@@ -22,7 +22,7 @@ from .ayuda import sesiones_de_ayuda, total_de_preguntas
 from .biblioteca import (categoria_por_slug, entradas_de_categoria,
                          resumen_de_biblioteca)
 from .capitulos import (capitulo_jugable, debe_ir_a_capitulos,
-                        estado_de_capitulos)
+                        estado_de_capitulos, indice_del_capitulo_actual)
 from .forms import MAX_REDES, PerfilForm, RedesFormSet
 from .inventario import entregar_objeto, inventario_de, usar_objeto
 from .puntos_accion import asegurar_recarga_diaria
@@ -118,11 +118,17 @@ def _estado(partida):
 def portada(request):
     """Pantalla principal: hace las veces de menú principal del juego.
 
-    Reúne las novedades para el jugador y los accesos grandes a cada sección,
-    al estilo de la pantalla de inicio de Eldarya o Corazón de Melón.
+    Reúne las novedades para el jugador, el banner de capítulos y el mosaico
+    de accesos, al estilo de la pantalla de inicio de Eldarya.
     """
+    capitulos = estado_de_capitulos(request.user)
+
     return render(request, 'juego_app/portada.html', {
         'noticias': Noticia.objects.filter(publicada=True)[:6],
+        'capitulos': capitulos,
+        # El banner arranca en el capítulo que le toca al jugador, no en el
+        # primero: así no tiene que buscarlo con las flechas.
+        'capitulo_inicial': indice_del_capitulo_actual(capitulos),
     })
 
 
