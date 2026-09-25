@@ -7,6 +7,21 @@
 
     <h2>Tu aventura</h2>
 
+    <script>
+        // El nombre del Perfil, a mano del guion de Ren'Py.
+        //
+        // Va AQUÍ, antes del iframe, porque el guion de dentro lo lee nada más
+        // arrancar (ver nombre_del_jugador en TFG_Videojuego/game/script.rpy).
+        // Si estuviera después, el juego podría haber empezado ya.
+        //
+        // escapejs deja el texto seguro dentro de estas comillas: un nombre
+        // con un apóstrofo, como O'Brien, es válido en el Perfil y sin esto
+        // rompería el guion entero.
+        window.PERFIL_JUGADOR = {
+            nombre: "{{ nombre_jugador|escapejs }}"
+        };
+    </script>
+
     <!-- Indicador del guardado automático. Es sólo informativo: el jugador no
          tiene que hacer nada para que su progreso se guarde. -->
     <div class="barra-partida">

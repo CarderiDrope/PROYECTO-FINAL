@@ -15,7 +15,20 @@ label capitulo_1:
 
     scene bg wallpaper
 
-    "Hola, ¡bienvenido a mi TFG! ¿Esta es tu primera vez aquí?"
+    # Se lee al empezar el capítulo, no una sola vez al arrancar el juego: así
+    # basta con volver a entrar para que un cambio en el Perfil se note.
+    $ jugador = nombre_del_jugador()
+
+    # --- Diálogo de prueba del nombre de Perfil -------------------------
+    # El !q escapa los corchetes y llaves por si algún día el Perfil admitiera
+    # esos caracteres: sin él, un nombre con "[" se comería lo que viniera
+    # detrás, porque es lo que Ren'Py usa para interpolar.
+    "Hola, [jugador!q]. ¡Bienvenido a mi TFG!"
+    "Ese nombre no es el de tu cuenta: es el que has puesto en tu Perfil."
+    "Cámbialo ahí, vuelve a entrar a jugar, y esta línea te llamará de otra forma."
+    # --- Fin del diálogo de prueba --------------------------------------
+
+    "¿Esta es tu primera vez aquí?"
 
     menu:
         "Sí, no tengo ni idea de qué voy a encontrarme (INICIAR TUTORIAL)":
@@ -33,6 +46,8 @@ label capitulo_1:
 label capitulo_2:
 
     scene bg wallpaper
+
+    $ jugador = nombre_del_jugador()
 
     "Capítulo 2. Por aquí seguirá la historia."
     "De momento es corto, pero el capítulo ya funciona de principio a fin."

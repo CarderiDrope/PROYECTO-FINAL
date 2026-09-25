@@ -154,9 +154,21 @@ def inicio_juego(request):
         # en la última línea de lo que ya jugó.
         return redirect('capitulos')
 
+    # El nombre que el jugador se ha puesto en su Perfil, que es el que usa
+    # el guion del juego para dirigirse a él. No es el de la cuenta: ése es la
+    # clave con la que inicia sesión y no se toca.
+    #
+    # Con filter().first() en vez de get_or_create: entrar a jugar no tiene por
+    # qué crearle una ficha de perfil a nadie. Si todavía no la tiene, se usa
+    # el nombre de la cuenta, que es lo mismo que enseña la web.
+    ficha = PerfilUsuario.objects.filter(usuario=request.user).first()
+    nombre_jugador = (ficha.nombre_para_mostrar if ficha
+                      else request.user.username)
+
     return render(request, 'juego_app/index.html', {
         'partida': partida,
         'capitulo': capitulo,
+        'nombre_jugador': nombre_jugador,
     })
 
 

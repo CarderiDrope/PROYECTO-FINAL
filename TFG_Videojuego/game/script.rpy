@@ -127,6 +127,49 @@ init python:
         except Exception as error:
             registrar("No se ha podido olvidar el capitulo pedido: %s" % error)
 
+    def nombre_del_jugador():
+        """El nombre que el jugador tiene puesto en su Perfil de la web.
+
+        OJO: no es el nombre de la cuenta. El de la cuenta es con el que inicia
+        sesión y no se puede cambiar; éste es el que se pone en /perfil/ y sí.
+
+        La página lo deja escrito en window.PERFIL_JUGADOR antes de crear el
+        iframe (ver juego_app/templates/juego_app/index.html), así que aquí sólo
+        hay que leerlo. Se mira en window.parent porque el guion corre dentro
+        del iframe y el dato lo pone la página de fuera; las dos son del mismo
+        origen, así que se pueden leer entre ellas.
+
+        Fuera del navegador (probando desde el launcher de Ren'Py) no hay web
+        que preguntar, así que devuelve un nombre de relleno y el juego se
+        puede seguir probando igual.
+        """
+        if not renpy.emscripten:
+            return "Jugador"
+
+        try:
+            import emscripten
+            nombre = emscripten.run_script_string(
+                "(window.parent && window.parent.PERFIL_JUGADOR &&"
+                " window.parent.PERFIL_JUGADOR.nombre) || ''"
+            )
+            return nombre.strip() or "Jugador"
+        except Exception as error:
+            registrar("No se ha podido leer el nombre del jugador: %s" % error)
+            return "Jugador"
+
+    def _refrescar_nombre_del_jugador():
+        """Vuelve a leer el nombre al cargar una partida.
+
+        Sin esto, quien cambiase su nombre en el Perfil y retomase una partida
+        guardada seguiría viendo el nombre viejo: el valor se habría quedado
+        congelado dentro del guardado.
+        """
+        store.jugador = nombre_del_jugador()
+
+    # init -1600 deja la lista creada mucho antes que este bloque, así que
+    # añadirse aquí es seguro (ver renpy/common/00start.rpy).
+    config.after_load_callbacks.append(_refrescar_nombre_del_jugador)
+
     def terminar_capitulo(numero):
         """Avisa a la web de que este capítulo ha quedado completado.
 
@@ -142,6 +185,12 @@ init python:
             emscripten.run_script("window.marcarCapituloTerminado(%d)" % numero)
         except Exception as error:
             registrar("No se ha podido avisar del capitulo: %s" % error)
+
+
+# Nombre con el que el juego se dirige al jugador. El "default" hace que
+# exista siempre, incluso al cargar una partida guardada antes de que este
+# cambio existiera; el valor bueno lo pone cada capítulo al empezar.
+default jugador = "Jugador"
 
 
 # Ren'Py llama a esta etiqueta en lugar de mostrar el menú principal, que en
