@@ -156,7 +156,14 @@
                     <span class="pa-recarga">+{{ pa.pa_diarios }} de hoy</span>
                 {% endif %}
             {% endif %}
-            <span>Hola, <b>{{ user.username }}</b></span>
+            <!-- El nombre del Perfil, no el de la cuenta. El title deja el
+                 de la cuenta a mano al pasar el ratón, que sigue siendo útil
+                 para saber con cuál se ha iniciado sesión.
+                 El default es una red de seguridad: si algún día esta
+                 plantilla se usara sin el context processor, se seguiría
+                 saludando en vez de quedar un "Hola," a medias. -->
+            <span title="Cuenta: {{ user.username }}">Hola,
+                <b>{{ nombre_jugador|default:user.username }}</b></span>
             <form action="{% url 'logout' %}" method="post" style="display:inline;">
                 {% csrf_token %}
                 <button type="submit" class="logout-btn">Cerrar Sesión</button>

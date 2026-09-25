@@ -5,6 +5,7 @@ import os
 from django.conf import settings
 from django.contrib.staticfiles import finders
 
+from .models import PerfilUsuario
 from .puntos_accion import asegurar_recarga_diaria, estado
 
 # Ficheros del juego a los que se les pone ?v= para que el navegador no sirva
@@ -92,3 +93,31 @@ def puntos_accion(request):
         'pa_editable': getattr(settings, 'PA_EDITABLE', False),
         'version_estaticos': _version(),
     }
+
+
+def perfil_jugador(request):
+    """Mete en todas las plantillas el nombre con el que llamar al jugador.
+
+    Es el del Perfil (/perfil/), no el de la cuenta. El de la cuenta es la
+    clave con la que se inicia sesión y no cambia nunca; éste se cambia cuando
+    a su dueño le apetece, y es el que debe verse por la web.
+
+    Va en su propio context processor, y no metido en el de los PA, porque son
+    dos cosas sin relación: el de los PA además ingresa la recarga diaria, y
+    mezclar ahí una consulta de perfiles sólo haría más difícil de entender qué
+    hace cada uno.
+
+    Se consulta sólo la columna que hace falta, y no se crea la ficha si no
+    existe: pasearse por la web no tiene por qué darle un perfil a nadie. Quien
+    todavía no lo haya rellenado se ve con el nombre de su cuenta, que es
+    exactamente lo que hace PerfilUsuario.nombre_para_mostrar.
+    """
+    if not request.user.is_authenticated:
+        return {}
+
+    nombre = (PerfilUsuario.objects
+              .filter(usuario=request.user)
+              .values_list('nombre_visible', flat=True)
+              .first())
+
+    return {'nombre_jugador': nombre or request.user.username}

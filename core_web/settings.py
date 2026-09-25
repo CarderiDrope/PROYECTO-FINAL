@@ -65,6 +65,8 @@ TEMPLATES = [
                 # Saldo de PA en todas las páginas; es además donde se
                 # hace la recarga diaria (ver juego_app/context_processors.py).
                 'juego_app.context_processors.puntos_accion',
+                # Nombre del Perfil, para saludar por él en la cabecera.
+                'juego_app.context_processors.perfil_jugador',
             ],
         },
     },
