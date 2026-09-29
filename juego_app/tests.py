@@ -21,8 +21,11 @@ from django.http import UnreadablePostError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from .biblioteca import entradas_de_categoria, resumen_de_biblioteca
 from .capitulos import capitulo_jugable, estado_de_capitulos
-from .models import Capitulo, CapituloCompletado, Noticia, PartidaUsuario
+from .inventario import inventario_de, sincronizar_inventario
+from .models import (Capitulo, CapituloCompletado, EntradaBiblioteca, Noticia,
+                     Objeto, ObjetoDeUsuario, PartidaUsuario)
 
 
 def instantanea(usuario_id, contenido=b'partida de ejemplo'):
@@ -247,6 +250,14 @@ class CapitulosTests(TestCase):
     def setUp(self):
         # La migración de datos ya deja capítulos creados. Las pruebas montan
         # los suyos para no depender de ellos.
+        #
+        # Hay que vaciar primero lo que cuelga de ellos: desde que las fichas
+        # y los objetos usan PROTECT, borrar un capítulo a secas falla. Y eso
+        # es lo que se busca: obliga a decir en voz alta que también se quiere
+        # tirar lo que depende, en vez de llevárselo por delante sin enterarse.
+        ObjetoDeUsuario.objects.all().delete()
+        Objeto.objects.all().delete()
+        EntradaBiblioteca.objects.all().delete()
         Capitulo.objects.all().delete()
 
         self.ana = User.objects.create_user('ana', password='clave-de-prueba')
@@ -566,3 +577,164 @@ class PortadaTests(TestCase):
         self.client.force_login(self.ana)
 
         self.assertContains(self.client.get(self.url), 'no hay novedades')
+
+
+class InventarioYBibliotecaTests(TestCase):
+    """Qué pasa con lo coleccionado al repetir un capítulo.
+
+    La pregunta que originó estas pruebas: si termino el capítulo 1 y luego le
+    doy a rehacerlo, ¿pierdo sus objetos?
+
+    Son dos mecanismos distintos y conviene no confundirlos:
+
+    - PROTECT actúa al BORRAR filas del catálogo, y sólo entonces.
+    - Que un objeto no se dé dos veces lo garantiza el unique_together de
+      ObjetoDeUsuario, más la entrega por capítulos alcanzados.
+
+    Rehacer un capítulo no borra nada, así que no toca lo primero.
+    """
+
+    def setUp(self):
+        self.ana = User.objects.create_user('ana', password='clave-de-prueba')
+
+        # Se usa el catálogo que dejan las migraciones, que es el mismo con el
+        # que juega la gente: si algún día se toca, estas pruebas lo notan.
+        self.uno = Capitulo.objects.get(numero=1)
+        self.dos = Capitulo.objects.get(numero=2)
+
+        self.partida, _ = PartidaUsuario.objects.get_or_create(usuario=self.ana)
+
+    def jugar(self, numero):
+        """Deja la cuenta como si estuviera jugando ese capítulo."""
+        self.partida.capitulo_actual = Capitulo.objects.get(numero=numero)
+        self.partida.capitulo_en_curso = True
+        self.partida.save()
+
+    def terminar(self, numero):
+        CapituloCompletado.objects.get_or_create(
+            usuario=self.ana, capitulo=Capitulo.objects.get(numero=numero))
+        self.partida.capitulo_en_curso = False
+        self.partida.save()
+
+    def abrir_inventario(self):
+        """Equivale a que el jugador abra la pagina del inventario.
+
+        Importa hacerlo explicito: la entrega de objetos ocurre justo ahi, al
+        consultarlo, no al terminar el capitulo. Sin esta llamada no se
+        entrega nada y una prueba puede parecer que falla cuando lo que pasa
+        es que nadie ha mirado todavia.
+        """
+        objetos, usados = inventario_de(self.ana)
+        return ([o['clave'] for o in objetos], [o['clave'] for o in usados])
+
+    def claves_sin_tocar_nada(self):
+        """Lo que hay apuntado, SIN entregar lo que pudiera faltar."""
+        objetos, usados = inventario_de(self.ana, sincronizar=False)
+        return ([o['clave'] for o in objetos], [o['clave'] for o in usados])
+
+    # -- la pregunta: repetir un capítulo ------------------------------- #
+
+    def test_repetir_un_capitulo_no_quita_sus_objetos(self):
+        self.jugar(1)
+        self.terminar(1)
+        llevaba, _ = self.abrir_inventario()
+        self.assertIn('linterna_bolsillo', llevaba)
+
+        # Vuelve a empezar el capítulo 1 desde cero.
+        self.jugar(1)
+
+        sigue_llevando, _ = self.abrir_inventario()
+        self.assertEqual(sorted(llevaba), sorted(sigue_llevando))
+
+    def test_repetir_un_capitulo_no_duplica_sus_objetos(self):
+        self.jugar(1)
+        self.terminar(1)
+        self.abrir_inventario()
+
+        for _ in range(4):        # lo rehace cuatro veces
+            self.jugar(1)
+            self.terminar(1)
+            self.abrir_inventario()
+
+        self.assertEqual(
+            ObjetoDeUsuario.objects.filter(usuario=self.ana).count(),
+            Objeto.objects.filter(capitulo_obtencion=self.uno).count(),
+        )
+
+    def test_un_objeto_ya_gastado_no_vuelve_al_repetir(self):
+        """La llave se coge en el 1 y se gasta en el 2."""
+        self.jugar(1)
+        self.terminar(1)
+        self.jugar(2)
+        self.terminar(2)
+
+        _, usados = self.abrir_inventario()
+        self.assertIn('llave_oxidada', usados)
+
+        self.jugar(1)             # rehace el capítulo donde se cogía
+
+        lleva, usados = self.abrir_inventario()
+        self.assertNotIn('llave_oxidada', lleva)
+        self.assertIn('llave_oxidada', usados)
+
+    def test_repetir_no_borra_lo_descubierto_en_la_biblioteca(self):
+        self.jugar(1)
+        self.terminar(1)
+        self.jugar(2)
+        self.terminar(2)
+        antes = {f['nombre']: f['descubiertas'] for f in resumen_de_biblioteca(self.ana)}
+
+        self.jugar(1)
+
+        despues = {f['nombre']: f['descubiertas'] for f in resumen_de_biblioteca(self.ana)}
+        self.assertEqual(antes, despues)
+
+    # -- la otra regla: un objeto perdido vuelve ------------------------ #
+
+    def test_un_objeto_perdido_por_un_fallo_vuelve_al_recargar(self):
+        self.jugar(1)
+        self.terminar(1)
+
+        self.abrir_inventario()              # se le entregan sus objetos
+
+        ObjetoDeUsuario.objects.filter(
+            usuario=self.ana, objeto__clave='linterna_bolsillo').delete()
+        # Mirando sin sincronizar se ve el hueco que dejo el fallo.
+        self.assertNotIn('linterna_bolsillo', self.claves_sin_tocar_nada()[0])
+
+        sincronizar_inventario(self.ana)     # equivale a recargar la página
+
+        self.assertIn('linterna_bolsillo', self.claves_sin_tocar_nada()[0])
+
+    # -- la protección del catálogo ------------------------------------- #
+
+    def test_no_se_puede_borrar_un_capitulo_con_progreso_detras(self):
+        """El fallo que costó las fichas y los objetos de la base real.
+
+        Antes esto borraba en silencio los capítulos completados de TODAS las
+        cuentas, las fichas de la biblioteca y el catálogo de objetos.
+        """
+        from django.db.models import ProtectedError
+
+        self.jugar(1)
+        self.terminar(1)
+
+        with self.assertRaises(ProtectedError):
+            Capitulo.objects.all().delete()
+
+        self.assertEqual(Capitulo.objects.count(), 3)
+        self.assertTrue(CapituloCompletado.objects.filter(usuario=self.ana).exists())
+        self.assertEqual(EntradaBiblioteca.objects.count(), 12)
+        self.assertEqual(Objeto.objects.count(), 5)
+
+    def test_no_se_puede_borrar_un_objeto_que_alguien_lleva(self):
+        from django.db.models import ProtectedError
+
+        self.jugar(1)
+        self.terminar(1)
+        self.abrir_inventario()              # ahora si lo lleva encima
+
+        with self.assertRaises(ProtectedError):
+            Objeto.objects.filter(clave='linterna_bolsillo').delete()
+
+        self.assertTrue(Objeto.objects.filter(clave='linterna_bolsillo').exists())

@@ -125,6 +125,9 @@ def inventario_de(usuario, sincronizar=True):
     for fila in filas:
         datos = {
             'clave': fila.objeto.clave,
+            # Hace falta para poder reordenar la lista despues de juntar lo
+            # que se lleva con lo gastado (ver inventario_en_rejilla).
+            'orden': fila.objeto.orden,
             'nombre': fila.objeto.nombre,
             'descripcion': fila.objeto.descripcion,
             'icono': fila.objeto.icono or '🎒',
@@ -182,3 +185,24 @@ def usar_objeto(usuario, clave):
 
     fila.marcar_usado()
     return fila, True
+
+
+def inventario_en_rejilla(usuario, sincronizar=True):
+    """Todo lo del jugador en una sola lista, marcando lo que ya se gastó.
+
+    La pagina del inventario pinta una unica rejilla de casillas y deja que el
+    navegador filtre entre "sin usar", "usados" y "todos". Para eso necesita
+    los dos grupos juntos y en un orden estable: si cada pestaña reordenase las
+    casillas, un objeto cambiaria de sitio al cambiar de pestaña y costaria
+    encontrarlo.
+
+    Por eso se reordena por el mismo criterio que el catalogo (orden y nombre),
+    y no por si esta gastado o no.
+    """
+    objetos, usados = inventario_de(usuario, sincronizar=sincronizar)
+
+    rejilla = [{**o, 'usado': False} for o in objetos]
+    rejilla += [{**o, 'usado': True} for o in usados]
+    rejilla.sort(key=lambda o: (o['orden'], o['nombre']))
+
+    return rejilla, len(objetos), len(usados)

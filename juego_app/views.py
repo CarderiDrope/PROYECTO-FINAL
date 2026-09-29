@@ -24,7 +24,8 @@ from .biblioteca import (categoria_por_slug, entradas_de_categoria,
 from .capitulos import (capitulo_jugable, debe_ir_a_capitulos,
                         estado_de_capitulos, indice_del_capitulo_actual)
 from .forms import MAX_REDES, PerfilForm, RedesFormSet
-from .inventario import entregar_objeto, inventario_de, usar_objeto
+from .inventario import (entregar_objeto, inventario_en_rejilla,
+                         usar_objeto)
 from .puntos_accion import asegurar_recarga_diaria
 from .puntos_accion import establecer as establecer_pa
 from .puntos_accion import estado as estado_pa
@@ -552,11 +553,13 @@ def inventario(request):
     recargar no arreglaría un inventario que se hubiera quedado a medias, que
     es justo para lo que está pensado recargar aquí.
     """
-    objetos, usados = inventario_de(request.user)
+    rejilla, sin_usar, gastados = inventario_en_rejilla(request.user)
 
     return render(request, 'juego_app/inventario.html', {
-        'objetos': objetos,
-        'usados': usados,
+        'objetos': rejilla,
+        'total_sin_usar': sin_usar,
+        'total_usados': gastados,
+        'total': len(rejilla),
     })
 
 

@@ -136,7 +136,12 @@ class CapituloCompletado(models.Model):
     usuario = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='capitulos_completados'
     )
-    capitulo = models.ForeignKey(Capitulo, on_delete=models.CASCADE)
+    # PROTECT y no CASCADE: esto es progreso de los jugadores, y no puede
+    # desaparecer como efecto secundario de tocar el catálogo. Con CASCADE,
+    # borrar un capítulo borraba de golpe "quién lo ha terminado" de TODAS las
+    # cuentas, sin avisar y sin vuelta atrás. Ahora Django se niega a borrar el
+    # capítulo mientras alguien lo tenga completado, y dice por qué.
+    capitulo = models.ForeignKey(Capitulo, on_delete=models.PROTECT)
     # auto_now, no auto_now_add: guarda la ÚLTIMA vez que se terminó, no la
     # primera. Es lo que permite saber cuál es el capítulo recién acabado
     # cuando el jugador repite uno viejo.
@@ -369,8 +374,12 @@ class EntradaBiblioteca(models.Model):
     )
     # En qué capítulo aparece. Es lo que decide cuándo se desbloquea: el
     # jugador la ve en cuanto llega a ese capítulo.
+    # PROTECT: las fichas son contenido escrito a mano, y perderlas en
+    # cascada al borrar un capítulo es exactamente lo que pasó una vez. Si de
+    # verdad hay que borrar el capítulo, primero se borran o se reasignan sus
+    # fichas, que es una decisión consciente.
     capitulo = models.ForeignKey(
-        Capitulo, on_delete=models.CASCADE, related_name='entradas_biblioteca',
+        Capitulo, on_delete=models.PROTECT, related_name='entradas_biblioteca',
         verbose_name='capítulo en el que aparece',
     )
     orden = models.PositiveIntegerField(
@@ -417,8 +426,11 @@ class Objeto(models.Model):
         help_text='Un emoji para la lista. Opcional.',
     )
     # Dónde se coge. Es lo que hace que aparezca al llegar ahí.
+    # PROTECT, por lo mismo que las fichas de la biblioteca: es contenido, y
+    # además borrar un objeto se llevaría por delante los que tuvieran los
+    # jugadores en el inventario.
     capitulo_obtencion = models.ForeignKey(
-        Capitulo, on_delete=models.CASCADE, related_name='objetos_que_aparecen',
+        Capitulo, on_delete=models.PROTECT, related_name='objetos_que_aparecen',
         verbose_name='capítulo en el que se consigue',
     )
     # Dónde se gasta, si es que se gasta. En blanco, el objeto se queda para
@@ -466,8 +478,11 @@ class ObjetoDeUsuario(models.Model):
     usuario = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='objetos'
     )
+    # PROTECT: igual que los capítulos completados, esto es de los jugadores.
+    # Retirar un objeto del catálogo no debe vaciarle el inventario a nadie sin
+    # que quien lo retira se entere.
     objeto = models.ForeignKey(
-        Objeto, on_delete=models.CASCADE, related_name='en_inventarios'
+        Objeto, on_delete=models.PROTECT, related_name='en_inventarios'
     )
     obtenido_en = models.DateTimeField(auto_now_add=True)
     usado = models.BooleanField(default=False)

@@ -5,7 +5,7 @@
 
 {% block content %}
 
-    <h2>Tu aventura</h2>
+    <h2 class="titulo-juego">Tu aventura</h2>
 
     <script>
         // El nombre del Perfil, a mano del guion de Ren'Py.
@@ -34,8 +34,8 @@
     <div class="marco-juego">
         <iframe id="game_frame"
                 src="{% static 'juego_vn/TFG_Videojuego-1.0-web/index.html' %}?v={{ version_estaticos }}{% if capitulo %}&capitulo={{ capitulo }}{% endif %}"
-                width="960"
-                height="600"
+                width="1280"
+                height="720"
                 title="TFG Novela Visual"></iframe>
     </div>
 
@@ -45,13 +45,47 @@
     </p>
 
     <style>
+        /*
+         * Ancho del juego, compartido por el marco y por las dos barras de
+         * texto, para que los tres queden alineados.
+         *
+         * Se queda con el menor de tres límites:
+         *   - el ancho disponible,
+         *   - 1400 px, para que no se desmadre en un monitor muy ancho,
+         *   - y el que cabe de alto sin obligar a hacer scroll. Los 240 px
+         *     que se descuentan son la cabecera, el menú y la barra de
+         *     guardado; el resto se convierte en anchura con la proporción
+         *     16:9 del juego.
+         */
+        .content-container {
+            /*
+             * La reserva se queda en 260 px a proposito: es la que decide el
+             * TAMANO del juego, y ese no se toca.
+             *
+             * Para bajarlo en la pantalla se usa el margen de aqui abajo, que
+             * empuja sin encoger. Con 260 de reserva sobraban unos 28 px en
+             * una pantalla de 945 de alto, asi que caben esos 26 de margen y
+             * el juego sigue viendose entero sin rueda.
+             *
+             * Si algun dia hiciera falta bajarlo MAS de lo que sobra, entonces
+             * si habria que subir la reserva, pero eso encogeria el juego.
+             */
+            --ancho-juego: min(100%, 1400px, (100vh - 260px) * 16 / 9);
+            padding-top: 26px;
+        }
+        /* El h2 por defecto se lleva casi 70 px entre cuerpo y margenes, que
+           en esta pagina son 70 px menos de juego. */
+        .titulo-juego {
+            margin: 0 0 10px 0;
+            font-size: 20px;
+        }
         .barra-partida {
-            max-width: 960px;
-            margin: 0 auto 10px auto;
-            padding: 8px 14px;
+            width: var(--ancho-juego);
+            margin: 0 auto 8px auto;
+            padding: 6px 12px;
             background-color: #3b3b3b;
             border-radius: 8px;
-            font-size: 14px;
+            font-size: 13px;
             text-align: left;
         }
         .estado::before {
@@ -76,13 +110,20 @@
             border: none;
             border-radius: 8px;
             box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
-            max-width: 100%;
+            /* El juego está hecho a 1920x1080, o sea 16:9 (ver gui.init en
+               game/gui.rpy). El iframe medía 960x600, que es 8:5, así que
+               Ren'Py tenía que encajar la imagen dentro dejando franjas
+               negras arriba y abajo. Con aspect-ratio ya no sobra ni falta
+               nada. */
+            aspect-ratio: 16 / 9;
+            width: var(--ancho-juego);
+            height: auto;
         }
         .aviso-partida {
-            max-width: 960px;
-            margin: 14px auto 0 auto;
+            width: var(--ancho-juego);
+            margin: 10px auto 0 auto;
             color: #bdbdbd;
-            font-size: 13px;
+            font-size: 12.5px;
         }
     </style>
 
