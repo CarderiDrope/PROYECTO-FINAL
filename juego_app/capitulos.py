@@ -28,6 +28,13 @@ TEXTO_BOTON = {
 # Lo que dice el banner de la portada sobre cada capítulo. Va aquí, al lado
 # de TEXTO_BOTON, porque es lo mismo: una traducción del estado a algo que el
 # jugador entienda. Tenerlos juntos evita que uno diga una cosa y otro otra.
+# Un capítulo bloqueado lo puede estar por dos motivos muy distintos, y
+# decirle al jugador el que no es resulta desconcertante: si está repitiendo el
+# capítulo 1, "termina el capítulo anterior" no le dice nada, porque el
+# anterior lo terminó hace tiempo.
+TEXTO_BANNER_REPETICION = ('Estás repitiendo un capítulo anterior. Termínalo '
+                           'y este volverá a abrirse.')
+
 TEXTO_BANNER = {
     PROXIMAMENTE: 'Todavía se está escribiendo. Vuelve otro día.',
     BLOQUEADO: 'Termina el capítulo anterior para poder abrir éste.',
@@ -64,12 +71,22 @@ def estado_de_capitulos(usuario):
 
     posicion = posicion_del_jugador(usuario, completados)
 
+    # ¿Hay un capítulo empezado y sin terminar? Importa para bloquear lo que
+    # venga después: mientras se repite uno, la historia está "atrasada" y no
+    # tiene sentido poder saltar por delante de donde se está leyendo.
+    #
+    # Ojo, sólo cuenta la repetición OFICIAL. La relectura libre no toca
+    # capitulo_en_curso, así que no bloquea nada: para eso está.
+    partida = PartidaUsuario.objects.filter(usuario=usuario).first()
+    hay_capitulo_a_medias = bool(partida and partida.capitulo_en_curso)
+
     filas = []
     # El primer capítulo nunca está bloqueado: no hay ninguno antes que terminar.
     anterior_terminado = True
 
     for capitulo in Capitulo.objects.all():
         ya_jugado = capitulo.numero in completados
+        por_repeticion = False
 
         if not capitulo.publicado:
             estado = PROXIMAMENTE
@@ -79,6 +96,17 @@ def estado_de_capitulos(usuario):
         elif ya_jugado and posicion is not None and capitulo.numero < posicion:
             # Ya jugado y por detrás: queda atrás, se pinta pálido.
             estado = JUGADO
+        elif (hay_capitulo_a_medias and posicion is not None
+                and capitulo.numero > posicion):
+            # Se está repitiendo un capítulo anterior y este viene después:
+            # se cierra hasta que aquel termine.
+            #
+            # Antes se ofrecía como "empezar", porque ya se había jugado. Pero
+            # eso permitía dejar una repetición a medias y saltar por delante,
+            # y la partida guardada es una sola: al hacerlo, lo que quedaba de
+            # la repetición se perdía sin avisar.
+            estado = BLOQUEADO
+            por_repeticion = True
         elif anterior_terminado or ya_jugado:
             # Por delante: da igual que lo jugara en su día, se ofrece como
             # el siguiente paso normal.
@@ -92,7 +120,19 @@ def estado_de_capitulos(usuario):
             'etiqueta_renpy': capitulo.etiqueta_renpy,
             'estado': estado,
             'texto_boton': TEXTO_BOTON[estado],
-            'texto_banner': TEXTO_BANNER[estado],
+            'texto_banner': (TEXTO_BANNER_REPETICION if por_repeticion
+                             else TEXTO_BANNER[estado]),
+            # Para que la tarjeta pueda decir por qué está cerrado.
+            'bloqueado_por_repeticion': por_repeticion,
+            # ¿Se puede releer sin tocar la partida?
+            #
+            # Hace falta haberlo terminado (de algo no jugado no hay nada que
+            # releer) y que ahora mismo esté abierto. Lo segundo importa
+            # porque, mientras se repite un capítulo anterior, los siguientes
+            # se cierran: ofrecer ahí un botón de releer era enseñar algo
+            # pulsable que luego devolvía a la lista sin explicar nada.
+            'permite_libre': (ya_jugado
+                              and estado not in (BLOQUEADO, PROXIMAMENTE)),
             'jugable': estado in (EMPEZAR, REPETIR, JUGADO),
             # Volver a un capítulo ya jugado sustituye la partida en curso, así
             # que hay que avisar. Empezar uno nuevo no pisa nada que el jugador

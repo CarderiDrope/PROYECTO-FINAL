@@ -44,7 +44,9 @@ SECCIONES = [
                     'cuando el juego te pregunta. Cada una cuesta 1 PA.\n\n'
                     'No cuesta nada abrir un capítulo, ni hacer clic en el '
                     'escenario, ni los clics que se te escapen mientras '
-                    'piensas una respuesta. Sólo pagas por avanzar.',
+                    'piensas una respuesta. Sólo pagas por avanzar.\n\n'
+                    'Y releer un capítulo terminado tampoco cuesta: ya lo '
+                    'pagaste la primera vez.',
             },
             {
                 'pregunta': '¿Qué pasa si me quedo sin PA?',
@@ -83,11 +85,34 @@ SECCIONES = [
             {
                 'pregunta': '¿Puedo repetir un capítulo que ya terminé?',
                 'respuesta':
-                    'Sí, desde la sección Capítulos. Pero ojo: al repetirlo, '
-                    'la partida guardada que tengas ahora se sustituye por la '
-                    'nueva, porque tu cuenta tiene una sola ranura.\n\n'
-                    'Lo que no se pierde son los capítulos que ya constan como '
-                    'completados: ésos siguen marcados pase lo que pase.',
+                    'Sí, y de dos formas distintas. En la sección Capítulos '
+                    'verás dos botones en cada capítulo terminado.\n\n'
+                    '«Repetir capítulo» lo juega otra vez de forma oficial: la '
+                    'partida guardada que tengas ahora se sustituye por la '
+                    'nueva, porque tu cuenta tiene una sola ranura, y los '
+                    'capítulos siguientes se cierran hasta que lo termines. Lo '
+                    'que no se pierde son los capítulos que ya constan como '
+                    'completados: ésos siguen marcados pase lo que pase.\n\n'
+                    '«Releer capítulo (Sin PAs)» no toca nada de eso. Tienes '
+                    'toda la explicación en la sección de abajo.',
+            },
+            {
+                'pregunta': 'Estoy repitiendo un capítulo y los siguientes se han cerrado',
+                'respuesta':
+                    'Es a propósito. Mientras repites un capítulo de forma '
+                    'oficial, los que vienen después se cierran hasta que lo '
+                    'termines.\n\n'
+                    'El motivo es que tu cuenta guarda una sola partida. Si '
+                    'pudieras saltar al siguiente capítulo con la repetición a '
+                    'medias, lo que llevaras de ella se perdería sin avisarte. '
+                    'Termínala y se abrirán solos.\n\n'
+                    'Mientras dure, esos capítulos tampoco se pueden releer: '
+                    'su botón desaparece hasta que vuelvan a abrirse. Y si '
+                    'tenías una relectura empezada en uno de ellos, no se '
+                    'pierde: se queda en pausa y podrás retomarla después.\n\n'
+                    'Si lo que querías era echar un vistazo a un capítulo sin '
+                    'liarte con todo esto, usa «Releer capítulo (Sin PAs)» en '
+                    'uno que siga abierto: ésa no cierra nada.',
             },
             {
                 'pregunta': 'Le doy a Jugar y me lleva a la lista de capítulos',
@@ -97,6 +122,72 @@ SECCIONES = [
                     'nada que continuar, así que se te lleva a elegir el '
                     'siguiente en vez de dejarte en la última línea de lo que '
                     'ya jugaste.',
+            },
+        ],
+    },
+    {
+        'clave': 'relectura',
+        'titulo': 'Releer capítulos (sin que cuente)',
+        'icono': '🔁',
+        'preguntas': [
+            {
+                'pregunta': '¿Qué es «Releer capítulo (Sin PAs)»?',
+                'respuesta':
+                    'Una forma de volver a un capítulo que ya terminaste sin '
+                    'que nada de lo que hagas afecte a tu partida. Sirve para '
+                    'ver una respuesta que no elegiste, releer una escena o '
+                    'buscar algo que se te pasó.\n\n'
+                    'No es canon: para la historia de tu cuenta, esa lectura '
+                    'no ha ocurrido.',
+            },
+            {
+                'pregunta': '¿Qué NO cambia al releer?',
+                'respuesta':
+                    'Nada de lo tuyo. Ni tu partida guardada, ni por qué '
+                    'capítulo vas, ni los capítulos que constan como '
+                    'completados, ni los objetos del inventario, ni las '
+                    'fichas de la biblioteca.\n\n'
+                    'Tampoco cierra ningún capítulo: los demás siguen '
+                    'accesibles mientras relees, al contrario que en la '
+                    'repetición oficial.\n\n'
+                    'Se guarda en un sitio aparte del de tu partida, así que '
+                    'no hay forma de que una cosa pise la otra.',
+            },
+            {
+                'pregunta': '¿Gasta PA?',
+                'respuesta':
+                    'No. Ese capítulo ya lo pagaste al jugarlo por primera '
+                    'vez, y no tiene sentido cobrarlo dos veces.\n\n'
+                    'De hecho puedes releer aunque te hayas quedado a cero: '
+                    'quedarte sin PA no te impide volver a algo que ya está '
+                    'pagado.',
+            },
+            {
+                'pregunta': '¿Puedo dejarla a medias y seguir otro día?',
+                'respuesta':
+                    'Sí. La relectura tiene su propio guardado, así que puedes '
+                    'salir cuando quieras y retomarla donde la dejaste.\n\n'
+                    'Mientras haya una a medias, la sección Capítulos te lo '
+                    'avisa arriba del todo, con un botón para continuarla y '
+                    'otro para descartarla.',
+            },
+            {
+                'pregunta': '¿Puedo tener varias relecturas abiertas?',
+                'respuesta':
+                    'No, sólo una. Si empiezas la de otro capítulo, sustituye '
+                    'a la anterior y se pierde por dónde ibas en ella. La web '
+                    'te pregunta antes de hacerlo.\n\n'
+                    'Es a propósito: son un borrador, y tener varios abiertos '
+                    'convertiría en un rompecabezas algo que existe para ser '
+                    'cómodo.',
+            },
+            {
+                'pregunta': '¿Qué pasa cuando la termino?',
+                'respuesta':
+                    'Vuelves a la sección de capítulos y su guardado '
+                    'desaparece, para que la próxima vez empiece limpia.\n\n'
+                    'No se marca ningún capítulo ni se te mueve de sitio: tu '
+                    'partida sigue exactamente donde la dejaste.',
             },
         ],
     },

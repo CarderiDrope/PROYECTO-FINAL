@@ -107,6 +107,79 @@ class PartidaUsuario(models.Model):
         self.save()
 
 
+def ruta_snapshot_libre(instancia, nombre_original):
+    """El guardado de la repetición libre, separado del de la partida real."""
+    return f"saves/{instancia.usuario_id}/libre.json"
+
+
+class PartidaLibre(models.Model):
+    """Guardado aparte para releer un capítulo sin tocar la partida real.
+
+    La repetición libre existe para volver a un capítulo terminado y ver lo
+    que uno se dejó: otra respuesta, otra rama. No es canon, así que no puede
+    contaminar la línea temporal del jugador.
+
+    De ahí que sea un modelo propio y no un campo más de PartidaUsuario. Las
+    dos cosas guardan lo mismo (una instantánea del directorio de Ren'Py),
+    pero significan cosas distintas:
+
+    - PartidaUsuario es LA historia del jugador. Manda sobre el progreso,
+      sobre los capítulos completados y sobre lo que se desbloquea.
+    - Esto es un borrador. Se puede retomar tantas veces como haga falta, y
+      al terminarlo o descartarlo desaparece sin dejar rastro.
+
+    Separarlos hace imposible por construcción que una repetición libre pise
+    la partida buena: son dos filas, dos ficheros y dos rutas distintas.
+    """
+
+    usuario = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name='partida_libre'
+    )
+    # Qué capítulo se está releyendo. Empezar la repetición libre de otro
+    # capítulo distinto sustituye a esta: sólo hay una en marcha a la vez, que
+    # es lo que el jugador espera de algo que no es su partida.
+    # Por nombre y no por la clase: Capitulo se define más abajo en este mismo
+    # fichero. Es lo mismo que hace PartidaUsuario.capitulo_actual.
+    capitulo = models.ForeignKey(
+        'Capitulo', on_delete=models.PROTECT, related_name='+',
+        verbose_name='capítulo que se está releyendo',
+    )
+    archivo_save = models.FileField(
+        upload_to=ruta_snapshot_libre, storage=AlmacenSobrescribible(),
+        blank=True, null=True
+    )
+    version = models.PositiveIntegerField(default=0)
+    num_archivos = models.PositiveIntegerField(default=0)
+    tamano_bytes = models.PositiveIntegerField(default=0)
+    ultima_actualizacion = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'repetición libre'
+        verbose_name_plural = 'repeticiones libres'
+
+    def __str__(self):
+        return "Repetición libre de %s (capítulo %d)" % (
+            self.usuario.username, self.capitulo.numero)
+
+    @property
+    def tiene_progreso(self):
+        return bool(self.archivo_save) and self.num_archivos > 0
+
+    def borrar_progreso(self):
+        """Deja la repetición a cero sin borrar la fila.
+
+        Se usa al cambiar de capítulo: la repetición sigue existiendo, pero
+        empieza de nuevo.
+        """
+        if self.archivo_save:
+            self.archivo_save.delete(save=False)
+        self.archivo_save = None
+        self.num_archivos = 0
+        self.tamano_bytes = 0
+        self.version += 1
+        self.save()
+
+
 class Capitulo(models.Model):
     """Un capítulo de la historia. El catálogo es igual para todos los jugadores."""
 

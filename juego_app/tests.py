@@ -9,6 +9,7 @@ el servidor escribía esa partida en la cuenta recién creada.
 """
 
 import base64
+import datetime
 import json
 import os
 import shutil
@@ -20,12 +21,15 @@ from django.contrib.auth.models import User
 from django.http import UnreadablePostError
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from .biblioteca import entradas_de_categoria, resumen_de_biblioteca
 from .capitulos import capitulo_jugable, estado_de_capitulos
 from .inventario import inventario_de, sincronizar_inventario
+from .puntos_accion import PA_DIARIOS, establecer, gastar
 from .models import (Capitulo, CapituloCompletado, EntradaBiblioteca, Noticia,
-                     Objeto, ObjetoDeUsuario, PartidaUsuario)
+                     Objeto, ObjetoDeUsuario, PartidaLibre, PartidaUsuario,
+                     PuntosAccion)
 
 
 def instantanea(usuario_id, contenido=b'partida de ejemplo'):
@@ -360,8 +364,14 @@ class CapitulosTests(TestCase):
         self.assertFalse(filas[2]['atenuado'])
         self.assertFalse(filas[2]['avisa_sobrescritura'])
 
-    def test_empezar_a_repetir_el_1_adelanta_el_2_al_momento(self):
-        """No hay que terminar la repetición para que el 2 se actualice."""
+    def test_repetir_un_capitulo_bloquea_los_siguientes(self):
+        """Mientras se repite el 1, el 2 se cierra hasta terminar aquel.
+
+        La partida guardada es una sola. Si desde una repetición a medias se
+        pudiera saltar al capítulo siguiente, lo que quedara de esa repetición
+        se perdería sin avisar. Cerrando lo de delante, el jugador termina lo
+        que empezó o vuelve atrás a propósito.
+        """
         self.client.force_login(self.ana)
         self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
         self.completar({'usuario_id': self.ana.pk, 'capitulo': 2})
@@ -372,9 +382,50 @@ class CapitulosTests(TestCase):
         filas = {f['numero']: f for f in estado_de_capitulos(self.ana)}
 
         self.assertEqual(filas[1]['estado'], 'repetir')
+        self.assertEqual(filas[2]['estado'], 'bloqueado')
+        self.assertFalse(filas[2]['jugable'])
+        self.assertTrue(filas[2]['bloqueado_por_repeticion'])
+
+    def test_no_se_puede_colar_en_un_capitulo_cerrado_por_la_repeticion(self):
+        """El cierre no es sólo visual: tampoco vale escribirlo en la URL."""
+        self.client.force_login(self.ana)
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 2})
+        self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
+
+        self.assertIsNone(capitulo_jugable(self.ana, '2'))
+
+    def test_al_terminar_la_repeticion_se_vuelven_a_abrir(self):
+        self.client.force_login(self.ana)
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 2})
+        self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
+
+        # Termina la repetición.
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+
+        filas = {f['numero']: f for f in estado_de_capitulos(self.ana)}
+
         self.assertEqual(filas[2]['estado'], 'empezar')
-        self.assertEqual(filas[2]['texto_boton'], 'Empezar capítulo')
-        self.assertFalse(filas[2]['atenuado'])
+        self.assertTrue(filas[2]['jugable'])
+
+    def test_empezar_un_capitulo_nuevo_no_bloquea_nada_raro(self):
+        """La marcha normal hacia delante no cambia.
+
+        Con el 1 terminado y el 2 empezado, el 2 sigue siendo el sitio del
+        jugador: el bloqueo sólo mira lo que viene DESPUÉS de donde está.
+        """
+        self.client.force_login(self.ana)
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+        self.client.get(reverse('inicio_juego'), {'capitulo': '2'})
+
+        filas = {f['numero']: f for f in estado_de_capitulos(self.ana)}
+
+        self.assertEqual(filas[1]['estado'], 'jugado')
+        self.assertTrue(filas[1]['jugable'])
+        # 'empezar' y no 'repetir': el 2 se está jugando por primera vez, no
+        # consta como completado todavía.
+        self.assertEqual(filas[2]['estado'], 'empezar')
 
     def test_jugar_lleva_a_capitulos_si_ya_termino_el_suyo(self):
         self.client.force_login(self.ana)
@@ -738,3 +789,510 @@ class InventarioYBibliotecaTests(TestCase):
             Objeto.objects.filter(clave='linterna_bolsillo').delete()
 
         self.assertTrue(Objeto.objects.filter(clave='linterna_bolsillo').exists())
+
+
+class RepeticionLibreTests(TestCase):
+    """Releer un capitulo sin que cuente para la partida.
+
+    Lo que se protege aqui es una sola cosa, pero es la importante: la partida
+    real del jugador no puede cambiar por haber releido un capitulo. Ni su
+    fichero de guardado, ni por donde va, ni lo que tiene desbloqueado.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.media_temporal = tempfile.mkdtemp(prefix='tfg-libre-media-')
+        cls.media_aislado = override_settings(MEDIA_ROOT=cls.media_temporal)
+        cls.media_aislado.enable()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.media_aislado.disable()
+        shutil.rmtree(cls.media_temporal, ignore_errors=True)
+        super().tearDownClass()
+
+    def setUp(self):
+        self.ana = User.objects.create_user('ana', password='clave-de-prueba')
+        self.client.force_login(self.ana)
+
+        self.uno = Capitulo.objects.get(numero=1)
+        self.dos = Capitulo.objects.get(numero=2)
+
+        # Ana ha terminado los dos capitulos publicados.
+        for capitulo in (self.uno, self.dos):
+            CapituloCompletado.objects.create(usuario=self.ana, capitulo=capitulo)
+        self.partida, _ = PartidaUsuario.objects.get_or_create(usuario=self.ana)
+        self.partida.capitulo_actual = self.dos
+        self.partida.capitulo_en_curso = False
+        self.partida.save()
+
+    def guardar(self, datos):
+        return self.client.post(reverse('guardar_partida'),
+                                data=json.dumps(datos),
+                                content_type='application/json')
+
+    def abrir_libre(self, numero):
+        return self.client.get(reverse('inicio_juego'),
+                               {'capitulo': numero, 'modo': 'libre'})
+
+    # -- abrir la relectura --------------------------------------------- #
+
+    def test_abrir_una_relectura_no_toca_la_partida(self):
+        antes = (self.partida.capitulo_actual_id,
+                 self.partida.capitulo_en_curso,
+                 self.partida.version)
+
+        self.abrir_libre(1)
+
+        self.partida.refresh_from_db()
+        despues = (self.partida.capitulo_actual_id,
+                   self.partida.capitulo_en_curso,
+                   self.partida.version)
+        self.assertEqual(antes, despues)
+
+    def test_solo_se_puede_releer_lo_ya_terminado(self):
+        bruno = User.objects.create_user('bruno', password='clave-de-prueba')
+        self.client.force_login(bruno)
+
+        respuesta = self.client.get(reverse('inicio_juego'),
+                                    {'capitulo': 1, 'modo': 'libre'})
+
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(respuesta.url, reverse('capitulos'))
+        self.assertFalse(PartidaLibre.objects.filter(usuario=bruno).exists())
+
+    def test_abrir_la_relectura_de_otro_capitulo_sustituye_la_anterior(self):
+        self.abrir_libre(1)
+        self.guardar({'formato': 1, 'usuario_id': self.ana.pk, 'modo': 'libre',
+                      'archivos': [{'zona': 'saves', 'nombre': 'auto-1.save',
+                                    'datos': base64.b64encode(b'relectura del 1').decode('ascii')}]})
+        self.assertTrue(PartidaLibre.objects.get(usuario=self.ana).tiene_progreso)
+
+        self.abrir_libre(2)
+
+        repeticion = PartidaLibre.objects.get(usuario=self.ana)
+        self.assertEqual(repeticion.capitulo, self.dos)
+        self.assertFalse(repeticion.tiene_progreso)
+        self.assertEqual(PartidaLibre.objects.filter(usuario=self.ana).count(), 1)
+
+    # -- los dos guardados, separados ----------------------------------- #
+
+    def test_lo_guardado_en_la_relectura_no_entra_en_la_partida(self):
+        self.guardar({'formato': 1, 'usuario_id': self.ana.pk,
+                      'archivos': [{'zona': 'saves', 'nombre': 'auto-1.save',
+                                    'datos': base64.b64encode(b'mi partida').decode('ascii')}]})
+        self.abrir_libre(1)
+
+        self.guardar({'formato': 1, 'usuario_id': self.ana.pk, 'modo': 'libre',
+                      'archivos': [{'zona': 'saves', 'nombre': 'auto-1.save',
+                                    'datos': base64.b64encode(b'una relectura').decode('ascii')}]})
+
+        oficial = self.client.get(reverse('cargar_partida')).json()
+        libre = self.client.get(reverse('cargar_partida'), {'modo': 'libre'}).json()
+
+        self.assertEqual(base64.b64decode(oficial['archivos'][0]['datos']),
+                         b'mi partida')
+        self.assertEqual(base64.b64decode(libre['archivos'][0]['datos']),
+                         b'una relectura')
+
+    def test_son_ficheros_distintos_en_disco(self):
+        self.guardar({'formato': 1, 'usuario_id': self.ana.pk,
+                      'archivos': [{'zona': 'saves', 'nombre': 'a.save',
+                                    'datos': base64.b64encode(b'x').decode('ascii')}]})
+        self.abrir_libre(1)
+        self.guardar({'formato': 1, 'usuario_id': self.ana.pk, 'modo': 'libre',
+                      'archivos': [{'zona': 'saves', 'nombre': 'a.save',
+                                    'datos': base64.b64encode(b'y').decode('ascii')}]})
+
+        carpeta = os.path.join(self.media_temporal, 'saves', str(self.ana.pk))
+
+        self.assertEqual(sorted(os.listdir(carpeta)),
+                         ['libre.json', 'partida.json'])
+
+    def test_guardar_en_libre_sin_relectura_abierta_se_rechaza(self):
+        """Pasa si se descarta la relectura con el juego abierto."""
+        respuesta = self.guardar(
+            {'formato': 1, 'usuario_id': self.ana.pk, 'modo': 'libre',
+             'archivos': [{'zona': 'saves', 'nombre': 'a.save',
+                           'datos': base64.b64encode(b'x').decode('ascii')}]})
+
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertEqual(respuesta.json()['error'], 'sin_repeticion_libre')
+        # Y lo que importa: no se ha colado en la partida real.
+        self.assertFalse(
+            PartidaUsuario.objects.get(usuario=self.ana).tiene_progreso)
+
+    def test_un_modo_desconocido_escribe_en_la_partida_normal(self):
+        """Ante un valor raro, lo seguro es la partida de siempre."""
+        self.guardar({'formato': 1, 'usuario_id': self.ana.pk, 'modo': 'inventado',
+                      'archivos': [{'zona': 'saves', 'nombre': 'a.save',
+                                    'datos': base64.b64encode(b'x').decode('ascii')}]})
+
+        self.assertTrue(
+            PartidaUsuario.objects.get(usuario=self.ana).tiene_progreso)
+        self.assertFalse(PartidaLibre.objects.filter(usuario=self.ana).exists())
+
+    # -- terminarla ------------------------------------------------------ #
+
+    def test_terminar_la_relectura_no_mueve_el_progreso(self):
+        self.abrir_libre(1)
+
+        respuesta = self.client.post(
+            reverse('terminar_repeticion_libre'),
+            data=json.dumps({'usuario_id': self.ana.pk}),
+            content_type='application/json')
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.partida.refresh_from_db()
+        # Sigue donde estaba: en el 2, no en el 1 que acaba de releer.
+        self.assertEqual(self.partida.capitulo_actual, self.dos)
+        self.assertFalse(PartidaLibre.objects.filter(usuario=self.ana).exists())
+
+    def test_terminar_la_relectura_no_marca_capitulos(self):
+        self.abrir_libre(1)
+        antes = CapituloCompletado.objects.filter(usuario=self.ana).count()
+
+        self.client.post(reverse('terminar_repeticion_libre'),
+                         data=json.dumps({'usuario_id': self.ana.pk}),
+                         content_type='application/json')
+
+        self.assertEqual(
+            CapituloCompletado.objects.filter(usuario=self.ana).count(), antes)
+
+    def test_terminar_con_marca_de_otra_cuenta_se_rechaza(self):
+        self.abrir_libre(1)
+
+        respuesta = self.client.post(
+            reverse('terminar_repeticion_libre'),
+            data=json.dumps({'usuario_id': self.ana.pk + 999}),
+            content_type='application/json')
+
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertTrue(PartidaLibre.objects.filter(usuario=self.ana).exists())
+
+    def test_descartarla_desde_la_web(self):
+        self.abrir_libre(1)
+
+        respuesta = self.client.post(reverse('descartar_repeticion_libre'))
+
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertFalse(PartidaLibre.objects.filter(usuario=self.ana).exists())
+        self.partida.refresh_from_db()
+        self.assertEqual(self.partida.capitulo_actual, self.dos)
+
+    def test_descartar_solo_por_post(self):
+        self.abrir_libre(1)
+
+        respuesta = self.client.get(reverse('descartar_repeticion_libre'))
+
+        self.assertEqual(respuesta.status_code, 405)
+        self.assertTrue(PartidaLibre.objects.filter(usuario=self.ana).exists())
+
+    # -- la seccion de capitulos ----------------------------------------- #
+
+    def test_la_seccion_ofrece_releer_lo_terminado(self):
+        html = self.client.get(reverse('capitulos')).content.decode('utf-8')
+
+        self.assertIn('modo=libre', html)
+        self.assertIn('Releer capítulo (Sin PAs)', html)
+
+    def test_la_relectura_no_cierra_los_capitulos_siguientes(self):
+        """La diferencia con la repetición oficial, en una línea.
+
+        Repetir el 1 de forma oficial cierra el 2 hasta terminarlo. Releerlo
+        no cierra nada: para eso existe.
+        """
+        from .capitulos import estado_de_capitulos
+
+        self.abrir_libre(1)
+
+        filas = {f['numero']: f for f in estado_de_capitulos(self.ana)}
+
+        self.assertNotEqual(filas[2]['estado'], 'bloqueado')
+        self.assertTrue(filas[2]['jugable'])
+
+    def test_sin_boton_de_releer_en_un_capitulo_cerrado(self):
+        """El boton salia pulsable y luego rebotaba a esta misma pagina.
+
+        Mientras se repite el 1, el 2 esta cerrado. Ofrecer ahi "Releer
+        capitulo" era enseñar algo que al pulsarlo no hacia nada y no explicaba
+        por que.
+        """
+        from .capitulos import estado_de_capitulos
+
+        # Empieza a repetir el capitulo 1 de forma oficial.
+        self.client.get(reverse('inicio_juego'), {'capitulo': 1})
+
+        filas = {f['numero']: f for f in estado_de_capitulos(self.ana)}
+
+        self.assertEqual(filas[2]['estado'], 'bloqueado')
+        self.assertFalse(filas[2]['permite_libre'])
+        # Y el 1, que es el que se esta repitiendo, si lo permite.
+        self.assertTrue(filas[1]['permite_libre'])
+
+    def test_el_boton_desaparece_de_la_pagina(self):
+        self.client.get(reverse('inicio_juego'), {'capitulo': 1})
+
+        html = self.client.get(reverse('capitulos')).content.decode('utf-8')
+
+        # Se cuentan los botones de verdad, no el texto: ese mismo rotulo
+        # aparece tambien en la muestra de la leyenda de abajo.
+        self.assertEqual(html.count('class="boton-libre'), 1)
+
+    def test_una_relectura_abierta_queda_en_pausa_si_su_capitulo_se_cierra(self):
+        """Con una relectura del 2 abierta, repetir el 1 la deja en pausa."""
+        self.abrir_libre(2)
+        self.client.get(reverse('inicio_juego'), {'capitulo': 1})
+
+        html = self.client.get(reverse('capitulos')).content.decode('utf-8')
+
+        self.assertIn('En pausa mientras repites otro capítulo', html)
+        self.assertNotIn('Continuar relectura', html)
+        # Pero no se pierde: sigue guardada y se puede descartar.
+        self.assertTrue(PartidaLibre.objects.filter(usuario=self.ana).exists())
+        self.assertIn('Descartar', html)
+
+    def test_al_terminar_la_repeticion_vuelve_a_poderse_retomar(self):
+        self.abrir_libre(2)
+        self.client.get(reverse('inicio_juego'), {'capitulo': 1})
+        self.client.post(reverse('completar_capitulo'),
+                         data=json.dumps({'usuario_id': self.ana.pk,
+                                          'capitulo': 1}),
+                         content_type='application/json')
+
+        html = self.client.get(reverse('capitulos')).content.decode('utf-8')
+
+        self.assertIn('Continuar relectura', html)
+        self.assertNotIn('En pausa mientras', html)
+
+    def test_la_relectura_no_marca_ningun_capitulo_a_medias(self):
+        """Es lo que hace que no bloquee: no toca capitulo_en_curso."""
+        self.abrir_libre(1)
+
+        self.partida.refresh_from_db()
+        self.assertFalse(self.partida.capitulo_en_curso)
+
+    def test_la_seccion_avisa_de_una_relectura_a_medias(self):
+        self.abrir_libre(1)
+
+        html = self.client.get(reverse('capitulos')).content.decode('utf-8')
+
+        self.assertIn('Tienes una relectura a medias', html)
+        self.assertIn('Continuar relectura', html)
+        self.assertIn('Descartar', html)
+
+    def test_no_se_ofrece_releer_lo_que_no_se_ha_jugado(self):
+        bruno = User.objects.create_user('bruno', password='clave-de-prueba')
+        self.client.force_login(bruno)
+
+        html = self.client.get(reverse('capitulos')).content.decode('utf-8')
+
+        self.assertNotIn('modo=libre', html)
+
+    # -- la pagina del juego --------------------------------------------- #
+
+    def test_la_pagina_del_juego_avisa_de_que_es_una_relectura(self):
+        respuesta = self.abrir_libre(1)
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, 'Repetición libre')
+        self.assertContains(respuesta, '&amp;modo=libre')
+
+    def test_jugar_normal_sigue_llevando_a_la_partida_real(self):
+        """Con una relectura abierta, "Jugar" no entra en ella."""
+        self.abrir_libre(1)
+
+        respuesta = self.client.get(reverse('inicio_juego'), {'capitulo': 2})
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.context['modo'], 'oficial')
+        # Y la relectura sigue guardada para retomarla luego.
+        self.assertTrue(PartidaLibre.objects.filter(usuario=self.ana).exists())
+
+    def test_la_repeticion_oficial_sigue_sobrescribiendo(self):
+        """La otra via no cambia: repetir de forma oficial mueve al jugador."""
+        self.abrir_libre(1)
+
+        self.client.get(reverse('inicio_juego'), {'capitulo': 1})
+
+        self.partida.refresh_from_db()
+        self.assertEqual(self.partida.capitulo_actual, self.uno)
+        self.assertTrue(self.partida.capitulo_en_curso)
+
+    # -- releer es gratis ------------------------------------------------ #
+
+    def gastar_pa(self, cantidad, modo=None):
+        cuerpo = {'usuario_id': self.ana.pk, 'cantidad': cantidad}
+        if modo is not None:
+            cuerpo['modo'] = modo
+        return self.client.post(reverse('gastar_puntos'),
+                                data=json.dumps(cuerpo),
+                                content_type='application/json')
+
+    def saldo(self):
+        return self.client.get(reverse('estado_puntos')).json()['saldo']
+
+    def test_releer_no_gasta_pa(self):
+        self.abrir_libre(1)
+        antes = self.saldo()
+
+        respuesta = self.gastar_pa(25, modo='libre')
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.json()['gastados'], 0)
+        self.assertEqual(self.saldo(), antes)
+
+    def test_la_partida_normal_sigue_pagando(self):
+        """Lo de al lado no cambia: fuera de la relectura se cobra igual."""
+        antes = self.saldo()
+
+        self.gastar_pa(3)
+
+        self.assertEqual(self.saldo(), antes - 3)
+
+    def test_no_se_puede_jugar_gratis_sin_relectura_abierta(self):
+        """El intento evidente: decir "modo libre" sin tener ninguna abierta.
+
+        Si bastara con poner la palabra en la petición, cualquiera jugaría su
+        partida normal sin pagar. Hay que haber abierto la relectura antes, y
+        entonces lo único que se consigue es no pagar dos veces por lo mismo.
+        """
+        self.assertFalse(PartidaLibre.objects.filter(usuario=self.ana).exists())
+        antes = self.saldo()
+
+        self.gastar_pa(10, modo='libre')
+
+        self.assertEqual(self.saldo(), antes - 10)
+
+    def test_releer_con_cero_pa_sigue_siendo_posible(self):
+        """Quedarse sin PA no puede impedir releer algo ya pagado."""
+        # Primero se consulta, para que entre la recarga del dia: poner el
+        # saldo a mano no marca el dia como recargado, asi que si se hiciera
+        # al reves la siguiente consulta ingresaria los PA de hoy y el saldo
+        # dejaria de ser cero.
+        self.saldo()
+        self.client.post(reverse('establecer_puntos'),
+                         data=json.dumps({'saldo': 0}),
+                         content_type='application/json')
+        self.assertEqual(self.saldo(), 0)
+
+        respuesta = self.abrir_libre(1)
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(self.gastar_pa(5, modo='libre').json()['gastados'], 0)
+        self.assertEqual(self.saldo(), 0)
+
+    def test_el_juego_sabe_que_la_relectura_es_gratis(self):
+        """El guion del navegador tiene que enterarse por la URL."""
+        html = self.abrir_libre(1).content.decode('utf-8')
+
+        self.assertIn('&amp;modo=libre', html)
+        self.assertIn('no gasta PA', html)
+
+
+class RecargaDiariaTests(TestCase):
+    """Los PA que se ingresan al conectarse cada dia.
+
+    La regla tiene tres partes y las tres importan: se ingresan la PRIMERA vez
+    que la cuenta se conecta cada dia, no se vuelven a ingresar ese mismo dia
+    por mucho que se recargue la pagina, y lo que no se gasta se acumula.
+    """
+
+    def setUp(self):
+        self.ana = User.objects.create_user('ana', password='clave-de-prueba')
+        self.client.force_login(self.ana)
+
+    def cartera(self):
+        return PuntosAccion.objects.get(usuario=self.ana)
+
+    def visitar(self):
+        """Abrir cualquier pagina de la web, que es lo que dispara la recarga."""
+        return self.client.get(reverse('portada'))
+
+    def retrasar_un_dia(self):
+        """Deja la cuenta como si la ultima conexion hubiera sido ayer."""
+        ayer = timezone.localdate() - datetime.timedelta(days=1)
+        PuntosAccion.objects.filter(usuario=self.ana).update(ultima_recarga=ayer)
+
+    # -- el ingreso ------------------------------------------------------ #
+
+    def test_la_primera_visita_del_dia_ingresa_los_pa(self):
+        self.assertFalse(PuntosAccion.objects.filter(usuario=self.ana).exists())
+
+        self.visitar()
+
+        cartera = self.cartera()
+        self.assertEqual(cartera.saldo, PA_DIARIOS)
+        self.assertEqual(cartera.ultima_recarga, timezone.localdate())
+
+    def test_recargar_la_pagina_no_ingresa_mas(self):
+        self.visitar()
+
+        for _ in range(5):
+            self.visitar()
+
+        self.assertEqual(self.cartera().saldo, PA_DIARIOS)
+        self.assertEqual(self.cartera().total_recargado, PA_DIARIOS)
+
+    def test_al_dia_siguiente_vuelve_a_ingresar(self):
+        self.visitar()
+        self.retrasar_un_dia()
+
+        self.visitar()
+
+        self.assertEqual(self.cartera().saldo, PA_DIARIOS * 2)
+        self.assertEqual(self.cartera().total_recargado, PA_DIARIOS * 2)
+
+    def test_lo_que_sobra_se_acumula(self):
+        """Quien termina el dia con PA de sobra amanece con mas, no con menos."""
+        self.visitar()
+        gastar(self.ana, 700)
+        self.assertEqual(self.cartera().saldo, PA_DIARIOS - 700)
+
+        self.retrasar_un_dia()
+        self.visitar()
+
+        self.assertEqual(self.cartera().saldo, PA_DIARIOS - 700 + PA_DIARIOS)
+
+    def test_visitar_cualquier_seccion_vale(self):
+        """No hace falta pasar por la portada: la recarga va en todas."""
+        self.client.get(reverse('inventario'))
+
+        self.assertEqual(self.cartera().saldo, PA_DIARIOS)
+
+    def test_a_quien_no_entra_no_se_le_ingresa_nada(self):
+        """La recarga es por conectarse, no por que pase el tiempo."""
+        bruno = User.objects.create_user('bruno', password='clave-de-prueba')
+
+        self.visitar()   # entra Ana, no Bruno
+
+        self.assertFalse(PuntosAccion.objects.filter(usuario=bruno).exists())
+
+    def test_la_cabecera_ensena_el_saldo(self):
+        html = self.visitar().content.decode('utf-8')
+
+        self.assertIn('id="pa-saldo">%d<' % PA_DIARIOS, html)
+
+    def test_el_aviso_del_ingreso_sale_solo_la_primera_vez(self):
+        primera = self.visitar().content.decode('utf-8')
+        segunda = self.visitar().content.decode('utf-8')
+
+        self.assertIn('de hoy', primera)
+        self.assertNotIn('de hoy', segunda)
+
+    # -- lo que NO cuenta como conectarse -------------------------------- #
+
+    def test_poner_el_saldo_a_mano_no_marca_el_dia_como_recargado(self):
+        """El modo de pruebas no debe falsear la recarga.
+
+        Si escribir un saldo contase como "ya se ha recargado hoy", una prueba
+        dejaria a la cuenta sin su ingreso del dia. Y al reves: la recarga
+        posterior se suma a lo que se haya escrito, no lo sustituye.
+        """
+        establecer(self.ana, 5)
+        self.assertIsNone(self.cartera().ultima_recarga)
+
+        self.visitar()
+
+        self.assertEqual(self.cartera().saldo, 5 + PA_DIARIOS)

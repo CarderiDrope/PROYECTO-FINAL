@@ -47,6 +47,11 @@
         urlCompletarCapitulo: personalizada.urlCompletarCapitulo
             || '/api/capitulos/completar/',
 
+        // Fin de una repetición libre: no marca nada como completado, sólo
+        // tira el guardado de la relectura.
+        urlTerminarLibre: personalizada.urlTerminarLibre
+            || '/api/partida/libre/terminar/',
+
         // Red de seguridad: cada cuánto se mira el directorio por si el aviso
         // directo de Ren'Py (ver engancharAvisoDeGuardado) no llegase.
         msVigilancia: 1000,
@@ -62,7 +67,42 @@
         reintentos: 3,
     };
 
+    /**
+     * En qué partida se está jugando: la de siempre o una repetición libre.
+     *
+     * Viaja en la URL de este iframe, como el capítulo. De él dependen tres
+     * cosas: de qué fichero se descarga el progreso, en cuál se guarda, y qué
+     * ocurre al llegar al final del capítulo.
+     */
+    var MODO = (function () {
+        try {
+            return new URLSearchParams(window.location.search)
+                .get('modo') === 'libre' ? 'libre' : 'oficial';
+        } catch (error) {
+            return 'oficial';
+        }
+    })();
+
+    var ES_LIBRE = (MODO === 'libre');
+
+    /*
+     * De quién son los guardados que hay en el navegador.
+     *
+     * Lleva el modo dentro a propósito. Ren'Py guarda en un único directorio
+     * del navegador, así que la partida real y la relectura usan el mismo
+     * sitio y hay que vaciarlo al pasar de una a otra.
+     *
+     * Con el modo en la clave, ese cambio se ve como "estos guardados no son
+     * míos" y se limpian solos, que es justo lo que hace falta. Sin él, una
+     * repetición libre recién abierta arrancaría con la partida buena cargada
+     * (el servidor no manda nada, y sin progreso previo el guion no limpiaba
+     * nada), y el jugador se encontraría su historia en vez del capítulo.
+     */
     var CLAVE_PROPIETARIO = 'tfg_partida_propietario';
+
+    function propietarioActual(usuario) {
+        return String(usuario) + ':' + MODO;
+    }
 
     /**
      * Capítulo que la web pide empezar, si es que pide alguno.
@@ -323,6 +363,27 @@
     }
 
     /** Lee lo guardado en el navegador y lo convierte en instantánea enviable. */
+    /* Le añade el modo a la instantánea antes de mandarla.
+     *
+     * Es lo que decide en qué fichero escribe el servidor. Va en el cuerpo y
+     * no en la URL para que viaje igual por las dos vías de subida: la normal
+     * y la de emergencia al cerrar la pestaña, que no puede poner cabeceras
+     * pero sí campos.
+     */
+    function conModo(instantanea) {
+        // Devuelve una COPIA. Si modificase la original, el modo entraría en
+        // el calculo de la huella que sirve para no volver a subir lo mismo,
+        // y esa huella dejaria de cuadrar con la que se guardo al descargar.
+        var copia = {};
+        for (var clave in instantanea) {
+            if (Object.prototype.hasOwnProperty.call(instantanea, clave)) {
+                copia[clave] = instantanea[clave];
+            }
+        }
+        copia.modo = MODO;
+        return copia;
+    }
+
     function construirInstantanea() {
         var sistema = fs();
         var archivos = [];
@@ -477,7 +538,9 @@
     // --------------------------------------------------------------------- //
 
     function descargarProgreso() {
-        return fetch(CONFIG.urlCargar, {
+        var url = CONFIG.urlCargar + (ES_LIBRE ? '?modo=libre' : '');
+
+        return fetch(url, {
             method: 'GET',
             credentials: 'same-origin',
             headers: { 'Accept': 'application/json' },
@@ -513,7 +576,7 @@
                 'Content-Type': 'application/json',
                 'X-CSRFToken': obtenerCookie('csrftoken') || '',
             },
-            body: JSON.stringify(instantanea),
+            body: JSON.stringify(conModo(instantanea)),
         }).then(function (respuesta) {
             if (respuesta.status === 401) {
                 sesionValida = false;
@@ -647,7 +710,9 @@
         // campo del formulario, que es la otra forma que acepta Django.
         var formulario = new FormData();
         formulario.append('csrfmiddlewaretoken', obtenerCookie('csrftoken') || '');
-        formulario.append('snapshot', serializada);
+        // Se manda la version con el modo, pero la huella se calculo sobre
+        // la de sin: asi las dos vias comparan siempre lo mismo.
+        formulario.append('snapshot', JSON.stringify(conModo(instantanea)));
         navigator.sendBeacon(CONFIG.urlGuardar, formulario);
     }
 
@@ -799,7 +864,7 @@
         // obliga a rehacer un tramo que el servidor no llegó a recibir.
         var sonDeEstaCuenta = Boolean(usuario) &&
                               Boolean(propietarioPrevio) &&
-                              propietarioPrevio === usuario;
+                              propietarioPrevio === propietarioActual(usuario);
 
         if (!sonDeEstaCuenta) {
             if (propietarioPrevio && usuario) {
@@ -813,7 +878,7 @@
         }
 
         if (usuario) {
-            escribirAlmacen(CLAVE_PROPIETARIO, usuario);
+            escribirAlmacen(CLAVE_PROPIETARIO, propietarioActual(usuario));
         }
 
         if (archivos.length) {
@@ -946,6 +1011,29 @@
         if (!sesionValida || !usuarioSesion) {
             log('Sin sesión válida: no se marca el capítulo', numero);
             irALaSeccion();
+            return;
+        }
+
+        if (ES_LIBRE) {
+            // Una repetición libre no es canon: terminarla NO marca el
+            // capítulo ni mueve al jugador de sitio. Lo único que pasa es que
+            // su guardado desaparece, para que la próxima vez empiece limpia.
+            //
+            // Esto es lo que evita el peor de los efectos: sin ello, releer
+            // el capítulo 1 habría devuelto al jugador al capítulo 1 en su
+            // progreso real, deshaciendo todo lo que llevaba avanzado.
+            log('Repetición libre terminada: no se marca nada.');
+            fetch(CONFIG.urlTerminarLibre, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': obtenerCookie('csrftoken') || '',
+                },
+                body: JSON.stringify({ usuario_id: usuarioSesion }),
+            }).catch(function (error) {
+                log('No se ha podido cerrar la repetición libre:', error.message);
+            }).then(irALaSeccion);
             return;
         }
 

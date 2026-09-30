@@ -28,19 +28,27 @@ label capitulo_1:
     "Cámbialo ahí, vuelve a entrar a jugar, y esta línea te llamará de otra forma."
     # --- Fin del diálogo de prueba --------------------------------------
 
-    "¿Esta es tu primera vez aquí?"
+    "¿Esta es tu primera vez jugando a una Visual Novel?"
 
     menu:
         "Sí, no tengo ni idea de qué voy a encontrarme (INICIAR TUTORIAL)":
             "No pasa nada. ¡Ahora mismo te explico de qué va todo!"
+            jump iniciar_tutorial
 
-        "No, ya he estado aquí antes (SALTAR TUTORIAL)":
-            "Wow... no pensé que mi trabajo fuese tan interesante. ¡Gracias por volver!"
+        "No, ya he probado otros antes (SALTAR TUTORIAL)":
+            "¡Entendido! Pues entonces... ¡A disfrutar de la historia! <3"
 
     "Y hasta aquí el primer capítulo."
 
     $ terminar_capitulo(1)
     jump volver_a_capitulos
+
+label iniciar_tutorial:
+    "Una Visual Novel es un juego de historia interactiva, donde tú eliges qué camino seguir."
+    "Cada vez que hagas clic en la pantalla, el diálogo que tienes aquí debajo irá cambiando a otro nuevo."
+    "A veces verás eventos donde deberás seleccionar una respuesta de entre varias."
+    "¡Atento a eso! Ahí es donde tu historia empezará a cambiar. Pues, dependiendo de qué respondas, desencadenarás distintos eventos y reacciones."
+    "Lo bueno es que si no te gusta la dirección que has tomado con tus decisiones, ¡puedes rehacer el capítulo!"
 
 
 label capitulo_2:

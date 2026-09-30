@@ -3,8 +3,8 @@ from django.utils.html import format_html
 
 from .models import (Capitulo, CapituloCompletado, EntradaBiblioteca,
                      Noticia, Objeto, ObjetoDeUsuario, PaquetePA,
-                     PartidaUsuario, PerfilUsuario, PuntosAccion,
-                     RedSocial)
+                     PartidaLibre, PartidaUsuario, PerfilUsuario,
+                     PuntosAccion, RedSocial)
 
 
 @admin.register(PartidaUsuario)
@@ -143,3 +143,19 @@ class PaquetePAAdmin(admin.ModelAdmin):
     def pa_por_euro(self, paquete):
         """Se calcula al vuelo: no es una columna de la tabla."""
         return paquete.pa_por_euro
+
+
+@admin.register(PartidaLibre)
+class PartidaLibreAdmin(admin.ModelAdmin):
+    """Las relecturas en marcha.
+
+    Sólo para mirar: son borradores que el jugador abre y cierra desde la web,
+    y no hay nada que configurar aquí. Borrar una fila equivale a descartarla.
+    """
+
+    list_display = ('usuario', 'capitulo', 'num_archivos', 'tamano_bytes',
+                    'ultima_actualizacion')
+    list_filter = ('capitulo',)
+    search_fields = ('usuario__username',)
+    readonly_fields = ('version', 'num_archivos', 'tamano_bytes',
+                       'ultima_actualizacion')

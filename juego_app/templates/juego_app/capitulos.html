@@ -9,21 +9,51 @@
         Elige por dónde quieres jugar. Tu progreso se guarda solo.
     </p>
 
+    {% if repeticion_libre %}
+        <!-- Una relectura a medias. Se avisa arriba del todo porque es un
+             estado en el que el jugador puede haberse olvidado de estar: si
+             no, al entrar aquí vería un capítulo marcado de forma rara sin
+             saber por qué. -->
+        <div class="aviso-relectura">
+            <span class="relectura-icono">🔁</span>
+            <div class="relectura-texto">
+                <b>Tienes una relectura a medias</b> del capítulo
+                {{ repeticion_libre.capitulo.numero }}:
+                {{ repeticion_libre.capitulo.titulo }}.
+                <span class="relectura-nota">
+                    No cuenta para tu partida. Puedes seguirla cuando quieras o
+                    tirarla y no pasa nada.
+                </span>
+            </div>
+            <div class="relectura-botones">
+                {% if puede_retomar_relectura %}
+                    <a class="boton-relectura"
+                       href="{% url 'inicio_juego' %}?capitulo={{ repeticion_libre.capitulo.numero }}&amp;modo=libre">
+                        Continuar relectura
+                    </a>
+                {% else %}
+                    <!-- Cerrado ahora mismo porque se está repitiendo un
+                         capítulo anterior. Se dice, en vez de dejar un botón
+                         que no llevaría a ninguna parte. -->
+                    <span class="relectura-cerrada">
+                        En pausa mientras repites otro capítulo
+                    </span>
+                {% endif %}
+                <form method="post"
+                      action="{% url 'descartar_repeticion_libre' %}"
+                      data-confirmar="Vas a descartar la relectura del capítulo {{ repeticion_libre.capitulo.numero }}. Tu partida no se toca. ¿Seguro?">
+                    {% csrf_token %}
+                    <button type="submit" class="boton-descartar">Descartar</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+
     <div class="rejilla-capitulos">
         {% for capitulo in capitulos %}
             <div class="tarjeta-capitulo{% if not capitulo.jugable %} apagada{% elif capitulo.atenuado %} jugado{% endif %}">
                 <div class="numero">Capítulo {{ capitulo.numero }}</div>
                 <div class="titulo">{{ capitulo.titulo }}</div>
-
-                {% if capitulo.avisa_sobrescritura %}
-                    <p class="aviso-sobrescritura">
-                        Al repetirlo, tu partida guardada actual se sustituirá por
-                        la nueva. Los capítulos que ya has terminado seguirán
-                        marcados como completados.
-                    </p>
-                {% else %}
-                    <p class="aviso-hueco"></p>
-                {% endif %}
 
                 {% if capitulo.jugable %}
                     <a class="boton-capitulo"
@@ -36,10 +66,58 @@
                         {{ capitulo.texto_boton }}
                     </span>
                 {% endif %}
+
+                {% if capitulo.permite_libre %}
+                    <!-- Segunda vía, sólo para lo ya terminado: releerlo sin
+                         que cuente. No lleva data-avisar porque no hay nada
+                         que avisar: justamente, esto no pisa nada. -->
+                    <a class="boton-libre{% if capitulo.numero == capitulo_en_repeticion %} en-marcha{% endif %}"
+                       href="{% url 'inicio_juego' %}?capitulo={{ capitulo.numero }}&modo=libre"
+                       {% if repeticion_libre and capitulo.numero != capitulo_en_repeticion %}
+                           data-cambia-relectura="{{ capitulo_en_repeticion }}"
+                       {% endif %}>
+                        {% if capitulo.numero == capitulo_en_repeticion %}
+                            Continuar relectura
+                        {% else %}
+                            Releer capítulo (Sin PAs)
+                        {% endif %}
+                    </a>
+                {% endif %}
             </div>
         {% empty %}
             <p>Todavía no hay capítulos publicados.</p>
         {% endfor %}
+    </div>
+
+    <!-- Qué hace cada botón, explicado una sola vez.
+         Antes esto vivía dentro de cada tarjeta ya terminada, repetido tantas
+         veces como capítulos hubiera y ocupando sitio en todas. Aquí se lee
+         igual de bien, se dice una vez, y además da espacio para explicar
+         también la relectura, que dentro de la tarjeta no cabía. -->
+    <div class="leyenda">
+        <h3 class="leyenda-titulo">Las dos formas de volver a un capítulo</h3>
+
+        <div class="leyenda-fila">
+            <span class="muestra muestra-oficial">Repetir capítulo</span>
+            <p>
+                Lo juegas otra vez <b>de forma oficial</b>. Tu partida guardada
+                actual se sustituye por la nueva, así que dejas atrás por donde
+                ibas, y <b>los capítulos siguientes se cierran</b> hasta que
+                termines éste. Los que ya tenías completados siguen marcados,
+                eso no se pierde nunca.
+            </p>
+        </div>
+
+        <div class="leyenda-fila">
+            <span class="muestra muestra-libre">Releer capítulo (Sin PAs)</span>
+            <p>
+                Vuelves a leerlo <b>sin tocar nada</b>: ni tu partida, ni por
+                dónde vas, ni los objetos, ni lo que llevas descubierto, y
+                <b>no cierra ningún capítulo</b>. Se guarda aparte, así que
+                puedes dejarlo a medias y seguir otro día. Y <b>no gasta PA</b>,
+                porque ya lo pagaste al jugarlo.
+            </p>
+        </div>
     </div>
 
     <style>
@@ -81,9 +159,6 @@
         .tarjeta-capitulo.jugado .titulo {
             color: #ededed;
         }
-        .tarjeta-capitulo.jugado .aviso-sobrescritura {
-            color: #ffd98a;
-        }
         .tarjeta-capitulo.jugado .boton-capitulo {
             background-color: #e59ec7;
             color: #3b3b3b;
@@ -103,18 +178,12 @@
             font-size: 18px;
             margin: 6px 0 10px 0;
         }
-        .aviso-sobrescritura {
-            font-size: 12px;
-            line-height: 1.4;
-            color: #ffc107;
-            margin: 0 0 12px 0;
-            flex-grow: 1;
-        }
-        .aviso-hueco {
-            margin: 0 0 12px 0;
-            flex-grow: 1;
-        }
         .boton-capitulo {
+            /* Empuja los botones al fondo de la tarjeta. Antes de eso se
+               encargaba el hueco del aviso, que ya no está: sin esto, los
+               botones quedarían a distinta altura según lo largo que fuese
+               el título de cada capítulo. */
+            margin-top: auto;
             display: block;
             background-color: #ff69b4;
             color: white;
@@ -128,10 +197,148 @@
             background-color: #ff1493;
         }
         .boton-capitulo.desactivado {
+            margin-top: auto;
             background-color: #555;
             color: #bbb;
             cursor: default;
         }
+
+        /* --- Leyenda ------------------------------------------------- */
+        .leyenda {
+            max-width: 820px;
+            margin: 34px auto 0 auto;
+            padding-top: 22px;
+            border-top: 1px solid #4a4a4a;
+            text-align: left;
+        }
+        .leyenda-titulo {
+            margin: 0 0 16px 0;
+            font-size: 15px;
+            color: #9e9e9e;
+            font-weight: normal;
+        }
+        .leyenda-fila {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .leyenda-fila p {
+            margin: 0;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: #bdbdbd;
+        }
+        .leyenda-fila b { color: #e0e0e0; }
+        /* Una muestra del botón de verdad, para que se reconozca de un vistazo
+           sin tener que describirlo con palabras. */
+        .muestra {
+            flex-shrink: 0;
+            width: 180px;
+            text-align: center;
+            padding: 8px 10px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: bold;
+        }
+        .muestra-oficial {
+            background-color: #ff69b4;
+            color: #ffffff;
+        }
+        .muestra-libre {
+            border: 1px solid #7d6bb0;
+            color: #c3b3ff;
+        }
+        @media (max-width: 620px) {
+            .leyenda-fila { flex-direction: column; gap: 8px; }
+            .muestra { width: auto; }
+        }
+
+        /* --- Relectura ----------------------------------------------- */
+        /* Deliberadamente distinto del botón rosa: aquel es la historia de
+           verdad y éste un camino lateral. Mismo tamaño, otro color y en
+           hueco, para que se vea que no compiten. */
+        .boton-libre {
+            display: block;
+            margin-top: 8px;
+            padding: 9px;
+            border: 1px solid #7d6bb0;
+            border-radius: 20px;
+            background: none;
+            color: #c3b3ff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .boton-libre:hover { background-color: #3a3350; }
+        .boton-libre.en-marcha {
+            background-color: #3a3350;
+            border-style: solid;
+            border-width: 2px;
+        }
+
+        .aviso-relectura {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            max-width: 820px;
+            margin: 0 auto 24px auto;
+            padding: 14px 18px;
+            background-color: #3a3350;
+            border: 1px solid #7d6bb0;
+            border-radius: 10px;
+            text-align: left;
+            flex-wrap: wrap;
+        }
+        .relectura-icono { font-size: 24px; }
+        .relectura-texto {
+            flex: 1;
+            min-width: 220px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #d8d2ea;
+        }
+        .relectura-texto b { color: #c3b3ff; }
+        .relectura-nota {
+            display: block;
+            font-size: 12.5px;
+            color: #a89ec4;
+        }
+        .relectura-botones {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .relectura-botones form { margin: 0; }
+        .boton-relectura {
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 20px;
+            background-color: #7d6bb0;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .boton-relectura:hover { background-color: #9280c9; }
+        .relectura-cerrada {
+            font-size: 12.5px;
+            color: #a89ec4;
+            font-style: italic;
+            white-space: nowrap;
+        }
+        .boton-descartar {
+            padding: 8px 14px;
+            border: 1px solid #6a6a6a;
+            border-radius: 20px;
+            background: none;
+            color: #bdbdbd;
+            font-family: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .boton-descartar:hover { border-color: #e74c3c; color: #ff8b8b; }
     </style>
 
     <script>
@@ -141,6 +348,35 @@
         // Sólo llevan data-avisar los capítulos ya terminados: son los únicos
         // en los que volver a jugar sustituye la partida en curso.
         var enlaces = document.querySelectorAll('.boton-capitulo[data-avisar]');
+
+        // Descartar una relectura y cambiarla por la de otro capítulo son
+        // las dos acciones que tiran algo, así que las dos preguntan antes.
+        // El texto viaja en el atributo para no repetirlo aquí.
+        var formularios = document.querySelectorAll('form[data-confirmar]');
+        Array.prototype.forEach.call(formularios, function (formulario) {
+            formulario.addEventListener('submit', function (evento) {
+                if (!window.confirm(formulario.getAttribute('data-confirmar'))) {
+                    evento.preventDefault();
+                }
+            });
+        });
+
+        var cambios = document.querySelectorAll('[data-cambia-relectura]');
+        Array.prototype.forEach.call(cambios, function (enlace) {
+            enlace.addEventListener('click', function (evento) {
+                var anterior = enlace.getAttribute('data-cambia-relectura');
+                var seguir = window.confirm(
+                    'Ya tienes una relectura a medias del capítulo ' + anterior +
+                    '.' + String.fromCharCode(10, 10) +
+                    'Empezar otra la sustituye y se pierde por dónde ibas en ' +
+                    'ella. Tu partida no se toca.' +
+                    String.fromCharCode(10, 10) + '¿Quieres continuar?'
+                );
+                if (!seguir) {
+                    evento.preventDefault();
+                }
+            });
+        });
 
         Array.prototype.forEach.call(enlaces, function (enlace) {
             enlace.addEventListener('click', function (evento) {

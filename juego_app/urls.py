@@ -53,6 +53,12 @@ urlpatterns = [
     path('api/inventario/gastar/', views.gastar_objeto,
          name='gastar_objeto'),
 
+    # Repetición libre: releer un capítulo sin tocar la partida real
+    path('api/partida/libre/terminar/', views.terminar_repeticion_libre,
+         name='terminar_repeticion_libre'),
+    path('capitulos/libre/descartar/', views.descartar_repeticion_libre,
+         name='descartar_repeticion_libre'),
+
     # Sección de capítulos
     path('capitulos/', views.lista_capitulos, name='capitulos'),
     path('api/capitulos/completar/', views.completar_capitulo,

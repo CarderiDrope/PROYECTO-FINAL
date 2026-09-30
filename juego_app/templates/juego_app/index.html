@@ -5,7 +5,22 @@
 
 {% block content %}
 
-    <h2 class="titulo-juego">Tu aventura</h2>
+    {% if modo == 'libre' %}
+        <!-- Aviso permanente: en una relectura nada de lo que pase cuenta, y
+             eso hay que tenerlo delante todo el rato para no confundirse. -->
+        <div class="aviso-libre">
+            <span class="aviso-libre-icono">🔁</span>
+            <div>
+                <b>Repetición libre</b> — estás releyendo el capítulo
+                {{ capitulo }}. Nada de lo que hagas aquí afecta a tu partida:
+                ni el progreso, ni los objetos, ni lo descubierto.
+                <b>Y no gasta PA</b>, porque ya lo pagaste al jugarlo.
+                <a href="{% url 'capitulos' %}">Volver a mi partida</a>
+            </div>
+        </div>
+    {% endif %}
+
+    <h2 class="titulo-juego">{% if modo == 'libre' %}Relectura{% else %}Tu aventura{% endif %}</h2>
 
     <script>
         // El nombre del Perfil, a mano del guion de Ren'Py.
@@ -33,7 +48,7 @@
     <!-- Contenedor del juego de Ren'Py en el iframe -->
     <div class="marco-juego">
         <iframe id="game_frame"
-                src="{% static 'juego_vn/TFG_Videojuego-1.0-web/index.html' %}?v={{ version_estaticos }}{% if capitulo %}&capitulo={{ capitulo }}{% endif %}"
+                src="{% static 'juego_vn/TFG_Videojuego-1.0-web/index.html' %}?v={{ version_estaticos }}{% if capitulo %}&amp;capitulo={{ capitulo }}{% endif %}{% if modo == 'libre' %}&amp;modo=libre{% endif %}"
                 width="1280"
                 height="720"
                 title="TFG Novela Visual"></iframe>
@@ -75,6 +90,25 @@
         }
         /* El h2 por defecto se lleva casi 70 px entre cuerpo y margenes, que
            en esta pagina son 70 px menos de juego. */
+        .aviso-libre {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            width: var(--ancho-juego);
+            margin: 0 auto 10px auto;
+            padding: 10px 14px;
+            background-color: #3a3350;
+            border: 1px solid #7d6bb0;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #d8d2ea;
+            text-align: left;
+            box-sizing: border-box;
+        }
+        .aviso-libre-icono { font-size: 18px; line-height: 1.2; }
+        .aviso-libre b { color: #c3b3ff; }
+        .aviso-libre a { color: #ff9ed2; margin-left: 6px; }
         .titulo-juego {
             margin: 0 0 10px 0;
             font-size: 20px;

@@ -39,6 +39,25 @@
     // versión de ahora y no una copia vieja de su caché.
     var VERSION = '12';
 
+    /*
+     * ¿Es una relectura? Entonces esto no cobra nada.
+     *
+     * El jugador ya pagó ese capítulo la primera vez, y la repetición libre
+     * existe para volver a mirar algo que se dejó, no para volver a comprarlo.
+     *
+     * Se lee de la URL del iframe, igual que lo hace el guion de guardado. Y
+     * el servidor lo comprueba por su cuenta: aquí sólo se evita mandar el
+     * cobro, allí se evita aceptarlo.
+     */
+    var ES_RELECTURA = (function () {
+        try {
+            return new URLSearchParams(window.location.search)
+                .get('modo') === 'libre';
+        } catch (error) {
+            return false;
+        }
+    })();
+
     var personalizada = window.CONFIG_PA || {};
 
     var CONFIG = {
@@ -292,6 +311,10 @@
      * nueva que muestra el juego llega aquí como un pa_cobrar(1).
      */
     function cobrarDesdeElJuego(cantidad) {
+        if (ES_RELECTURA) {
+            return;   // Releer es gratis: ni se descuenta ni se comunica.
+        }
+
         cantidad = parseInt(cantidad, 10);
         if (isNaN(cantidad) || cantidad <= 0) {
             cantidad = 1;
@@ -392,6 +415,11 @@
      * pulsado" que nunca vio, se quedaría con el ratón en un estado raro.
      */
     function pulsacionQueSoloBloquea(evento) {
+        if (ES_RELECTURA) {
+            // Sin PA de por medio no hay nada que cortar: quedarse a cero no
+            // debe impedir releer algo que ya está pagado.
+            return;
+        }
         if (saldo !== null && saldo <= 0 && esDelJuego(evento)) {
             bloquear(evento);
             pintarCartel(true);
@@ -399,6 +427,9 @@
     }
 
     function alTeclear(evento) {
+        if (ES_RELECTURA) {
+            return;
+        }
         if (CONFIG.teclasQueAvanzan.indexOf(evento.key) === -1) {
             return;
         }
@@ -531,7 +562,8 @@
         }
     });
 
-    log('v' + VERSION + ' cargado');
+    log('v' + VERSION + ' cargado' +
+        (ES_RELECTURA ? ' | relectura: no se cobran PA' : ''));
 
     // Primero lo inmediato; la consulta al servidor queda sólo como respaldo
     // por si la página no hubiera dejado el saldo (por ejemplo, abriendo el

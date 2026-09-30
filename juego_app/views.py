@@ -31,8 +31,8 @@ from .puntos_accion import establecer as establecer_pa
 from .puntos_accion import estado as estado_pa
 from .puntos_accion import gastar as gastar_pa
 from .tienda import catalogo
-from .models import (Capitulo, CapituloCompletado, Noticia, PartidaUsuario,
-                     PerfilUsuario)
+from .models import (Capitulo, CapituloCompletado, Noticia, PartidaLibre,
+                     PartidaUsuario, PerfilUsuario)
 from .zodiaco import SIGNOS
 
 # --------------------------------------------------------------------------- #
@@ -98,6 +98,33 @@ def _error(mensaje, codigo='peticion_invalida', status=400):
                         status=status)
 
 
+MODO_OFICIAL = 'oficial'
+MODO_LIBRE = 'libre'
+
+
+def _modo_pedido(valor):
+    """Normaliza el modo que llega del cliente.
+
+    Cualquier cosa que no sea exactamente "libre" se trata como la partida
+    normal. Es deliberado: ante un valor raro, lo seguro es tocar la partida
+    de siempre y no inventarse una repetición.
+    """
+    return MODO_LIBRE if valor == MODO_LIBRE else MODO_OFICIAL
+
+
+def _partida_de_modo(usuario, modo):
+    """La fila de guardado que corresponde al modo. Devuelve None si no hay.
+
+    En modo libre NO se crea nada: la repetición la abre el jugador desde la
+    sección de capítulos, y hasta entonces no existe. Si el juego pidiera
+    guardar en modo libre sin haberla abierto, lo correcto es no escribir
+    nada en vez de inventar una repetición de un capítulo desconocido.
+    """
+    if modo == MODO_LIBRE:
+        return PartidaLibre.objects.filter(usuario=usuario).first()
+    return PartidaUsuario.objects.get_or_create(usuario=usuario)[0]
+
+
 def _estado(partida):
     """Metadatos que el cliente usa para pintar el indicador de guardado."""
     return {
@@ -146,6 +173,16 @@ def inicio_juego(request):
     # pasárselo al juego.
     capitulo = capitulo_jugable(request.user, request.GET.get('capitulo'))
 
+    # ¿Repetición libre? Es un camino aparte y muy distinto: se relee un
+    # capítulo ya terminado sin que nada de lo que pase cuente. Por eso sale
+    # de aquí antes de tocar una sola línea del progreso.
+    if _modo_pedido(request.GET.get('modo')) == MODO_LIBRE:
+        return _abrir_repeticion_libre(request, capitulo)
+
+    # Si había una repetición libre a medias, aquí NO se toca: el jugador
+    # vuelve a su partida real y podrá retomarla luego desde la sección de
+    # capítulos, que es de donde se entra a ella.
+
     if capitulo is not None:
         # Desde este momento el jugador está en ese capítulo, aunque no lo
         # haya terminado. La sección tiene que reflejarlo ya: si vuelve a
@@ -168,6 +205,52 @@ def inicio_juego(request):
     return render(request, 'juego_app/index.html', {
         'partida': partida,
         'capitulo': capitulo,
+        'modo': MODO_OFICIAL,
+    })
+
+
+def _abrir_repeticion_libre(request, capitulo):
+    """Prepara una relectura que no toca la partida del jugador.
+
+    Sólo se puede releer un capítulo TERMINADO. Si el número que llega no
+    cumple, se manda al jugador a la sección de capítulos en vez de abrir el
+    juego: es lo mismo que hace la validación de siempre, pero aquí además
+    evita crear una repetición de algo que no se ha jugado.
+
+    Si ya había una repetición de OTRO capítulo, se sustituye y su guardado se
+    va a la basura. Sólo hay una relectura a la vez: son un borrador, y tener
+    varios abiertos convertiría en un rompecabezas algo que existe para ser
+    cómodo.
+    """
+    completados = set(
+        CapituloCompletado.objects
+        .filter(usuario=request.user)
+        .values_list('capitulo__numero', flat=True)
+    )
+
+    if capitulo is None or capitulo not in completados:
+        return redirect('capitulos')
+
+    objetivo = Capitulo.objects.filter(numero=capitulo, publicado=True).first()
+    if objetivo is None:
+        return redirect('capitulos')
+
+    repeticion = PartidaLibre.objects.filter(usuario=request.user).first()
+
+    if repeticion is None:
+        repeticion = PartidaLibre.objects.create(
+            usuario=request.user, capitulo=objetivo)
+    elif repeticion.capitulo_id != objetivo.pk:
+        # Cambia de capítulo: lo que hubiera guardado de la relectura
+        # anterior ya no sirve para nada.
+        repeticion.borrar_progreso()
+        repeticion.capitulo = objetivo
+        repeticion.save(update_fields=['capitulo'])
+
+    return render(request, 'juego_app/index.html', {
+        'partida': repeticion,
+        'capitulo': capitulo,
+        'modo': MODO_LIBRE,
     })
 
 
@@ -199,10 +282,26 @@ def estado_partida(request):
 @require_GET
 @never_cache
 def cargar_partida(request):
-    """Devuelve la instantánea guardada del usuario (o una vacía)."""
-    partida, _ = PartidaUsuario.objects.get_or_create(usuario=request.user)
+    """Devuelve la instantánea guardada del usuario (o una vacía).
 
-    vacia = {**_estado(partida), 'formato': FORMATO_SNAPSHOT, 'archivos': []}
+    Con ?modo=libre devuelve la de la repetición libre en vez de la partida
+    real. Es la misma respuesta en los dos casos, así que el juego no tiene
+    que saber en cuál está: se limita a restaurar lo que le llegue.
+    """
+    modo = _modo_pedido(request.GET.get('modo'))
+    partida = _partida_de_modo(request.user, modo)
+
+    if partida is None:
+        # Modo libre sin repetición abierta. Se responde como una partida
+        # vacía y no con un error: el juego tiene que poder arrancar igual.
+        return JsonResponse({'ok': True, 'usuario_id': request.user.pk,
+                             'modo': modo, 'tiene_progreso': False,
+                             'version': 0, 'num_archivos': 0,
+                             'tamano_bytes': 0, 'ultima_actualizacion': None,
+                             'formato': FORMATO_SNAPSHOT, 'archivos': []})
+
+    vacia = {**_estado(partida), 'modo': modo,
+             'formato': FORMATO_SNAPSHOT, 'archivos': []}
     if not partida.tiene_progreso:
         return JsonResponse(vacia)
 
@@ -222,6 +321,7 @@ def cargar_partida(request):
                       codigo='instantanea_ilegible', status=503)
 
     return JsonResponse({**_estado(partida),
+                         'modo': modo,
                          'formato': FORMATO_SNAPSHOT,
                          'archivos': archivos})
 
@@ -340,6 +440,16 @@ def guardar_partida(request):
             codigo='cuenta_distinta', status=409,
         )
 
+    # En qué partida se escribe. Por defecto, la de siempre.
+    modo = _modo_pedido(cuerpo.get('modo'))
+    if modo == MODO_LIBRE and not PartidaLibre.objects.filter(
+            usuario=request.user).exists():
+        # El juego dice estar en una repetición libre que aquí no consta.
+        # Pasa si el jugador la descarta desde la web con el juego abierto.
+        # Lo importante es NO caer en escribir esto en la partida real.
+        return _error('No tienes ninguna repetición libre abierta.',
+                      codigo='sin_repeticion_libre', status=409)
+
     try:
         validados, total = _validar_archivos(cuerpo.get('archivos'))
     except ValueError as exc:
@@ -360,9 +470,14 @@ def guardar_partida(request):
 
     try:
         with transaction.atomic():
-            partida = (PartidaUsuario.objects
-                       .select_for_update()
-                       .get_or_create(usuario=request.user)[0])
+            if modo == MODO_LIBRE:
+                partida = (PartidaLibre.objects
+                           .select_for_update()
+                           .get(usuario=request.user))
+            else:
+                partida = (PartidaUsuario.objects
+                           .select_for_update()
+                           .get_or_create(usuario=request.user)[0])
             # No se borra la instantánea anterior: AlmacenSobrescribible la
             # sustituye en el sitio. Borrar y volver a crear es lo que dejaba
             # ficheros huérfanos en Windows, y podía tumbar la petición con un
@@ -383,7 +498,7 @@ def guardar_partida(request):
         return _error('La base de datos está ocupada. Se reintentará.',
                       codigo='base_ocupada', status=503)
 
-    return JsonResponse(_estado(partida))
+    return JsonResponse({**_estado(partida), 'modo': modo})
 
 
 @login_requerido_api
@@ -397,14 +512,101 @@ def reiniciar_partida(request):
 
 
 # --------------------------------------------------------------------------- #
+# Repetición libre
+# --------------------------------------------------------------------------- #
+
+def _cerrar_repeticion_libre(usuario):
+    """Borra la repetición libre de esa cuenta, si la hubiera.
+
+    Se usa tanto al terminarla como al descartarla: en los dos casos lo que
+    queda es lo mismo, nada. La partida real ni se toca, que es justamente el
+    motivo de que la repetición viva en otra fila y en otro fichero.
+    """
+    repeticion = PartidaLibre.objects.filter(usuario=usuario).first()
+    if repeticion is None:
+        return False
+
+    if repeticion.archivo_save:
+        repeticion.archivo_save.delete(save=False)
+    repeticion.delete()
+    return True
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def terminar_repeticion_libre(request):
+    """El juego avisa de que la repetición libre ha llegado al final.
+
+    Ojo con lo que NO hace: no marca el capítulo como completado ni mueve la
+    posición del jugador. Una repetición libre no es canon, así que no debe
+    dejar ninguna huella en el progreso; lo único que ocurre es que su
+    guardado desaparece.
+    """
+    try:
+        cuerpo = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return _error('Cuerpo de la petición no válido.')
+
+    if not isinstance(cuerpo, dict):
+        return _error('El cuerpo debe ser un objeto JSON.')
+
+    declarada = cuerpo.get('usuario_id')
+    if declarada is None or str(declarada) != str(request.user.pk):
+        return _error('Esta partida es de otra cuenta. Recarga la página.',
+                      codigo='cuenta_distinta', status=409)
+
+    cerrada = _cerrar_repeticion_libre(request.user)
+    return JsonResponse({'ok': True, 'habia_repeticion': cerrada})
+
+
+@login_required
+@require_POST
+def descartar_repeticion_libre(request):
+    """Botón "Descartar" de la sección de capítulos.
+
+    Va por POST y no por GET porque borra algo: un enlace normal lo activaría
+    cualquier cosa que precargue páginas.
+    """
+    _cerrar_repeticion_libre(request.user)
+    messages.success(request, 'Se ha descartado la repetición libre.')
+    return redirect('capitulos')
+
+
+# --------------------------------------------------------------------------- #
 # Sección de capítulos
 # --------------------------------------------------------------------------- #
 
 @login_required
 def lista_capitulos(request):
     """Página con una tarjeta por capítulo y el botón que le corresponde."""
+    repeticion = (PartidaLibre.objects
+                  .filter(usuario=request.user)
+                  .select_related('capitulo')
+                  .first())
+
+    capitulos = estado_de_capitulos(request.user)
+
+    # ¿Se puede retomar ahora la relectura que hubiera abierta?
+    #
+    # Puede que no: si el jugador ha empezado a repetir un capítulo anterior,
+    # el de la relectura queda cerrado como cualquier otro por delante. En ese
+    # caso el aviso de arriba explica por qué en vez de ofrecer un botón que
+    # sólo devolvería a esta misma página.
+    puede_retomarla = False
+    if repeticion is not None:
+        puede_retomarla = any(
+            fila['numero'] == repeticion.capitulo.numero and fila['permite_libre']
+            for fila in capitulos
+        )
+
     return render(request, 'juego_app/capitulos.html', {
-        'capitulos': estado_de_capitulos(request.user),
+        'capitulos': capitulos,
+        # Sólo puede haber una relectura abierta, así que con saber cuál es
+        # basta para pintar el aviso de arriba y marcar su tarjeta.
+        'repeticion_libre': repeticion,
+        'capitulo_en_repeticion': repeticion.capitulo.numero if repeticion else None,
+        'puede_retomar_relectura': puede_retomarla,
     })
 
 
@@ -684,6 +886,19 @@ def gastar_puntos(request):
     if not _cuenta_correcta(request, cuerpo):
         return _error('Esta partida es de otra cuenta. Recarga la página.',
                       codigo='cuenta_distinta', status=409)
+
+    # Releer un capítulo terminado es gratis, así que un cobro marcado como
+    # relectura se contesta sin descontar nada.
+    #
+    # Se comprueba además que esa relectura exista de verdad: si no, cualquiera
+    # podría jugar gratis su partida normal con sólo añadir el modo a la
+    # petición. Teniendo que haberla abierto antes, lo único que se puede
+    # conseguir es no pagar por un capítulo que ya se pagó.
+    if (_modo_pedido(cuerpo.get('modo')) == MODO_LIBRE
+            and PartidaLibre.objects.filter(usuario=request.user).exists()):
+        cartera, _ = asegurar_recarga_diaria(request.user)
+        return JsonResponse({**estado_pa(cartera), 'gastados': 0,
+                             'modo': MODO_LIBRE})
 
     # Por si la pestaña ha cruzado la medianoche con el juego abierto: así los
     # PA del día nuevo entran sin tener que recargar la página.
