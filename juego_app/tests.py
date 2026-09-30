@@ -1269,6 +1269,23 @@ class RecargaDiariaTests(TestCase):
 
         self.assertFalse(PuntosAccion.objects.filter(usuario=bruno).exists())
 
+    def test_el_nombre_del_saludo_lleva_al_perfil(self):
+        """Pulsar el nombre de la cabecera abre el perfil.
+
+        Es donde se cambia ese mismo nombre, asi que es el sitio al que uno
+        va buscando cuando lo lee.
+        """
+        html = self.visitar().content.decode('utf-8')
+
+        self.assertIn('href="%s" class="enlace-perfil"' % reverse('perfil'), html)
+        self.assertIn('cuenta: %s' % self.ana.username, html)
+
+    def test_el_enlace_sale_en_todas_las_paginas(self):
+        for nombre in ['portada', 'capitulos', 'perfil', 'biblioteca',
+                       'inventario', 'tienda', 'ayuda']:
+            html = self.client.get(reverse(nombre)).content.decode('utf-8')
+            self.assertIn('class="enlace-perfil"', html, nombre)
+
     def test_la_cabecera_ensena_el_saldo(self):
         html = self.visitar().content.decode('utf-8')
 
