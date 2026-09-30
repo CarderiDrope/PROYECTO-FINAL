@@ -32,6 +32,19 @@ label capitulo_1:
     # basta con volver a entrar para que un cambio en el Perfil se note.
     $ jugador = nombre_del_jugador()
 
+    # "call" y no "jump": call vuelve aquí cuando fase_tutorial termina, así
+    # que el capítulo puede seguir y acabar como es debido. Con jump no se
+    # vuelve nunca, y nada de lo que hay debajo llegaría a ejecutarse: el
+    # capítulo no se daría por terminado y la web no se enteraría.
+    call fase_tutorial
+
+    "CAPÍTULO 1: La llegada"
+
+    $ terminar_capitulo(1)
+    jump volver_a_capitulos
+
+
+label fase_tutorial:
     # --- Diálogo de prueba del nombre de Perfil -------------------------
     # El !q escapa los corchetes y llaves por si algún día el Perfil admitiera
     # esos caracteres: sin él, un nombre con "[" se comería lo que viniera
@@ -43,15 +56,15 @@ label capitulo_1:
 
     "¿Esta es tu primera vez jugando a una Visual Novel?"
 
-    # "call" y no "jump": call vuelve aquí cuando la parte llamada termina,
-    # así que el capítulo puede seguir y acabar como es debido. Con jump no se
-    # vuelve nunca, y todo lo que hubiera debajo no llegaría a ejecutarse.
+    # Otro "call" por lo mismo: cuando el jugador conteste, la ejecución
+    # vuelve justo aquí debajo.
     call pregunta_tutorial
 
-    "CAPÍTULO 1: La llegada"
-
-    $ terminar_capitulo(1)
-    jump volver_a_capitulos
+    # Imprescindible, y por el mismo motivo que en las demás: sin este
+    # "return" la ejecución seguiría cayendo hacia abajo y entraría otra vez
+    # en pregunta_tutorial, así que la pregunta del tutorial saldría dos
+    # veces seguidas.
+    return
 
 
 # Pregunta si hace falta tutorial. Se llama con "call", así que termina con

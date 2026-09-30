@@ -1542,23 +1542,25 @@ style pref_vbox:
     variant "medium"
     xsize 675
 
-## Ya que puede carecer de ratón, se reempleza el menú rápido con una versión
-## con menos botones y más grandes, más fáciles de tocar.
+## El menú rápido táctil, vacío a propósito.
+##
+## Esta versión sólo sale en pantallas sin ratón, y traía cuatro botones:
+## "Atrás", "Saltar", "Auto" y "Menú". Los cuatro daban con un dedo justo lo
+## que bloqueos.rpy quita del teclado y del ratón: retroceder el diálogo,
+## pasarlo a toda velocidad, que avance solo sin tocar nada, y abrir el menú
+## de guardar y cargar, que en este proyecto lo lleva la web.
+##
+## Se deja la pantalla declarada, y no borrada, porque Ren'Py la muestra por
+## su cuenta: si desapareciera, reventaría con "Screen 'quick_menu' is not
+## known" en cuanto el juego corriera en una tableta.
 screen quick_menu():
     variant "touch"
 
     zorder 100
 
-    if quick_menu:
-
-        hbox:
-            style "quick_menu"
-            style_prefix "quick"
-
-            textbutton _("Atrás") action Rollback()
-            textbutton _("Saltar") action Skip() alternate Skip(fast=True, confirm=True)
-            textbutton _("Auto") action Preference("auto-forward", "toggle")
-            textbutton _("Menú") action ShowMenu()
+    ## Sin contenido: aquí no se ofrece ningún control. El único que vale es
+    ## el clic (o el toque) sobre la pantalla para avanzar.
+    null
 
 
 style window:

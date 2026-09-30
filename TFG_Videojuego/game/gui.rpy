@@ -107,7 +107,11 @@ define gui.textbox_yalign = 1.0
 ## Colocación del nombre del personaje hablante, relativa a la caja de texto.
 ## Puede ser el númerode píxels desde la esquina superior izquierda, o 0.5 para
 ## centrar.
-define gui.name_xpos = 360
+##
+## Va 42 píxels a la izquierda de donde empieza el diálogo, igual que en el
+## diseño original de la plantilla. Si se mueve gui.dialogue_xpos hay que
+## mover esto con él, o el nombre queda descolgado del texto.
+define gui.name_xpos = 158
 define gui.name_ypos = 0
 
 ## La alineación horizontal del nombre del personaje. (0.0 es izquierda, 0.5 es
@@ -130,11 +134,22 @@ define gui.namebox_tile = False
 
 ## Colocación del diálogo relativa a la caja de texto. Puede ser el número de
 ## píxels relativos a la esquina superor izquierda o 0.5 para centrar.
-define gui.dialogue_xpos = 402
+##
+## La caja de texto (gui/textbox.png) ocupa los 1920 píxels de ancho de la
+## pantalla, pero el texto venía metido en una columna estrecha en el centro:
+## empezaba en el 402 y medía 1116, o sea que sobraban 402 píxels a cada lado.
+## Con 200 y 1520 la columna llega hasta el 1720 y quedan márgenes de 200 a
+## los dos lados: cabe bastante más texto por línea sin pegarse a los bordes.
+##
+## Esto no toca el tamaño de la letra: las letras son las mismas, sólo que
+## Ren'Py parte el párrafo más tarde, así que hacen falta menos líneas. Y como
+## salen menos líneas, sigue sobrando de largo con los 278 píxels de alto de
+## la caja.
+define gui.dialogue_xpos = 200
 define gui.dialogue_ypos = 75
 
 ## La anchura máxima del texto del diálogo, en píxels.
-define gui.dialogue_width = 1116
+define gui.dialogue_width = 1520
 
 ## La alineación horizontal del texto del diálogo. (0.0 es izquierda, 0.5 es
 ## centro, 1.0 es derecha).
