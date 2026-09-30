@@ -11,6 +11,19 @@
 # cuenta y lleve al jugador de vuelta a la lista.
 # ============================================================================
 
+
+# ¿Ha visto ya el tutorial este jugador?
+#
+# "default" declara la variable UNA sola vez, al arrancar la partida. No es
+# una asignación: dentro del diálogo, para cambiarle el valor se usa
+# "$ tutorial = ...". Poner dos "default" de la misma variable hace que el
+# juego ni siquiera arranque.
+#
+# De momento sólo se apunta; más adelante sirve para no repetir la explicación
+# a quien ya la ha visto.
+default tutorial = False
+
+
 label capitulo_1:
 
     scene bg wallpaper
@@ -30,25 +43,71 @@ label capitulo_1:
 
     "¿Esta es tu primera vez jugando a una Visual Novel?"
 
-    menu:
-        "Sí, no tengo ni idea de qué voy a encontrarme (INICIAR TUTORIAL)":
-            "No pasa nada. ¡Ahora mismo te explico de qué va todo!"
-            jump iniciar_tutorial
+    # "call" y no "jump": call vuelve aquí cuando la parte llamada termina,
+    # así que el capítulo puede seguir y acabar como es debido. Con jump no se
+    # vuelve nunca, y todo lo que hubiera debajo no llegaría a ejecutarse.
+    call pregunta_tutorial
 
-        "No, ya he probado otros antes (SALTAR TUTORIAL)":
-            "¡Entendido! Pues entonces... ¡A disfrutar de la historia! <3"
-
-    "Y hasta aquí el primer capítulo."
+    "CAPÍTULO 1: La llegada"
 
     $ terminar_capitulo(1)
     jump volver_a_capitulos
 
+
+# Pregunta si hace falta tutorial. Se llama con "call", así que termina con
+# "return" para devolver el control a quien la llamó.
+label pregunta_tutorial:
+
+    menu:
+        "Sí, no tengo ni idea de qué voy a encontrarme (INICIAR TUTORIAL)":
+            "No pasa nada. ¡Ahora mismo te explico de qué va todo!"
+            $ tutorial = True
+            call iniciar_tutorial
+
+        "No, ya he probado otros antes (SALTAR TUTORIAL)":
+            $ tutorial = False
+            "¡Entendido! Pues entonces... ¡A disfrutar de la historia! <3"
+
+    return
+
+# El tutorial. También se llama con "call".
+#
+# El "return" del final es imprescindible: sin él, al acabar el texto la
+# ejecución seguiría hacia abajo y se metería en el capítulo 2 por su cuenta,
+# dejando el capítulo 1 sin terminar.
 label iniciar_tutorial:
+
     "Una Visual Novel es un juego de historia interactiva, donde tú eliges qué camino seguir."
     "Cada vez que hagas clic en la pantalla, el diálogo que tienes aquí debajo irá cambiando a otro nuevo."
+    
+    "Solo podrás avanzar en la historia si tienes PAs (Puntos de Acción) en tu cuenta, así que si te quedas sin ellos no podrás continuar."
+    "Los PA se obtienen iniciando sesión por primera vez cada día, o comprando en la tienda (aunque la tienda ahora mismo no es funcional :p)"
+    "De todas formas, como la idea es que se pueda jugar y probar el juego en sus distintos estados, temporalmente se pueden modificar los PA de cada cuenta haciendo clic encima e introduciendo el número que nos interese."
+    "De esta manera no tendrás que esperar 24h a tener más PAs y podrás comprobar qué mensaje sale si los pones a 0."
+    
     "A veces verás eventos donde deberás seleccionar una respuesta de entre varias."
     "¡Atento a eso! Ahí es donde tu historia empezará a cambiar. Pues, dependiendo de qué respondas, desencadenarás distintos eventos y reacciones."
-    "Lo bueno es que si no te gusta la dirección que has tomado con tus decisiones, ¡puedes rehacer el capítulo!"
+    "Lo bueno es que si no te gusta la dirección que has tomado con tus decisiones, ¡puedes rehacer el capítulo desde cero!"
+    "Eso borrará tus datos de guardado, pero podrás cambiar el juego y tomar otra senda."
+    "Otra opción que te puede interesar es la de releer el capítulo."
+    "Te permitirá jugarlo entero sin gastar PAs y podrás ver qué pasaba al seleccionar las otras respuestas, ¡y lo mejor es que no sobrescribirá tu partida principal!"
+
+    "¡Con esto ya tienes la información suficiente para empezar a jugar!"
+    "¿Te ha quedado alguna duda? ¿Quieres que lo vuelva a explicar todo?"
+
+    menu:
+        "No, gracias. Con esto voy bien (INICIAR HISTORIA)":
+            "¡Perfecto! Pues entonces... ¡A disfrutar de la historia! <3"
+            $ tutorial = False
+
+        "Sí, por favor. Quiero que me lo expliques otra vez (REINICIAR TUTORIAL)":
+            "¡Claro! No hay problema. ¡Vamos a ello!"
+            # Vuelve al principio de esta misma etiqueta. El "call" que trajo
+            # hasta aquí sigue en pie, así que el "return" de abajo seguirá
+            # devolviendo al sitio correcto cuando por fin se salga.
+            jump iniciar_tutorial
+
+    return
 
 
 label capitulo_2:
