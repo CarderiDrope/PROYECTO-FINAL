@@ -2,27 +2,29 @@ label capi_1:
     scene bg salon_LS
     "Dublín, inicios de septiembre."
     "La lluvia golpeaba los ventanales del piso georgiano de Leeson Street cuando [jugador!q] giró la llave en la cerradura."
-    "Con un sonido suave, la puerta se abrió y el aroma de hogar le dio la bienvenida."
+    "Con un sonido suave la puerta se abrió y el aroma de hogar le dio la bienvenida."
     "El apartamento olía a café recién hecho, a madera vieja y a algo dulce que venía de la cocina."
     
     j "Vaya... "
     
     "El salón tenía las cortinas abiertas, dejando que la luz grisácea se filtrase en el amplio salón."
-    "[jugador!q] se quitó la gabardina y la colgó del perchero, mientras sus ojos recorrían el lugar con una mezcla de curiosidad y agrado."
+    "[jugador!q] se quitó la gabardina y la colgó del perchero, sus ojos recorriendo el lugar con una mezcla de curiosidad y agrado."
     "Era la primera vez que [jugador!q] veía el piso en persona y le pareció muy acogedor."
-    'Sobre la mesita del salón esperaba un post-it amarillo con letra apresurada: "Bienvenida. Hay tortitas. Si no te gustan las tortitas, podemos renegociar el contrato."'
-    "Una sonrisilla se dibujó en el rostro de [jugador!q] mientras leía la nota, divertida."
+    'Sobre la mesita del salón había un post-it amarillo con un mensaje escrito para ella con letra apresurada:'
+    '"Bienvenida. Hay tortitas. Si no te gustan las tortitas, podemos renegociar el contrato."'
+    "Una sonrisilla se dibujó en el rostro de [jugador!q] mientras leía la nota, divertida con la ocurrencia."
 
     j "Así que a eso es a lo que olía el apartamento... ¡Tortitas!"
 
-    "[jugador!q] apenas había arrastrado la primera maleta hasta el recibidor cuando unos pasos descalzos resonaron por el pasillo."
+    "[jugador!q] apenas tuvo tiempo de arrastrar la primera maleta hasta el recibidor cuando unos pasos descalzos resonaron por el pasillo."
 
     x "¡Ya estás aquí! Y yo con pinta de haber sobrevivido a una explosión en una panadería."
 
     j "¿Eh?"
 
-    "El salón comunicaba con una cocina abierta, y desde allí salió un chico limpiándose las manos en un paño de cocina. Ginny lo observó acercarse y no pudo evitar pensar que era muy atractivo."
-    "Era bastante más alto que ella, de pelo rubio cobrizo despeinado, ojos verde esmeralda, y una sonrisa de mil kilovatios. Iba descalzo, con un jersey verde botella con las mangas subidas hasta los codos, y sujetaba un paño de cocina a cuadritos."
+    "El salón comunicaba con una cocina abierta, y desde allí salió un chico limpiándose las manos en un paño de cocina."
+    "[jugador!q] lo observó acercarse y no pudo evitar pensar que era muy atractivo."
+    "Era bastante más alto que ella, de porte atlético, pelo rubio cobrizo despeinado, ojos verde esmeralda, y una sonrisa de mil kilovatios. Iba descalzo, con un jersey verde botella con las mangas subidas hasta los codos, y sujetaba un paño de cocina a cuadritos."
 
     l "Hola. Soy Liam, tu nuevo compañero de piso. Cocinero oficial, experto en perder las llaves y el único irlandés de Dublín que no sabe cantar. Tú tienes que ser [jugador!q]."
 
@@ -34,13 +36,13 @@ label capi_1:
 
     "Su mirada conectó con la de Liam, formándose un silencio denso entre los dos hasta que el chico lo rompió con su carraspeo. [jugador!q] se fijó entonces de que tenía una pequeña y pálida cicatriz en el labio superior." 
 
-    j "{i}¿Quizás sea de un accidente, de cuando era muy pequeño? Mis hermanos tienen muchas por el estilo... Seguro que de niño era un trasto.{/i}"
+    j "{i}¿Quizás sea de un accidente de cuando era muy pequeño? Mis hermanos tienen muchas por el estilo... Seguro que de niño era un trasto.{/i}"
 
-    "Justo entonces, la bolsa de [jugador!q] resbaló hacia el suelo. [jugador!q] intentó pararla con el pie, pero Liam fue más rápido. La atrapó al vuelo con su mano, casi sin esfuerzo."
+    "Justo entonces la bolsa de [jugador!q] resbaló hacia el suelo. [jugador!q] intentó pararla con el pie, pero Liam fue más rápido: la atrapó al vuelo con su mano, casi sin esfuerzo."
 
     l "¡Reflejos de camarero!"
 
-    "Liam lo dijo como si eso lo explicase todo, ante la mirada asombrada de la chica. [jugador!q] se rio por lo bajo, negando con la cabeza."
+    "Liam lo dijo como si eso lo explicase todo, ante la mirada asombrada de la chica. ¡[jugador!q] por poco no se puso a aplaudir! Se rio por lo bajo mientras negaba con la cabeza."
 
     j "Vaya... Primero las tortitas y luego los reflejos. Con ese currículum, dudo que te falte trabajo nunca."
 
@@ -50,16 +52,20 @@ label capi_1:
 
     j "E-espera, yo..."
 
-    "Justo entonces sonó el teléfono de Liam. [jugador!q] se calló a la espera de que Liam contestase, pero se sorprendió al ver que su sonrisa se congelaba al ver la pantalla y que ignoraba la llamada."
+    "Justo entonces sonó el teléfono de Liam. [jugador!q] se calló a la espera de que Liam contestase, pero observó con extrañeza cómo la sonrisa del chico se congelaba al reconocer el número que lo llamaba y que pasaba a ignorarlo."
 
     l "Nada importante."
 
     j "Ah, vale..."
 
-    l "Bueno, pregunta crucial de la que depende nuestra convivencia: ¿tortitas con sirope o con limón y azúcar?"
+    l "Bueno, pregunta crucial de la que depende nuestra convivencia: ¿tortitas con sirope o con limón y azúcar? No sabía cómo las prefieres, así que me he tomado la libertad de esperar a que llegases antes de echarles nada."
 
     j "Amh... Cualquier tipo de tortita es bienvenida, pero ahora que sacas el tema de la convivencia... quizás haya otra pregunta crucial que deberíamos abordar antes de que me enseñes la casa."
 
+    "Liam se la quedó mirando con curiosidad, sonriéndole de forma confiada para intentar que ella se sintiese cómoda."
+
+    l "Claro, [jugador!q]. ¡Dispara! ¿Qué te preocupa?"
+    
     j "Esto es algo violento, pero... juraría que la señora Higgins me dijo que este piso era de chicas exclusivamente. De hecho, pensaba  que mi compañera sería una chica llamada Molly..."
 
     j "Así que o estoy muy perdida, o hay algo que no me estás contando."
@@ -67,26 +73,27 @@ label capi_1:
     "Liam se quedó congelado a mitad de pasillo, sujetando la maleta de [jugador!q] en el aire como si fuera un trofeo de caza que, de pronto, pesara el doble."
     "Al escuchar el nombre de Molly, parpadeó un par de veces y, por primera vez desde que ella había cruzado el umbral, su habitual soltura pareció tambalearse un instante."
     "Sin embargo, no tardó ni medio segundo en reaccionar."
-    "Apoyó la maleta en el suelo con cuidado, se pasó la mano libre por el pelo rubio cobrizo para despeinarlo aun más y se rascó la nuca con una sonrisa de culpabilidad absolutmanete encantadora."
+    "Apoyó la maleta en el suelo con cuidado, se pasó la mano libre por el pelo rubio cobrizo y se rascó la nuca con una sonrisa de culpabilidad absolutamente encantadora."
 
     l "Ah, ya veo que el servicio de información de la señora Higgins funciona con el retraso habitual de los autobuses de Dublín..."
-    l "Verás, jefa: Molly existe, sí. Es mi hermana pequeña."
+    l "Verás, jefa: Molly es mi hermana pequeña."
     
     j "¿Tu... hermana pequeña?" 
 
-    l "Así es. El plan original era que ella estudiara aquí este año, pero a última hora decididió que prefería la lluvia de Galway se quedó allí con mi madre. Así que me tocó a mí heredar el contrato y el piso."
+    l "Así es. El plan original era que ella estudiara aquí este año, conmigo, pero a última hora decididió que prefería la lluvia de Galway se quedó allí con mi madre. Así que me tocó a mí heredar el contrato y el piso."
     l "Te juro que intenté avisar a la casera, pero la buena mujer ya no oye muy bien y creo que entendió que yo era 'el novio de Molly' o algo  así. Jaysus, menudo lío."
 
     j "..."
 
-    j "{i}Así que se trataba de eso... Es posible, sí, pero... Se me hace muy... raro. ¿Su casera no actualizó los datos en la web, ni me dijo nada tampoco por teléfono cuando llamé? ¿Y qué persona confunde a un par de hermanos con una pareja?{/i}"
+    j "{i}Así que se trataba de eso... Es posible, sí, pero... Se me hace muy... raro.{/i}"
+    j "{i}¿Su casera no actualizó los datos en la web, ni me dijo nada tampoco por teléfono cuando llamé? ¿Y qué persona confunde a un par de hermanos con una pareja?{/i}"
 
-    "Si bien parecía que Liam estaba siendo sincero, esas preguntas hacían que su versión de los hechos no encajase del todo y que [jugador!q] sospechase ligeramente de que le estaba contando una trola."
-    "Como si Liam detectase sus dudas, Liam intentó tranquilizarla dando un pequeño paso hacia ella y mirándola a los ojos con una sonrisa dulce."
+    "Si bien parecía que Liam estaba siendo sincero, esas preguntas hacían que su versión de los hechos sonase rara, haciendo que [jugador!q] sospechase que le estaba contando una trola."
+    "Como si Liam detectase sus dudas intentó tranquilizarla dando un pequeño paso hacia ella, mirándola a los ojos con una sonrisa dulce."
     "Se apoyó con un hombro en el marco de la puerta del pasillo, cruzando los brazos sobre el pecho con un gesto que marcaba sus hombros bajo el punto del jersey verde."
 
     l "Te prometo que soy un compañero de piso excelente."
-    l "No hago ruido por las noches, sé cocinar un estofado irlandés que te haría llorar de la emoción y, lo más importante, sé respetar el territorio."
+    l "No hago ruido por las noches, sé cocinar un estofado irlandés que te haría llorar de la emoción y, lo más importante: sé respetar el territorio."
     l "Si te sirve de consuelo, yo también me asusté un poco cuando leí el nombre de '[jugador!q]' en el contrato."
 
     j "!!!"
@@ -104,24 +111,25 @@ label capi_1:
     j "..."
 
     "Liam se quedó a medio camino de dar otro paso hacia [jugador!q], y por un instante muy breve su mandibula se tensó bajo su pecosa piel."
-    "[jugador!q] se percató por su mirada de que lo había pillado con la guardia baja, y se notaba que estaba buscando desesperadamente qué decir antes de que el silencio se volviera demasiado incómodo."
+    "[jugador!q] se percató por su mirada de que lo había pillado con la guardia baja, y se notaba que estaba buscando desesperadamente algo qué decir antes de que el silencio se volviera demasiado incómodo."
     "Liam soltó una carcajada limpia y sonora que resonó en el pasillo, rascándose la nuca con un gesto de resignación divertido."
 
     l "Jaysus, jefa... Veo que no se te escapa una. Me vas a tener que dar clases de interrogatorio."
     l "A ver, no es que ande hurgando en los cajones de la casera, te lo prometo."
     l "El caso es que la señora Higgins tiene casi ochenta años y la pobre se lía con los papeles más que yo con la física cuántica."
-    l "Como yo ya vivía en Dublín, me pidió el favor de que le llevar el contrato original firmado al piso de abajo para cambiar los datos de Molly por los míos."
-    l "El tuyo ya estaba allí adjunto, listo para la firma electrónica."
+    l "Como yo ya vivía en Dublín desde hace tiempo, me pidió el favor de que le llevar el contrato original firmado al piso de abajo para cambiar los datos de Molly por los míos."
+    l "El tuyo ya estaba allí adjunto, listo para la firma electrónica, y no pude evitar echarle un vistazo rápido."
     l "Supongo que tengo el defecto de ser demasiado cotilla... Lo siento."
 
-    "[jugador!q] se lo quedó mirando fijamente, sintiendo que las piezas empezaban a encajar poco a poco pero que aun faltaba un poco más de información."
+    "[jugador!q] se lo quedó mirando fijamente, sintiendo que las piezas empezaban a encajar poco a poco pero que aun le faltaba un poco más de información."
     "Después de estar un rato callada, dijo:"
 
-    j "Vale, a ver si lo he entendido bien. La señora Higgins os alquiló el piso a ti y a tu hermana menor, pero como ella tuvo que irse con prisas a Londres, se quedó la habitación libre..."
-    j "Entonces, fuiste a verla para darle tu contrato firmado y viste, accidentalmente, el mío... ¿Correcto?"
+    j "Vale, a ver si lo he entendido bien. La señora Higgins os alquiló el piso a ti y a tu hermana menor, Molly, pero como ella decidió regresar con tu madre de un día para otro, se quedó la habitación libre..."
+    j "Y como la señora Higgins es muy mayor fuiste a verla para darle tu contrato firmado... y viste, accidentalmente, el mío... ¿Correcto?"
 
     l "Exacto, sí. Esa es la verdad."
 
+    "La voz del chico sonaba solemne, y lejos de parecer molesto por sus dudas, se mostró comprensivo y amable."
     "Liam se despegó del pasillo y dio un paso finalmente hacia [jugador!q], deteniéndose a una distancia que resultaba respetuosa pero que permitía apreciar la calidez de su voz."
     
     l "Escucha, hagamos una cosa. Si de verdad te preocupa tener a un irlandés sospechoso de compañero, te propongo un trato."
@@ -130,10 +138,10 @@ label capi_1:
     l "¿Qué me dices, escocesa? ¿Firmamos la paz temporal por el bien del desayuno?"
 
     menu:
-        "Supongo que comer unas tortetitas y un par de preguntas no matará a nadie... (ACEPTAS QUEDARTE)":
-            "Pero eso sí, dejemos las maletas en el recibidor por ahora, si no te importa."
+        "Supongo que comer unas tortitas y un par de preguntas no matará a nadie... (ACEPTAS QUEDARTE)":
+            j "Pero eso sí, dejemos las maletas en el recibidor por ahora, si no te importa."
 
         "No, lo siento. Creo que prefiero irme a casa de una amiga por ahora. (RECHAZAS QUEDARTE)":
-            "No es personal, pero esto no era lo que esperaba cuando alquilé la habitación, así que... Prefiero irme hasta que la señora Higgins me lo aclare todo."
+            j "No es personal, pero esto no era lo que esperaba cuando alquilé la habitación, así que... Prefiero irme hasta que la señora Higgins me lo aclare todo."
 
     return
