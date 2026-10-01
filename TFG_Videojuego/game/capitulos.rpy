@@ -24,7 +24,7 @@ default tutorial = False
 
 label capitulo_1:
 
-    scene bg wallpaper
+    scene bg black
 
     # Se lee al empezar el capítulo, no una sola vez al arrancar el juego: así
     # basta con volver a entrar para que un cambio en el Perfil se note.
@@ -37,6 +37,8 @@ label capitulo_1:
     call fase_tutorial
 
     "CAPÍTULO 1: La llegada"
+
+    call capi_1
 
     $ terminar_capitulo(1)
     jump volver_a_capitulos

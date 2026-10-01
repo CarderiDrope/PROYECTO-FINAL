@@ -1,4 +1,4 @@
-define e = Character("Ethan")
-define a = Character("Amber")
-define j = Character("Janette")
-define b = Character("Bill")
+define j = Character("[jugador!q]")
+
+define l = Character("Liam")
+define x = Character("???")
