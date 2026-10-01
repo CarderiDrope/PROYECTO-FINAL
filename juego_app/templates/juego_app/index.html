@@ -145,21 +145,20 @@
             border-radius: 8px;
             box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
             /* El juego está hecho a 1920x1080, o sea 16:9 (ver gui.init en
-               game/gui.rpy), y Ren'Py no deforma la imagen: si el hueco que le
-               dejas no es 16:9, encaja la imagen dentro y rellena lo que sobra
-               con el negro del lienzo. De ahí las franjas.
-               La altura se calcula aquí a mano, a partir del mismo ancho, en
-               vez de dejarla en "auto" confiando en aspect-ratio. Es la misma
-               proporción y el mismo tamaño, pero así no depende de que el
-               navegador aplique aspect-ratio a un iframe: si no lo hiciera, la
-               altura caería en el atributo height= de la etiqueta y el hueco
-               dejaría de ser 16:9 (con 1400 de ancho y 720 de alto salen 60 px
-               de negro a cada lado, que es exactamente lo que se veía).
-               Los atributos width/height de la etiqueta se han puesto en
-               1600x900 por lo mismo: aunque son lo último que manda, ya no
-               mienten sobre la proporción. */
+               game/gui.rpy). El iframe medía 960x600, que es 8:5, así que
+               Ren'Py tenía que encajar la imagen dentro dejando franjas
+               negras arriba y abajo. Con aspect-ratio ya no sobra ni falta
+               nada.
+
+               NO sustituyas esto por height: calc(var(--ancho-juego) * 9/16).
+               Parece equivalente y no lo es: --ancho-juego lleva dentro un
+               min() con 100%, y un porcentaje en una ALTURA se mide contra la
+               altura del contenedor, que aquí es indefinida. El cálculo se
+               queda en auto, y un iframe sin altura resoluble cae en su valor
+               por defecto, 150 px. El juego se queda en una tira aplastada. */
+            aspect-ratio: 16 / 9;
             width: var(--ancho-juego);
-            height: calc(var(--ancho-juego) * 9 / 16);
+            height: auto;
 
             /* Sin esto el iframe es un elemento en línea y se apoya en la
                línea base del texto, lo que le añade unos píxeles por debajo. */

@@ -9,17 +9,28 @@ from .models import PerfilUsuario
 from .puntos_accion import asegurar_recarga_diaria, estado
 
 # Ficheros del juego a los que se les pone ?v= para que el navegador no sirva
-# una copia vieja. Son los tres que cambian al trabajar:
+# una copia vieja. Son los cuatro que cambian al trabajar:
 #
 #   - game.zip lleva dentro el guión compilado (todos los .rpyc), así que
 #     cambia cada vez que se regenera la build.
+#   - index.html es la página que se abre dentro del iframe, y es el único
+#     fichero de la build con parches propios: el ?v= de game.zip, la carga de
+#     los dos guiones, el menú de partidas escondido y los estilos del lienzo.
 #   - los dos guiones propios cambian cada vez que se tocan.
+#
+# El index.html de la build se quedó fuera de esta lista durante un tiempo, y
+# costó una tarde entenderlo: se editaba, se recargaba con Ctrl+F5, y no pasaba
+# nada. Y es que esa página NO la pide el navegador por su cuenta: la pide el
+# iframe, por una URL que sólo cambia si cambia el ?v=. Si el número se queda
+# igual, la URL se queda igual y el navegador sirve lo que ya tenía guardado.
+# Recargar la página de fuera no obliga a revalidar lo de dentro.
 #
 # No se incluyen renpy.data ni renpy.wasm: son el motor, sólo cambian al
 # actualizar Ren'Py, y versionarlos obligaría a redescargar varios megas cada
 # vez que se toca una línea del juego.
 FICHEROS_VERSIONADOS = (
     'juego_vn/TFG_Videojuego-1.0-web/game.zip',
+    'juego_vn/TFG_Videojuego-1.0-web/index.html',
     'juego_app/js/sync_partida.js',
     'juego_app/js/puntos_accion.js',
 )

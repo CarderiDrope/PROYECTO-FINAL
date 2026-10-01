@@ -289,6 +289,28 @@
         padding: 0;
         overflow: hidden;
     }
+
+    /*
+     * La imagen de carga, sin franjas negras a los lados.
+     *
+     * web-presplash.jpg mide 1420x857, que es proporcion 1,657, mientras que
+     * el marco es 16:9, o sea 1,778. La plantilla de Ren'Py la coloca con
+     * object-fit: contain, que la encoge hasta que cabe entera: como es mas
+     * estrecha que el hueco, sobra sitio a izquierda y derecha y por ahi se
+     * ve el negro del lienzo. En un marco de 1400 px eso son unos 48 px de
+     * negro a cada lado.
+     *
+     * Con "cover" la imagen se agranda hasta llenar el hueco y se recorta lo
+     * que sobra, que aqui es un 3 % por arriba y otro 3 % por abajo. No se
+     * deforma nada: cover mantiene la proporcion igual que contain.
+     *
+     * Si algun dia cambias la imagen de carga por una 16:9 (1920x1080 o
+     * 1600x900), esta regla deja de hacer falta: con esa proporcion contain y
+     * cover dan el mismo resultado.
+     */
+    #presplash {
+        object-fit: cover;
+    }
 </style>
 
 <script>
