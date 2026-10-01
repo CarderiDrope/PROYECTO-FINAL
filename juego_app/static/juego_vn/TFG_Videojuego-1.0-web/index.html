@@ -270,6 +270,25 @@
     #ContextContainer {
         display: none !important;
     }
+
+    /*
+     * Nada de barras de desplazamiento dentro del iframe.
+     *
+     * El lienzo del juego se dimensiona con width/height al 100%, y ese 100%
+     * se mide sobre el area visible del documento. Una barra de
+     * desplazamiento, aunque sea de 15 px, se come parte de ese area y deja
+     * el hueco con una proporcion distinta de 16:9, asi que Ren'Py vuelve a
+     * encajar la imagen dentro y aparecen franjas negras.
+     *
+     * El margen de 8 px que el navegador le pone al body por defecto es justo
+     * lo que puede provocarlas. Aqui se quita y se prohiben las barras: el
+     * area visible pasa a ser exactamente el marco, y el marco ya es 16:9.
+     */
+    html, body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+    }
 </style>
 
 <script>

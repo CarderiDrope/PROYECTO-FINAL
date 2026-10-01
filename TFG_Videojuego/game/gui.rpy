@@ -220,10 +220,29 @@ define gui.quick_button_text_selected_color = gui.accent_color
 ##
 ## Los botones de opción se utilizan en los menús del juego.
 
-define gui.choice_button_width = 1185
+## Al texto de la respuesta no le queda todo el ancho del botón: los bordes
+## se descuentan a los dos lados. Con los valores de la plantilla (botón de
+## 1185 y bordes de 150) al texto le quedaban 885 píxels, mucho menos que los
+## 1520 de la caja de diálogo, y por eso las respuestas largas salían
+## apelotonadas en varias líneas.
+##
+## Ahora el botón mide 1700, así que queda centrado con 110 píxels de margen a
+## cada lado en una pantalla de 1920.
+define gui.choice_button_width = 1700
 define gui.choice_button_height = None
 define gui.choice_button_tile = False
-define gui.choice_button_borders = Borders(150, 8, 150, 8)
+
+## Los cuatro primeros números son los del marco: la imagen del botón
+## (gui/button/choice_idle_background.png) mide 1185x52 y se difumina a lo
+## largo de 150 píxels en cada extremo, así que esos 150 se dejan intactos y
+## Ren'Py estira sólo el centro liso. Si se bajaran, el degradado se
+## comprimiría y el botón cambiaría de aspecto.
+##
+## Los dos negativos del final son relleno, que Ren'Py permite restar: el
+## marco sigue respetando sus 150, pero al texto se le deja empezar a los 90.
+## Así el texto dispone de 1700 - 90 - 90 = 1520 píxels, exactamente los
+## mismos que el diálogo, sin tocar el dibujo.
+define gui.choice_button_borders = Borders(150, 8, 150, 8, -60, 0, -60, 0)
 define gui.choice_button_text_font = gui.text_font
 define gui.choice_button_text_size = gui.text_size
 define gui.choice_button_text_xalign = 0.5
