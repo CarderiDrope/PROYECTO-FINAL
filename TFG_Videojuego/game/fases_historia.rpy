@@ -130,8 +130,10 @@ label capi_1:
     l "¿Qué me dices, escocesa? ¿Firmamos la paz temporal por el bien del desayuno?"
 
     menu:
-        "Supongo que comer unas tortetitas y un par de preguntas no matará a nadie... [ACEPTAS QUEDARTE]":
+        "Supongo que comer unas tortetitas y un par de preguntas no matará a nadie... (ACEPTAS QUEDARTE)":
             "Pero eso sí, dejemos las maletas en el recibidor por ahora, si no te importa."
 
-        "No, lo siento. Creo que prefiero irme a casa de una amiga por ahora. [RECHAZAS QUEDARTE]":
+        "No, lo siento. Creo que prefiero irme a casa de una amiga por ahora. (RECHAZAS QUEDARTE)":
             "No es personal, pero esto no era lo que esperaba cuando alquilé la habitación, así que... Prefiero irme hasta que la señora Higgins me lo aclare todo."
+
+    return
