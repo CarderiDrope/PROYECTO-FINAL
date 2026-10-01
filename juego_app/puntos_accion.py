@@ -162,3 +162,39 @@ def estado(cartera):
         'ultima_recarga': (cartera.ultima_recarga.isoformat()
                            if cartera.ultima_recarga else None),
     }
+
+
+PA_BONIFICACION_REHACER = getattr(settings, 'PA_BONIFICACION_REHACER', 500)
+
+
+def bonificar(usuario, cantidad):
+    """Ingresa PA de regalo. Devuelve (cartera, ingresados).
+
+    Se usa para compensar al jugador cuando un cambio en el juego le obliga a
+    rehacer un capítulo. Va por la misma puerta que la recarga diaria, con la
+    fila bloqueada y sumando con F(), para que dos peticiones cruzadas no se
+    pisen el saldo.
+
+    No toca ultima_recarga: un regalo no es la recarga del día, y confundirlos
+    dejaría a alguien sin sus PA diarios.
+    """
+    try:
+        cantidad = int(cantidad)
+    except (TypeError, ValueError):
+        cantidad = 0
+    if cantidad <= 0:
+        return cartera_de(usuario), 0
+
+    cartera = cartera_de(usuario)
+
+    with transaction.atomic():
+        cartera = (PuntosAccion.objects
+                   .select_for_update()
+                   .get(pk=cartera.pk))
+        PuntosAccion.objects.filter(pk=cartera.pk).update(
+            saldo=F('saldo') + cantidad,
+            total_recargado=F('total_recargado') + cantidad,
+        )
+
+    cartera.refresh_from_db()
+    return cartera, cantidad

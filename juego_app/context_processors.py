@@ -132,3 +132,81 @@ def perfil_jugador(request):
               .first())
 
     return {'nombre_jugador': nombre or request.user.username}
+
+
+def aviso_bonificacion(request):
+    """El cartel pendiente de enseñar, si lo hay.
+
+    Va por aquí y no por la vista de /jugar/ porque el aviso tiene que poder
+    salir en cualquier página: los PA se ingresan mientras el jugador está en
+    el juego, pero puede cerrar la pestaña antes de leer nada, o volverse a la
+    sección de capítulos. Mientras no lo cierre, el cartel le persigue.
+
+    Se mira sólo el más reciente. Si por lo que fuera hubiera varios sin
+    avisar, se enseñan de uno en uno: al cerrar el primero sale el siguiente.
+    """
+    usuario = getattr(request, 'user', None)
+
+    if usuario is None or not usuario.is_authenticated:
+        return {}
+
+    from .models import BonificacionRehacer
+
+    pendiente = (BonificacionRehacer.objects
+                 .filter(usuario=usuario, avisada=False)
+                 .select_related('capitulo')
+                 .first())
+
+    if pendiente is None:
+        return {}
+
+    return {
+        'aviso_bonificacion': {
+            'id': pendiente.pk,
+            'puntos': pendiente.puntos,
+            'capitulo': pendiente.capitulo.numero if pendiente.capitulo else None,
+            'titulo_capitulo': (pendiente.capitulo.titulo
+                                if pendiente.capitulo else ''),
+        }
+    }
+
+
+def aviso_capitulo_cambiado(request):
+    """El aviso de que un capítulo YA TERMINADO ha cambiado.
+
+    Es el aviso suave, sin PA: el jugador no ha perdido nada, su partida sigue
+    donde estaba y puede ignorarlo para siempre. Sólo se le cuenta que hay
+    algo nuevo por si le apetece volver.
+
+    Nunca sale a la vez que el de la compensación. Si al jugador se le ha roto
+    el capítulo que tenía a medias, eso es lo urgente y lo otro puede esperar a
+    la siguiente página: dos ventanas seguidas es una de más.
+    """
+    usuario = getattr(request, 'user', None)
+
+    if usuario is None or not usuario.is_authenticated:
+        return {}
+
+    from .models import AvisoCapituloCambiado, BonificacionRehacer
+
+    hay_compensacion = (BonificacionRehacer.objects
+                        .filter(usuario=usuario, avisada=False)
+                        .exists())
+    if hay_compensacion:
+        return {}
+
+    pendiente = (AvisoCapituloCambiado.objects
+                 .filter(usuario=usuario, vista=False)
+                 .select_related('capitulo')
+                 .first())
+
+    if pendiente is None:
+        return {}
+
+    return {
+        'aviso_capitulo_cambiado': {
+            'id': pendiente.pk,
+            'capitulo': pendiente.capitulo.numero,
+            'titulo_capitulo': pendiente.capitulo.titulo,
+        }
+    }

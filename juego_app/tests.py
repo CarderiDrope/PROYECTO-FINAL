@@ -27,9 +27,10 @@ from .biblioteca import entradas_de_categoria, resumen_de_biblioteca
 from .capitulos import capitulo_jugable, estado_de_capitulos
 from .inventario import inventario_de, sincronizar_inventario
 from .puntos_accion import PA_DIARIOS, establecer, gastar
-from .models import (Capitulo, CapituloCompletado, EntradaBiblioteca, Noticia,
-                     Objeto, ObjetoDeUsuario, PartidaLibre, PartidaUsuario,
-                     PuntosAccion)
+from .models import (AvisoCapituloCambiado, BonificacionRehacer, Capitulo,
+                     CapituloCompletado, EntradaBiblioteca, FirmaCapitulo,
+                     Noticia, Objeto, ObjetoDeUsuario, PartidaLibre,
+                     PartidaUsuario, PuntosAccion)
 
 
 def instantanea(usuario_id, contenido=b'partida de ejemplo'):
@@ -1313,3 +1314,493 @@ class RecargaDiariaTests(TestCase):
         self.visitar()
 
         self.assertEqual(self.cartera().saldo, 5 + PA_DIARIOS)
+
+
+class BonificacionRehacerTests(TestCase):
+    """La compensacion por tener que rehacer un capitulo que hemos tocado.
+
+    Son 500 PA, y lo unico que de verdad hay que blindar es que se paguen UNA
+    vez: el juego pide la compensacion cada vez que arranca sin poder
+    continuar, asi que la ruta recibe llamadas repetidas por diseno.
+    """
+
+    URL = '/api/pa/bonificacion-rehacer/'
+
+    def setUp(self):
+        self.ana = User.objects.create_user('ana', password='clave-de-prueba')
+        self.client.force_login(self.ana)
+        # Los capitulos los crean las migraciones, asi que aqui se recogen en
+        # vez de crearlos: crearlos otra vez choca con el numero unico.
+        self.cap1 = Capitulo.objects.get(numero=1)
+        self.cap2 = Capitulo.objects.get(numero=2)
+        # Visitar una pagina deja la cartera creada y con la recarga del dia ya
+        # hecha, que es el estado normal de una cuenta que esta jugando.
+        self.client.get(reverse('portada'))
+
+    def saldo(self):
+        return PuntosAccion.objects.get(usuario=self.ana).saldo
+
+    def pedir(self, capitulo=1, firma='abc'):
+        return self.client.post(
+            self.URL,
+            data=json.dumps({'usuario_id': self.ana.pk,
+                             'capitulo': capitulo, 'firma': firma}),
+            content_type='application/json')
+
+    # -- el ingreso ------------------------------------------------------ #
+
+    def test_la_primera_vez_ingresa_500(self):
+        antes = self.saldo()
+        respuesta = self.pedir()
+
+        self.assertEqual(respuesta.status_code, 200)
+        datos = respuesta.json()
+        self.assertTrue(datos['concedida'])
+        self.assertEqual(datos['puntos'], 500)
+        self.assertEqual(self.saldo(), antes + 500)
+
+    def test_el_saldo_que_devuelve_es_el_de_verdad(self):
+        """El contador de la cabecera se queda con esta cifra, no con la suya."""
+        antes = self.saldo()
+        self.assertEqual(self.pedir().json()['saldo'], antes + 500)
+
+    # -- el candado ------------------------------------------------------ #
+
+    def test_repetirla_no_vuelve_a_pagar(self):
+        self.pedir()
+        tras_la_primera = self.saldo()
+
+        for _ in range(5):
+            respuesta = self.pedir()
+            self.assertFalse(respuesta.json()['concedida'])
+            self.assertEqual(respuesta.json()['puntos'], 0)
+
+        self.assertEqual(self.saldo(), tras_la_primera)
+        self.assertEqual(BonificacionRehacer.objects.count(), 1)
+
+    def test_otro_capitulo_se_compensa_aparte(self):
+        """Dos capitulos rotos son dos destrozos distintos."""
+        antes = self.saldo()
+        self.pedir(capitulo=1)
+        self.pedir(capitulo=2)
+        self.assertEqual(self.saldo(), antes + 1000)
+
+    def test_volver_a_tocar_el_mismo_capitulo_compensa_otra_vez(self):
+        """Firma distinta = version distinta = se le ha vuelto a romper."""
+        antes = self.saldo()
+        self.pedir(capitulo=1, firma='version-vieja')
+        self.pedir(capitulo=1, firma='version-nueva')
+        self.assertEqual(self.saldo(), antes + 1000)
+
+    def test_sin_firma_tampoco_se_paga_dos_veces(self):
+        """Los guardados antiguos no traen firma, y aun asi solo cobran una vez.
+
+        Es el caso que mas facil se escapa: en SQL dos NULL no son iguales, asi
+        que si la firma se guardase como nulo, unique_together no impediria
+        nada y bastaria con recargar para ir sumando de 500 en 500.
+        """
+        antes = self.saldo()
+        for _ in range(4):
+            self.pedir(capitulo=None, firma=None)
+        self.assertEqual(self.saldo(), antes + 500)
+        self.assertEqual(BonificacionRehacer.objects.count(), 1)
+
+    # -- quien decide ---------------------------------------------------- #
+
+    def test_sin_sesion_no_se_regala_nada(self):
+        self.client.logout()
+        respuesta = self.pedir()
+        self.assertIn(respuesta.status_code, (401, 403, 302))
+        self.assertEqual(BonificacionRehacer.objects.count(), 0)
+
+    def test_la_bonificacion_no_cuenta_como_recarga_del_dia(self):
+        """Un regalo no debe dejar a nadie sin sus PA diarios.
+
+        Si bonificar() tocase ultima_recarga, quien recibiera la compensacion
+        un dia se quedaria ese dia sin sus 1000 PA, o al reves.
+        """
+        cartera = PuntosAccion.objects.get(usuario=self.ana)
+        recarga_antes = cartera.ultima_recarga
+
+        self.pedir()
+
+        cartera.refresh_from_db()
+        self.assertEqual(cartera.ultima_recarga, recarga_antes)
+
+    def test_un_capitulo_inexistente_no_rompe_la_peticion(self):
+        respuesta = self.pedir(capitulo=99)
+        self.assertEqual(respuesta.status_code, 200)
+
+    def test_un_capitulo_que_no_es_numero_se_rechaza(self):
+        respuesta = self.pedir(capitulo='el primero')
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertEqual(BonificacionRehacer.objects.count(), 0)
+
+
+class CartelBonificacionTests(TestCase):
+    """El cartel que avisa al jugador de que ha tenido que rehacer un capitulo.
+
+    Lo que de verdad importa aqui es que el aviso NO se pueda perder: los PA se
+    ingresan mientras el jugador esta dentro del juego, asi que puede estar
+    mirando otra cosa, cambiar de pagina o recargar antes de leer nada.
+    """
+
+    URL_PEDIR = '/api/pa/bonificacion-rehacer/'
+    URL_CERRAR = '/api/pa/bonificacion-vista/'
+
+    def setUp(self):
+        self.ana = User.objects.create_user('ana', password='clave-de-prueba')
+        self.client.force_login(self.ana)
+        self.cap1 = Capitulo.objects.get(numero=1)
+
+    def conceder(self, capitulo=1, firma='abc'):
+        return self.client.post(
+            self.URL_PEDIR,
+            data=json.dumps({'usuario_id': self.ana.pk,
+                             'capitulo': capitulo, 'firma': firma}),
+            content_type='application/json').json()
+
+    def cerrar(self, identificador):
+        return self.client.post(
+            self.URL_CERRAR,
+            data=json.dumps({'id': identificador}),
+            content_type='application/json')
+
+    def hay_cartel(self, url_nombre='portada'):
+        """Mira si la pagina trae el cartel listo para abrirse.
+
+        Se comprueba la etiqueta de datos que pone json_script, que es lo que
+        hace que el cartel se abra: el recuadro en si esta siempre en el HTML,
+        oculto, y el guion menciona ese mismo identificador siempre. Por eso se
+        busca el atributo id= y no el nombre a secas.
+        """
+        pagina = self.client.get(reverse(url_nombre))
+        return b'id="datos-aviso-bonificacion"' in pagina.content
+
+    # -- que salga ------------------------------------------------------- #
+
+    def test_tras_la_compensacion_el_cartel_sale(self):
+        self.conceder()
+        self.assertTrue(self.hay_cartel())
+
+    def test_sale_en_cualquier_pagina_no_solo_en_la_del_juego(self):
+        """Puede irse a otra seccion antes de leerlo, y tiene que perseguirle."""
+        self.conceder()
+        for pagina in ('portada', 'capitulos', 'inventario', 'tienda'):
+            self.assertTrue(self.hay_cartel(pagina),
+                            'el cartel no sale en %s' % pagina)
+
+    def test_recargar_no_lo_hace_desaparecer(self):
+        self.conceder()
+        self.assertTrue(self.hay_cartel())
+        self.assertTrue(self.hay_cartel())
+        self.assertTrue(self.hay_cartel())
+
+    def test_la_respuesta_trae_lo_que_el_cartel_necesita(self):
+        """El juego lo saca en caliente con estos datos, sin recargar."""
+        datos = self.conceder()
+        self.assertTrue(datos['concedida'])
+        self.assertIn('aviso_id', datos)
+        self.assertEqual(datos['capitulo'], 1)
+        self.assertEqual(datos['titulo_capitulo'], self.cap1.titulo)
+        self.assertEqual(datos['puntos'], 500)
+
+    # -- que se cierre --------------------------------------------------- #
+
+    def test_al_cerrarlo_no_vuelve(self):
+        datos = self.conceder()
+        respuesta = self.cerrar(datos['aviso_id'])
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTrue(respuesta.json()['cerrado'])
+        self.assertFalse(self.hay_cartel())
+
+    def test_cerrarlo_no_devuelve_los_PA(self):
+        """Darlo por leido es solo eso: el saldo no se toca."""
+        datos = self.conceder()
+        saldo = PuntosAccion.objects.get(usuario=self.ana).saldo
+        self.cerrar(datos['aviso_id'])
+        self.assertEqual(PuntosAccion.objects.get(usuario=self.ana).saldo, saldo)
+
+    def test_sin_nada_pendiente_no_sale_ningun_cartel(self):
+        self.assertFalse(self.hay_cartel())
+
+    # -- que nadie cierre los avisos de otro ----------------------------- #
+
+    def test_no_se_pueden_cerrar_los_avisos_de_otra_cuenta(self):
+        datos = self.conceder()
+
+        beto = User.objects.create_user('beto', password='clave-de-prueba')
+        self.client.force_login(beto)
+        respuesta = self.cerrar(datos['aviso_id'])
+
+        # No se rompe, pero tampoco cierra nada.
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertFalse(respuesta.json()['cerrado'])
+
+        self.client.force_login(self.ana)
+        self.assertTrue(self.hay_cartel())
+
+    def test_un_id_que_no_es_numero_se_rechaza(self):
+        respuesta = self.cerrar('el de antes')
+        self.assertEqual(respuesta.status_code, 400)
+
+    # -- el fallo clasico de este proyecto ------------------------------- #
+
+    def test_la_capa_queda_oculta_cuando_no_hay_nada_que_avisar(self):
+        """display:flex gana al atributo hidden si no se corrige a mano.
+
+        Ya ha pasado tres veces en este proyecto con otros elementos: el
+        recuadro se quedaba visible siempre. La regla que lo arregla tiene que
+        estar en la hoja de estilos.
+        """
+        pagina = self.client.get(reverse('portada')).content.decode('utf-8')
+        self.assertIn('.capa-aviso[hidden]', pagina)
+        self.assertIn('display: none', pagina)
+
+
+class GuionesDeLaPaginaTests(TestCase):
+    """Que el JavaScript de las paginas llegue entero al navegador.
+
+    Este proyecto ya ha perdido dos veces un bloque <script> entero sin que se
+    notase en ningun sitio: una por un salto de linea de verdad dentro de una
+    cadena, y otra por escribir la etiqueta de cierre de guion dentro de un
+    comentario. El navegador no entiende los comentarios de JavaScript al
+    partir el HTML, asi que en cuanto ve esa etiqueta da el bloque por
+    terminado y vuelca el resto como texto a la vista del jugador.
+
+    Lo peor es que no da ningun error: simplemente, nada de lo que hubiera en
+    ese bloque existe.
+    """
+
+    def setUp(self):
+        self.ana = User.objects.create_user('ana', password='clave-de-prueba')
+        self.client.force_login(self.ana)
+
+    def regiones_de_guion(self, html):
+        """Los trozos que el navegador tratara como JavaScript."""
+        regiones = []
+        posicion = 0
+        while True:
+            inicio = html.find('<script', posicion)
+            if inicio == -1:
+                return regiones
+            cuerpo = html.find('>', inicio)
+            fin = html.find('</script>', cuerpo)
+            if fin == -1:
+                return regiones
+            regiones.append(html[cuerpo + 1:fin])
+            posicion = fin + len('</script>')
+
+    def test_el_guion_del_cartel_llega_entero(self):
+        """Lo que importa es el FINAL del bloque: si se corta, falta el resto."""
+        html = self.client.get(reverse('portada')).content.decode('utf-8')
+        regiones = self.regiones_de_guion(html)
+
+        # La funcion que el juego llama desde el iframe esta casi al final del
+        # bloque, asi que si el bloque se hubiera partido antes, no estaria.
+        completo = any('mostrarAvisoBonificacion' in r and 'abrir(pendiente)' in r
+                       for r in regiones)
+        self.assertTrue(
+            completo,
+            'el bloque del cartel no llega entero: algo lo esta cortando')
+
+    def test_nada_de_javascript_se_vuelca_como_texto(self):
+        """Si un bloque se parte, su codigo acaba siendo texto de la pagina."""
+        html = self.client.get(reverse('portada')).content.decode('utf-8')
+
+        fuera = html
+        for region in self.regiones_de_guion(html):
+            fuera = fuera.replace(region, '')
+
+        for rastro in ('document.getElementById', 'addEventListener',
+                       'JSON.parse', 'function cerrar('):
+            self.assertNotIn(
+                rastro, fuera,
+                'hay JavaScript fuera de todo bloque <script>: %s' % rastro)
+
+
+class TresCasosDeCapituloCambiadoTests(TestCase):
+    """Cuando salta cada aviso, segun donde este el jugador.
+
+    Son tres situaciones y la gracia esta en no confundirlas:
+
+      1. Estas EN el capitulo 1 y cambiamos el 1
+         -> se te ha roto la partida: cartel y +500 PA al entrar.
+      2. Estas en el 2 y cambiamos el 1, que ya terminaste
+         -> no has perdido nada: aviso suave, SIN PA. Los 500 llegan solo si
+            decides rejugarlo.
+      3. Estas en el 1 y cambiamos el 2, que no has jugado
+         -> no pasa nada en absoluto: no puedes echar de menos lo que no viste.
+    """
+
+    URL_FIRMAS = '/api/capitulos/firmas/'
+
+    def setUp(self):
+        self.ana = User.objects.create_user('ana', password='clave-de-prueba')
+        self.client.force_login(self.ana)
+        self.cap1 = Capitulo.objects.get(numero=1)
+        self.cap2 = Capitulo.objects.get(numero=2)
+
+    # -- utilidades ------------------------------------------------------ #
+
+    def informar(self, firmas):
+        """El juego cuenta que version tiene ahora mismo cada capitulo."""
+        return self.client.post(
+            self.URL_FIRMAS,
+            data=json.dumps({'usuario_id': self.ana.pk,
+                             'firmas': {str(k): v
+                                        for k, v in firmas.items()}}),
+            content_type='application/json')
+
+    def dar_por_terminado(self, capitulo, firma):
+        CapituloCompletado.objects.update_or_create(
+            usuario=self.ana, capitulo=capitulo, defaults={'firma': firma})
+
+    def saldo(self):
+        self.client.get(reverse('portada'))
+        return PuntosAccion.objects.get(usuario=self.ana).saldo
+
+    def avisos_suaves(self):
+        return AvisoCapituloCambiado.objects.filter(
+            usuario=self.ana, vista=False).count()
+
+    def compensaciones(self):
+        return BonificacionRehacer.objects.filter(usuario=self.ana).count()
+
+    def rejugar(self, numero):
+        return self.client.get(
+            reverse('inicio_juego') + '?capitulo=%d' % numero)
+
+    # -- caso 3: un capitulo que no ha jugado ---------------------------- #
+
+    def test_cambiar_un_capitulo_que_no_ha_jugado_no_avisa_de_nada(self):
+        self.dar_por_terminado(self.cap1, 'v1')
+        self.informar({1: 'v1', 2: 'cambiado'})
+
+        self.assertEqual(self.avisos_suaves(), 0)
+        self.assertEqual(self.compensaciones(), 0)
+
+    # -- caso 2: un capitulo terminado que cambia ------------------------ #
+
+    def test_cambiar_un_capitulo_terminado_avisa_pero_no_paga(self):
+        self.dar_por_terminado(self.cap1, 'v1')
+        antes = self.saldo()
+
+        self.informar({1: 'v2'})
+
+        self.assertEqual(self.avisos_suaves(), 1)
+        self.assertEqual(self.compensaciones(), 0,
+                         'todavia no deberia regalar PA')
+        self.assertEqual(self.saldo(), antes)
+
+    def test_el_aviso_suave_sale_en_la_web(self):
+        self.dar_por_terminado(self.cap1, 'v1')
+        self.informar({1: 'v2'})
+
+        pagina = self.client.get(reverse('portada')).content
+        self.assertIn(b'id="datos-aviso-capitulo"', pagina)
+
+    def test_informar_dos_veces_no_duplica_el_aviso(self):
+        self.dar_por_terminado(self.cap1, 'v1')
+        for _ in range(4):
+            self.informar({1: 'v2'})
+        self.assertEqual(self.avisos_suaves(), 1)
+
+    def test_al_rejugarlo_entonces_si_se_dan_los_500(self):
+        """Es al entrar a rehacerlo cuando de verdad le cuesta tiempo."""
+        self.dar_por_terminado(self.cap1, 'v1')
+        self.informar({1: 'v2'})
+        antes = self.saldo()
+
+        self.rejugar(1)
+
+        self.assertEqual(self.compensaciones(), 1)
+        self.assertEqual(self.saldo(), antes + 500)
+        self.assertEqual(self.avisos_suaves(), 0, 'el aviso ya ha cumplido')
+
+    def test_rejugarlo_dos_veces_no_paga_dos_veces(self):
+        self.dar_por_terminado(self.cap1, 'v1')
+        self.informar({1: 'v2'})
+        self.rejugar(1)
+        tras_la_primera = self.saldo()
+
+        self.rejugar(1)
+        self.assertEqual(self.saldo(), tras_la_primera)
+
+    def test_rejugar_un_capitulo_que_NO_ha_cambiado_no_regala_nada(self):
+        """Repetir por gusto no paga: solo se compensa lo que hemos roto."""
+        self.dar_por_terminado(self.cap1, 'v1')
+        self.informar({1: 'v1'})
+        antes = self.saldo()
+
+        self.rejugar(1)
+
+        self.assertEqual(self.compensaciones(), 0)
+        self.assertEqual(self.saldo(), antes)
+
+    # -- la primera vez, sin firmas apuntadas ---------------------------- #
+
+    def test_los_capitulos_viejos_adoptan_la_firma_en_silencio(self):
+        """Nadie debe recibir un aviso por un cambio que no hemos hecho.
+
+        Los capitulos terminados antes de que existieran las firmas no tienen
+        ninguna apuntada. Compararla con la actual los daria todos por
+        cambiados y avisaria a todo el mundo la primera vez que esto corre.
+        """
+        self.dar_por_terminado(self.cap1, '')
+        self.informar({1: 'v1'})
+
+        self.assertEqual(self.avisos_suaves(), 0)
+        completado = CapituloCompletado.objects.get(
+            usuario=self.ana, capitulo=self.cap1)
+        self.assertEqual(completado.firma, 'v1')
+
+    # -- terminarlo pone la firma al dia --------------------------------- #
+
+    def test_terminar_el_capitulo_apunta_la_version_jugada(self):
+        self.informar({1: 'v9'})
+        self.client.post(
+            '/api/capitulos/completar/',
+            data=json.dumps({'usuario_id': self.ana.pk, 'capitulo': 1}),
+            content_type='application/json')
+
+        completado = CapituloCompletado.objects.get(
+            usuario=self.ana, capitulo=self.cap1)
+        self.assertEqual(completado.firma, 'v9')
+
+    # -- los dos carteles no salen a la vez ------------------------------ #
+
+    def test_nunca_salen_los_dos_carteles_juntos(self):
+        """Dos ventanas seguidas es una de mas; manda la compensacion."""
+        self.dar_por_terminado(self.cap1, 'v1')
+        self.informar({1: 'v2'})
+        self.client.post(
+            '/api/pa/bonificacion-rehacer/',
+            data=json.dumps({'usuario_id': self.ana.pk,
+                             'capitulo': 2, 'firma': 'x'}),
+            content_type='application/json')
+
+        pagina = self.client.get(reverse('portada')).content
+        self.assertIn(b'id="datos-aviso-bonificacion"', pagina)
+        self.assertNotIn(b'id="datos-aviso-capitulo"', pagina)
+
+    # -- que no se pueda falsear ----------------------------------------- #
+
+    def test_el_jugador_no_puede_marcar_su_capitulo_como_al_dia(self):
+        """La firma al completar se lee del servidor, no de la peticion.
+
+        Si se cogiera de lo que manda el navegador, cualquiera podria decir que
+        su capitulo ya esta al dia y perderse los avisos, o al reves, cobrar
+        compensaciones inventadas.
+        """
+        self.informar({1: 'v-buena'})
+        self.client.post(
+            '/api/capitulos/completar/',
+            data=json.dumps({'usuario_id': self.ana.pk, 'capitulo': 1,
+                             'firma': 'v-inventada'}),
+            content_type='application/json')
+
+        completado = CapituloCompletado.objects.get(
+            usuario=self.ana, capitulo=self.cap1)
+        self.assertEqual(completado.firma, 'v-buena')

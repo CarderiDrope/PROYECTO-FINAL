@@ -17,24 +17,11 @@ init python:
         except Exception:
             pass
 
-    def firma_del_guion():
-        """Huella de todos los ficheros del guión ya compilados.
-
-        Ren'Py la calcula sumando el digest de cada fichero del script, así
-        que cambia en cuanto se toca cualquier .rpy y se vuelve a compilar.
-        El propio motor la usa para validar su caché de pantallas, o sea que
-        es estable entre ejecuciones de una misma build.
-        """
-        return renpy.game.script.digest.hexdigest()
-
-    def anotar_firma_del_guion(datos):
-        """Graba la firma dentro de los metadatos de cada guardado."""
-        datos["_firma_guion"] = firma_del_guion()
-
-    # A partir de aquí, todo guardado lleva anotada la versión del guión con
-    # la que se hizo. Los guardados anteriores a este cambio no la llevan, y
-    # por eso se descartarán solos.
-    config.save_json_callbacks.append(anotar_firma_del_guion)
+    # La huella que decide si un guardado sigue sirviendo ya no se calcula
+    # aquí: vive en guardado.rpy, y es por capítulo en vez de global. Antes se
+    # usaba renpy.game.script.digest, que cambia al tocar CUALQUIER .rpy, así
+    # que cada build borraba el progreso de todas las cuentas aunque el cambio
+    # fuese un color de la interfaz.
 
     # Con config.autosave_slots = 1 (ver options.rpy), Ren'Py sobrescribe
     # siempre esta misma ranura y no crea ninguna más.
@@ -61,7 +48,7 @@ init python:
         return borradas
 
     def elegir_autoguardado():
-        """Devuelve (ranura, motivo_de_descarte) para continuar la partida.
+        """Devuelve (ranura, motivo_de_descarte, a_compensar).
 
         Sólo se mira "auto-1". No se ordena por fecha de fichero a propósito:
         la página web reescribe el directorio entero al restaurar la partida,
@@ -69,23 +56,41 @@ init python:
         orden real se pierde. Mirar la fecha hacía que cada recarga eligiese
         una ranura distinta y la partida apareciese en un punto diferente.
 
-        Se descarta cualquier guardado hecho con otra versión del guión:
-        intentar cargarlo dejaría al motor sin ningún punto al que volver, y
-        ese fallo se produce dentro del rollback, donde ya no hay forma de
-        recogerlo (el juego se caería con "The game exited unexpectedly").
+        Un guardado se descarta cuando ha cambiado el capítulo en el que
+        estaba, y sólo entonces. Intentar cargar uno que ya no encaja con el
+        guion dejaría al motor sin ningún punto al que volver, y ese fallo se
+        produce dentro del rollback, donde ya no hay forma de recogerlo: el
+        juego se caería con "The game exited unexpectedly".
+
+        El tercer valor es (capitulo, firma) cuando al jugador se le obliga a
+        rehacer un capítulo, para que la web le abone la compensación. Es None
+        cuando no hay nada que compensar.
         """
         try:
             datos = renpy.slot_json(RANURA_AUTOGUARDADO)
         except Exception as error:
-            return None, "%s: metadatos ilegibles (%s)" % (RANURA_AUTOGUARDADO, error)
+            return None, "metadatos ilegibles (%s)" % error, None
 
         if not datos:
-            return None, None     # No hay partida guardada: jugador nuevo.
+            return None, None, None     # No hay partida guardada: jugador nuevo.
 
-        if datos.get("_firma_guion") != firma_del_guion():
-            return None, "%s: hecho con otra version del guion" % RANURA_AUTOGUARDADO
+        if "_firma_capitulo" not in datos:
+            # Guardado de una build anterior a este sistema. No se sabe por qué
+            # capítulo iba, así que se deja que lo decida la web, que sí lo
+            # tiene apuntado en la cuenta.
+            return None, "hecho con una build anterior", (None, None)
 
-        return RANURA_AUTOGUARDADO, None
+        numero = datos.get("_capitulo")
+        guardada = datos.get("_firma_capitulo")
+        actual = firma_de_capitulo(numero)
+
+        if actual is None:
+            return None, "el capitulo %s ya no existe" % numero, (numero, guardada)
+
+        if guardada != actual:
+            return None, "el capitulo %s ha cambiado" % numero, (numero, guardada)
+
+        return RANURA_AUTOGUARDADO, None, None
 
     # ----------------------------------------------------------------- #
     # Capítulos
@@ -225,16 +230,28 @@ label main_menu:
         # de la web, eso manda sobre el autoguardado: no se continúa nada,
         # se empieza ese capítulo. El salto en sí se hace en "start", nunca
         # aquí (ver el aviso de arriba sobre el contexto del menú).
+        # Lo primero: contarle a la web con qué versión de cada capítulo
+        # está jugando. Así puede avisar al jugador de que hay cambios en
+        # alguno que ya terminó, sin esperar a que vuelva a entrar en él.
+        informar_de_las_firmas()
+
         _capitulo_web = capitulo_pedido()
 
         if _capitulo_web is not None:
             registrar("La web pide empezar el capitulo %d" % _capitulo_web)
-            _ranura_continuar, _descarte = None, None
+            _ranura_continuar, _descarte, _compensar = None, None, None
         else:
-            _ranura_continuar, _descarte = elegir_autoguardado()
+            _ranura_continuar, _descarte, _compensar = elegir_autoguardado()
 
         if _descarte:
             registrar("Autoguardado descartado -> %s" % _descarte)
+
+        # Al jugador se le ha ido el progreso porque hemos tocado el capítulo
+        # que tenía a medias. La web le abona los PA de compensación; sólo los
+        # da una vez por capítulo y versión, así que pedirlo de más no regala
+        # nada.
+        if _compensar is not None:
+            pedir_bonificacion(_compensar[0], _compensar[1])
 
         # Se hace después de elegir, para no borrar la ranura que se va a
         # cargar si viniera de una build antigua.

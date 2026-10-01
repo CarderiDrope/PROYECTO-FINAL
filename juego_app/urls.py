@@ -46,6 +46,17 @@ urlpatterns = [
     path('api/pa/gastar/', views.gastar_puntos, name='gastar_puntos'),
     path('api/pa/establecer/', views.establecer_puntos,
          name='establecer_puntos'),
+    # Compensación por tener que rehacer un capítulo que hemos tocado.
+    path('api/pa/bonificacion-rehacer/', views.bonificacion_rehacer,
+         name='bonificacion_rehacer'),
+    path('api/pa/bonificacion-vista/', views.cerrar_aviso_bonificacion,
+         name='cerrar_aviso_bonificacion'),
+    # El juego informa de la version que tiene ahora cada capitulo, y la web
+    # avisa de los que el jugador ya termino y han cambiado desde entonces.
+    path('api/capitulos/firmas/', views.registrar_firmas_capitulos,
+         name='registrar_firmas_capitulos'),
+    path('api/capitulos/aviso-visto/', views.cerrar_aviso_capitulo,
+         name='cerrar_aviso_capitulo'),
 
     # Inventario del jugador
     path('inventario/', views.inventario, name='inventario'),

@@ -67,6 +67,13 @@ TEMPLATES = [
                 'juego_app.context_processors.puntos_accion',
                 # Nombre del Perfil, para saludar por él en la cabecera.
                 'juego_app.context_processors.perfil_jugador',
+                # El cartel que avisa de que se ha tenido que rehacer
+                # un capítulo y de los PA de compensación. Va aquí
+                # para que pueda salir en cualquier página.
+                'juego_app.context_processors.aviso_bonificacion',
+                # Y el aviso suave: un capítulo que ya terminó y que
+                # ha cambiado. Ése no regala PA.
+                'juego_app.context_processors.aviso_capitulo_cambiado',
             ],
         },
     },
@@ -197,6 +204,15 @@ LOGOUT_REDIRECT_URL = '/accounts/login/'  # Redirige a la página de inicio de s
 
 # Cuántos PA se ingresan la primera vez que una cuenta se conecta cada día.
 PA_DIARIOS = 1000
+
+# Compensación por tener que rehacer un capítulo.
+#
+# Un guardado de Ren'Py apunta por dentro a las sentencias concretas por las
+# que ha pasado la partida, así que al tocar un capítulo los guardados que
+# iban por él dejan de servir. El jugador no tiene culpa de eso, así que se
+# le abonan estos PA. Se pagan una sola vez por capítulo y versión: lo
+# controla el modelo BonificacionRehacer.
+PA_BONIFICACION_REHACER = 500
 
 # PROVISIONAL, SÓLO PARA PRUEBAS.
 #

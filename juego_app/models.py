@@ -219,6 +219,16 @@ class CapituloCompletado(models.Model):
     # primera. Es lo que permite saber cuál es el capítulo recién acabado
     # cuando el jugador repite uno viejo.
     completado_en = models.DateTimeField(auto_now=True)
+    # Huella de la VERSIÓN del capítulo que este jugador llegó a ver.
+    #
+    # Comparándola con la que tiene el juego ahora mismo (FirmaCapitulo) se
+    # sabe si el capítulo ha cambiado desde que lo jugó, y por tanto si hay
+    # algo nuevo que merezca la pena avisarle.
+    #
+    # Vacía en los que se terminaron antes de que esto existiera. Una firma
+    # vacía no se compara con nada: se adopta la actual en silencio, para no
+    # avisar a todo el mundo de un cambio que nadie ha hecho.
+    firma = models.CharField(max_length=64, blank=True, default='')
 
     class Meta:
         unique_together = ('usuario', 'capitulo')
@@ -674,3 +684,123 @@ class PaquetePA(models.Model):
         if not self.precio:
             return 0
         return int(self.cantidad_pa / self.precio)
+
+
+class BonificacionRehacer(models.Model):
+    """Compensación en PA por haber tenido que rehacer un capítulo.
+
+    Un guardado de Ren'Py apunta por dentro a las sentencias concretas por las
+    que ha pasado la partida, así que cuando se toca un capítulo los guardados
+    que iban por él dejan de servir y hay que empezarlo otra vez. No es culpa
+    del jugador, así que se le abonan PA por las molestias.
+
+    Esta tabla existe para que eso se pague UNA sola vez. La clave es la terna
+    (cuenta, capítulo, firma): la firma es la huella de esa versión del
+    capítulo, así que si más adelante se vuelve a tocar, la firma cambia, la
+    terna es nueva y toca compensar otra vez. Lo que no se puede es cobrar dos
+    veces por el mismo destrozo recargando la página.
+
+    capitulo admite nulo porque los guardados anteriores a este sistema no
+    dicen por qué capítulo iban; en ese caso se compensa igual, usando lo que
+    la cuenta tuviera apuntado.
+    """
+
+    usuario = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='bonificaciones_rehacer'
+    )
+    capitulo = models.ForeignKey(
+        'Capitulo', on_delete=models.PROTECT, null=True, blank=True,
+        related_name='+',
+    )
+    # Huella de la versión del capítulo que se perdió. Cadena vacía para los
+    # guardados antiguos que no la llevaban: unique_together no distingue
+    # entre dos NULL, y eso dejaría cobrar la compensación tantas veces como
+    # se quisiera.
+    firma = models.CharField(max_length=64, blank=True, default='')
+    puntos = models.PositiveIntegerField(default=0)
+    concedida_en = models.DateTimeField(auto_now_add=True)
+    # ¿Se le ha llegado a enseñar el cartel al jugador?
+    #
+    # Hace falta aparte de la fila: los PA se ingresan en cuanto el juego
+    # detecta el problema, pero el jugador podría estar mirando otra cosa, o
+    # cerrar la pestaña antes de que le dé tiempo a leer nada. Mientras esto
+    # siga en False, el cartel vuelve a salir en cualquier página, así que el
+    # aviso no se pierde por cambiar de sitio ni por recargar.
+    avisada = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = 'bonificación por rehacer'
+        verbose_name_plural = 'bonificaciones por rehacer'
+        unique_together = ('usuario', 'capitulo', 'firma')
+        ordering = ('-concedida_en',)
+
+    def __str__(self):
+        return "%s: +%d PA por el capítulo %s" % (
+            self.usuario.username, self.puntos,
+            self.capitulo.numero if self.capitulo else '?',
+        )
+
+
+class FirmaCapitulo(models.Model):
+    """La huella que tiene AHORA MISMO cada capítulo en el juego.
+
+    La calcula Ren'Py (ver firma_de_capitulo en TFG_Videojuego/game/guardado.rpy)
+    y la manda al arrancar. Aquí se guarda una fila por capítulo, compartida
+    por todas las cuentas: es una propiedad de la build, no de nadie.
+
+    Sirve para contestar la única pregunta que importa: ¿ha cambiado este
+    capítulo desde que fulano lo jugó? Se compara con la firma que quedó
+    apuntada en su CapituloCompletado.
+    """
+
+    capitulo = models.OneToOneField(
+        'Capitulo', on_delete=models.CASCADE, related_name='firma_actual'
+    )
+    firma = models.CharField(max_length=64)
+    actualizada_en = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'firma de capítulo'
+        verbose_name_plural = 'firmas de capítulos'
+
+    def __str__(self):
+        return "Capítulo %s: %s" % (self.capitulo.numero, self.firma[:12])
+
+
+class AvisoCapituloCambiado(models.Model):
+    """Aviso de que un capítulo YA TERMINADO ha cambiado.
+
+    Es el hermano pequeño de BonificacionRehacer, y la diferencia es
+    deliberada: aquí no se regala nada.
+
+    Si el capítulo que has cambiado es el que el jugador tenía a medias, se le
+    ha estropeado la partida y se le compensa. Pero si es uno que ya terminó,
+    no ha perdido nada: su progreso sigue intacto y puede seguir hacia
+    adelante. Lo único que pasa es que hay contenido nuevo que quizá quiera
+    ver, y de eso se le avisa. Los PA llegan sólo si decide rejugarlo, que es
+    cuando de verdad le cuesta tiempo.
+
+    La terna (cuenta, capítulo, firma) hace que el aviso salga una vez por
+    cada versión: si el capítulo se vuelve a tocar, vuelve a avisarse.
+    """
+
+    usuario = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='avisos_capitulo'
+    )
+    capitulo = models.ForeignKey(
+        'Capitulo', on_delete=models.PROTECT, related_name='+'
+    )
+    # La firma NUEVA, la que el jugador todavía no ha visto.
+    firma = models.CharField(max_length=64)
+    vista = models.BooleanField(default=False)
+    creada_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'aviso de capítulo cambiado'
+        verbose_name_plural = 'avisos de capítulos cambiados'
+        unique_together = ('usuario', 'capitulo', 'firma')
+        ordering = ('-creada_en',)
+
+    def __str__(self):
+        return "%s: cambios en el capítulo %s" % (
+            self.usuario.username, self.capitulo.numero)

@@ -58,6 +58,18 @@ SECCIONES = [
                     'del día.',
             },
             {
+                'pregunta': '¿Por qué me han aparecido 500 PA de golpe?',
+                'respuesta':
+                    'Es una compensación. Cuando cambiamos un capítulo que tenías '
+                    'a medias, tu punto de guardado dentro de ese capítulo deja '
+                    'de servir y tienes que empezarlo otra vez. No es culpa tuya, '
+                    'así que te abonamos 500 PA por las molestias.\n\n'
+                    'Sólo pasa con el capítulo en el que te quedaste: lo que ya '
+                    'tengas terminado, tus objetos y tu biblioteca no se tocan.\n\n'
+                    'Se paga una sola vez por cada capítulo que te hayamos '
+                    'estropeado, así que recargar la página no suma más.',
+            },
+            {
                 'pregunta': '¿Puedo comprar PA?',
                 'respuesta':
                     'No. La Tienda existe, pero es una maqueta: enseña cómo '

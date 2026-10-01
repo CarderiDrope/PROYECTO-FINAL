@@ -52,6 +52,16 @@
         urlTerminarLibre: personalizada.urlTerminarLibre
             || '/api/partida/libre/terminar/',
 
+        // Compensación en PA cuando al jugador se le ha ido el progreso
+        // porque hemos tocado el capítulo que tenía a medias.
+        urlBonificacionRehacer: personalizada.urlBonificacionRehacer
+            || '/api/pa/bonificacion-rehacer/',
+
+        // Version que tiene ahora mismo cada capitulo. Con esto la web sabe
+        // cuales han cambiado desde que el jugador los termino.
+        urlFirmasCapitulos: personalizada.urlFirmasCapitulos
+            || '/api/capitulos/firmas/',
+
         // Red de seguridad: cada cuánto se mira el directorio por si el aviso
         // directo de Ren'Py (ver engancharAvisoDeGuardado) no llegase.
         msVigilancia: 1000,
@@ -1053,6 +1063,117 @@
         }).catch(function (error) {
             log('No se ha podido marcar el capitulo', numero, error.message);
         }).then(irALaSeccion);
+    };
+
+    /**
+     * Pide la compensación por haber tenido que rehacer un capítulo.
+     *
+     * La llama el juego desde guardado.rpy cuando descarta un guardado porque
+     * el capítulo por el que iba ha cambiado. Aquí no se decide nada: quien
+     * dice si corresponde, y cuántos PA son, es el servidor. Esta función se
+     * limita a contarle lo que ha pasado.
+     *
+     * Por eso llamarla de más es inofensivo: el servidor sólo paga una vez por
+     * capítulo y versión. Y hace falta que lo sea, porque el juego la llama
+     * cada vez que arranca sin poder continuar, lo que puede ocurrir varias
+     * veces seguidas mientras el jugador rehace el capítulo.
+     */
+    window.pedirBonificacionRehacer = function (numero, firma) {
+
+        if (!sesionValida || !usuarioSesion) {
+            log('Sin sesión válida: no se pide la bonificación.');
+            return;
+        }
+
+        if (ES_LIBRE) {
+            // Una relectura no cuenta para nada, tampoco para compensar: el
+            // progreso de verdad sigue intacto en la partida principal.
+            log('Repetición libre: no hay nada que compensar.');
+            return;
+        }
+
+        fetch(CONFIG.urlBonificacionRehacer, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': obtenerCookie('csrftoken') || '',
+            },
+            body: JSON.stringify({
+                usuario_id: usuarioSesion,
+                capitulo: (numero === undefined ? null : numero),
+                firma: (firma === undefined ? null : firma),
+            }),
+        }).then(function (respuesta) {
+            return respuesta.json();
+        }).then(function (datos) {
+            if (datos && datos.concedida) {
+                log('Bonificación concedida: +' + datos.puntos + ' PA');
+                // Las dos cosas viven en la página de fuera: el contador de la
+                // cabecera y el cartel que explica lo que ha pasado.
+                try {
+                    if (window.parent && window.parent.actualizarPA) {
+                        window.parent.actualizarPA(datos.saldo);
+                    }
+                    if (window.parent && window.parent.mostrarAvisoBonificacion) {
+                        // Sacarlo ya, sin esperar a que cambie de página. Si
+                        // esta llamada no llegase, el cartel saldría igual en
+                        // la siguiente página: el servidor lo tiene apuntado
+                        // como pendiente hasta que se cierra.
+                        window.parent.mostrarAvisoBonificacion({
+                            id: datos.aviso_id,
+                            puntos: datos.puntos,
+                            capitulo: datos.capitulo,
+                            titulo_capitulo: datos.titulo_capitulo || ''
+                        });
+                    }
+                } catch (error) {
+                    log('No se ha podido avisar a la página:', error);
+                }
+            } else {
+                log('Bonificación ya concedida antes: no se repite.');
+            }
+        }).catch(function (error) {
+            log('No se ha podido pedir la bonificación:', error.message);
+        });
+    };
+
+    /**
+     * Le pasa a la web la version que tiene ahora mismo cada capitulo.
+     *
+     * La llama el juego al arrancar, una sola vez. El servidor compara cada
+     * una con la que el jugador vio cuando termino ese capitulo y decide si
+     * hay algo que avisarle; aqui no se decide nada.
+     *
+     * En una relectura no se manda: una relectura no cambia el progreso de
+     * nadie y el aviso ya habra salido, o saldra, por la partida de verdad.
+     */
+    window.reportarFirmasDeCapitulos = function (firmas) {
+
+        if (!sesionValida || !usuarioSesion || ES_LIBRE) {
+            return;
+        }
+
+        fetch(CONFIG.urlFirmasCapitulos, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': obtenerCookie('csrftoken') || '',
+            },
+            body: JSON.stringify({
+                usuario_id: usuarioSesion,
+                firmas: firmas || {},
+            }),
+        }).then(function (respuesta) {
+            return respuesta.json();
+        }).then(function (datos) {
+            if (datos && datos.avisos && datos.avisos.length) {
+                log('Capitulos terminados que han cambiado:', datos.avisos);
+            }
+        }).catch(function (error) {
+            log('No se han podido informar las firmas:', error.message);
+        });
     };
 
     // Expuesto para depurar desde la consola del navegador.

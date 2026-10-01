@@ -147,6 +147,143 @@
             padding: 20px;
             text-align: center;
         }
+
+        /* --- Cartel de la compensacion ------------------------------- */
+
+        /*
+         * Tapa la web entera, juego incluido.
+         *
+         * El juego vive en un iframe, y un iframe no se deja "desactivar"
+         * desde fuera. Lo que sí funciona es ponerle algo encima: esta capa
+         * cubre toda la ventana con un z-index por encima de todo, así que
+         * ningún clic llega ni al juego ni a los botones del menú. Como en la
+         * build sólo responde el clic izquierdo, con taparla basta.
+         */
+        .capa-aviso {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.78);
+        }
+        /* Imprescindible, y el fallo se ha repetido ya varias veces en este
+           proyecto: "display: flex" gana al atributo hidden, así que sin esta
+           línea el cartel saldría SIEMPRE, incluso sin nada que avisar. */
+        .capa-aviso[hidden] { display: none; }
+
+        .cartel-aviso {
+            width: 100%;
+            max-width: 520px;
+            background-color: #2b2b2b;
+            border: 2px solid #ff69b4;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            padding: 28px 30px 24px 30px;
+            text-align: center;
+            color: #e8e8e8;
+        }
+
+        .cartel-aviso h2 {
+            margin: 0 0 6px 0;
+            font-size: 20px;
+            color: #ff69b4;
+        }
+
+        .cartel-aviso .cartel-capitulo {
+            margin: 0 0 18px 0;
+            font-size: 13px;
+            color: #bdbdbd;
+        }
+
+        .cartel-aviso p {
+            margin: 0 0 14px 0;
+            font-size: 14.5px;
+            line-height: 1.55;
+            text-align: left;
+        }
+
+        /* Los PA, que es lo que el jugador quiere ver. */
+        .cartel-premio {
+            margin: 18px auto;
+            padding: 14px 10px 12px 10px;
+            max-width: 280px;
+            background-color: #1f1f1f;
+            border: 1px solid #52324a;
+            border-radius: 10px;
+        }
+
+        /* La cifra y las letras, en la misma linea.
+           Antes habia una regla para TODOS los span de aqui dentro que les
+           ponia display:block, y eso partia el "+", el "500" y el "PA" en tres
+           lineas distintas. Ahora cada parte tiene su propia clase. */
+        .cartel-premio-cifra {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 8px;
+            font-weight: bold;
+            color: #ffd54f;
+            line-height: 1.1;
+            /* Un solo tamano para todo: el "+500" y el "PA" se leen como una
+               sola cifra. Con el numero mucho mas grande que las letras, el
+               conjunto quedaba desequilibrado. */
+            font-size: 36px;
+        }
+
+        .cartel-premio-nota {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            font-weight: normal;
+            color: #bdbdbd;
+        }
+
+        .cartel-aviso button {
+            margin-top: 4px;
+            padding: 11px 34px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #ff69b4;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .cartel-aviso button:hover { background-color: #ff1493; }
+        .cartel-aviso button:focus-visible { outline: 3px solid #ffd54f; }
+
+        /* El cartel de novedades es el hermano tranquilo: aqui no se ha roto
+           nada, asi que ni borde rosa ni urgencia. */
+        .cartel-aviso.cartel-suave { border-color: #52324a; }
+        .cartel-aviso.cartel-suave h2 { color: #c9a0dc; }
+
+        .cartel-botones {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .cartel-aviso button.secundario {
+            background-color: #3b3b3b;
+            color: #e8e8e8;
+        }
+        .cartel-aviso button.secundario:hover { background-color: #4a4a4a; }
+
+        /* La promesa de los PA, sin el tamanazo del otro cartel: aqui todavia
+           no se han dado. */
+        .cartel-promesa {
+            margin: 16px auto;
+            padding: 10px 14px;
+            background-color: #1f1f1f;
+            border: 1px solid #52324a;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #ffd54f;
+        }
     </style>
     {% if pa %}
     <script>
@@ -225,6 +362,230 @@
         {% block content %}
         {% endblock %}
     </div>
+
+    <!--
+        Cartel de la compensacion por rehacer un capitulo.
+
+        Sale cuando hemos tocado el capitulo que el jugador tenia a medias: su
+        punto de guardado dentro de ese capitulo deja de servir y tiene que
+        rehacerlo, asi que se le abonan PA.
+
+        role="dialog" y aria-modal avisan a los lectores de pantalla de que lo
+        de detras no cuenta mientras esto este abierto.
+    -->
+    {% if aviso_bonificacion %}
+        {{ aviso_bonificacion|json_script:"datos-aviso-bonificacion" }}
+    {% endif %}
+
+    <div class="capa-aviso" id="capa-aviso-bonificacion" hidden
+         role="dialog" aria-modal="true"
+         aria-labelledby="titulo-aviso-bonificacion">
+        <div class="cartel-aviso">
+            <h2 id="titulo-aviso-bonificacion">Hemos tocado tu capítulo</h2>
+            <p class="cartel-capitulo" id="aviso-capitulo"></p>
+
+            <p>
+                Hemos cambiado el capítulo que tenías a medias. El punto por
+                el que ibas dentro de ese capítulo ya no encaja con la versión
+                nueva, así que tendrás que empezarlo otra vez.
+            </p>
+            <p>
+                <b>No pierdes nada más.</b> Los capítulos que ya tenías
+                terminados, tus objetos y tu biblioteca siguen igual, y tus PA
+                tampoco se han tocado.
+            </p>
+
+            <div class="cartel-premio">
+                <div class="cartel-premio-cifra">
+                    <span class="numero">+<span id="aviso-puntos-cifra">500</span></span>
+                    <span class="unidad">PA</span>
+                </div>
+                <span class="cartel-premio-nota">por las molestias, ya en tu cuenta</span>
+            </div>
+
+            <button type="button" id="aviso-cerrar">Entendido</button>
+        </div>
+    </div>
+
+
+    {% if aviso_capitulo_cambiado %}
+        {{ aviso_capitulo_cambiado|json_script:"datos-aviso-capitulo" }}
+    {% endif %}
+
+    <!--
+        Cartel de novedades en un capitulo YA TERMINADO.
+
+        Es el aviso suave, y la diferencia con el otro es deliberada: aqui el
+        jugador no ha perdido nada. Su partida sigue donde estaba y puede
+        ignorar esto para siempre. Los PA llegan solo si decide rejugarlo.
+    -->
+    <div class="capa-aviso" id="capa-aviso-capitulo" hidden
+         role="dialog" aria-modal="true"
+         aria-labelledby="titulo-aviso-capitulo">
+        <div class="cartel-aviso cartel-suave">
+            <h2 id="titulo-aviso-capitulo">Hay novedades en un capítulo</h2>
+            <p class="cartel-capitulo" id="aviso-cap-linea"></p>
+
+            <p>
+                Hemos cambiado un capítulo que tú ya tenías terminado, así que
+                hay cosas que no has llegado a ver.
+            </p>
+            <p>
+                <b>Tu partida no se ha tocado.</b> Puedes seguir adelante como
+                si nada: esto es sólo para que lo sepas.
+            </p>
+
+            <div class="cartel-promesa">
+                Si decides rejugarlo, te damos <b>+500 PA</b> por las molestias.
+            </div>
+
+            <div class="cartel-botones">
+                <button type="button" id="aviso-cap-ir">Ver capítulos</button>
+                <button type="button" class="secundario"
+                        id="aviso-cap-cerrar">Ahora no</button>
+            </div>
+        </div>
+    </div>
+
+    {% if user.is_authenticated %}
+    <script>
+    (function () {
+        'use strict';
+
+        // Lo que el servidor diga que hay pendiente de avisar, si hay algo.
+        // Puede no haber nada: el cartel tambien se puede pedir desde el juego
+        // en caliente (ver mostrarAvisoBonificacion mas abajo).
+        // Los datos llegan en una etiqueta aparte, puesta con json_script.
+        // Asi los escapa Django y no hay forma de que un titulo con comillas,
+        // o con una etiqueta de cierre de guion dentro, rompa este bloque.
+        //
+        // Y ojo con escribir esa etiqueta de cierre aqui, ni siquiera dentro
+        // de un comentario como este: el navegador no entiende los
+        // comentarios de JavaScript al partir el HTML, asi que en cuanto la
+        // ve da el bloque por terminado y vuelca el resto como texto en la
+        // pagina. Es exactamente lo que paso la primera vez.
+        var pendiente = null;
+        var caja = document.getElementById('datos-aviso-bonificacion');
+        if (caja) {
+            try {
+                pendiente = JSON.parse(caja.textContent);
+            } catch (error) {
+                pendiente = null;
+            }
+        }
+
+        var capa = document.getElementById('capa-aviso-bonificacion');
+        var boton = document.getElementById('aviso-cerrar');
+        var cifra = document.getElementById('aviso-puntos-cifra');
+        var linea = document.getElementById('aviso-capitulo');
+
+        if (!capa || !boton) {
+            return;
+        }
+
+        var abierto = null;
+        var desplazamientoPrevio = '';
+
+        function urlCerrar() {
+            return '{% url "cerrar_aviso_bonificacion" %}';
+        }
+
+        function cookie(nombre) {
+            var trozos = ('; ' + document.cookie).split('; ' + nombre + '=');
+            return trozos.length === 2 ? trozos.pop().split(';').shift() : '';
+        }
+
+        function abrir(datos) {
+            if (!datos) {
+                return;
+            }
+
+            abierto = datos;
+            cifra.textContent = String(datos.puntos || 0);
+
+            if (datos.capitulo) {
+                linea.textContent = 'Capitulo ' + datos.capitulo
+                    + (datos.titulo_capitulo ? ': ' + datos.titulo_capitulo : '');
+            } else {
+                linea.textContent = 'Tu partida guardada era de una version anterior.';
+            }
+
+            capa.hidden = false;
+
+            // Nada de hacer scroll por detras mientras el cartel este puesto.
+            desplazamientoPrevio = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+
+            boton.focus();
+        }
+
+        function cerrar() {
+            capa.hidden = true;
+            document.body.style.overflow = desplazamientoPrevio;
+
+            if (!abierto || !abierto.id) {
+                abierto = null;
+                return;
+            }
+
+            // Se avisa al servidor de que ya esta leido. Si la peticion
+            // fallara, lo unico que pasa es que el cartel vuelve a salir en la
+            // siguiente pagina, que es el fallo bueno de los dos posibles.
+            fetch(urlCerrar(), {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': cookie('csrftoken')
+                },
+                body: JSON.stringify({ id: abierto.id })
+            }).catch(function () { /* se reintenta solo al recargar */ });
+
+            abierto = null;
+        }
+
+        boton.addEventListener('click', cerrar);
+
+        // El teclado tampoco debe poder esquivarlo: mientras este abierto, el
+        // tabulador se queda dando vueltas en el unico boton que hay, y Escape
+        // cierra, que es lo que cualquiera va a intentar primero.
+        capa.addEventListener('keydown', function (evento) {
+            if (capa.hidden) {
+                return;
+            }
+            if (evento.key === 'Escape') {
+                evento.preventDefault();
+                cerrar();
+            }
+            if (evento.key === 'Tab') {
+                evento.preventDefault();
+                boton.focus();
+            }
+        });
+
+        document.addEventListener('focusin', function (evento) {
+            if (!capa.hidden && !capa.contains(evento.target)) {
+                boton.focus();
+            }
+        });
+
+        // Para que el juego pueda sacarlo en caliente, sin esperar a que el
+        // jugador cambie de pagina: lo llama sync_partida.js desde el iframe
+        // en cuanto el servidor concede la compensacion.
+        window.mostrarAvisoBonificacion = function (datos) {
+            if (!capa.hidden) {
+                return;          // Ya hay uno puesto.
+            }
+            abrir(datos);
+        };
+
+        if (pendiente) {
+            abrir(pendiente);
+        }
+    })();
+    </script>
+    {% endif %}
+
     {% if user.is_authenticated %}
     <script>
     (function () {
@@ -413,6 +774,104 @@
             if (evento.key === 'Enter' || evento.key === ' ') {
                 evento.preventDefault();
                 editar();
+            }
+        });
+    })();
+    </script>
+    {% endif %}
+    {% if user.is_authenticated %}
+    <script>
+    (function () {
+        'use strict';
+
+        // Cartel de novedades en un capitulo ya terminado.
+        //
+        // Comparte capa y recuadro con el de la compensacion, pero no compite
+        // con el: el context processor no manda los dos a la vez, porque dos
+        // ventanas seguidas es una de mas.
+        var caja = document.getElementById('datos-aviso-capitulo');
+        var capa = document.getElementById('capa-aviso-capitulo');
+        var cerrar = document.getElementById('aviso-cap-cerrar');
+        var ir = document.getElementById('aviso-cap-ir');
+        var linea = document.getElementById('aviso-cap-linea');
+
+        if (!caja || !capa || !cerrar || !ir) {
+            return;
+        }
+
+        var datos = null;
+        try {
+            datos = JSON.parse(caja.textContent);
+        } catch (error) {
+            return;
+        }
+        if (!datos) {
+            return;
+        }
+
+        function cookie(nombre) {
+            var trozos = ('; ' + document.cookie).split('; ' + nombre + '=');
+            return trozos.length === 2 ? trozos.pop().split(';').shift() : '';
+        }
+
+        var desplazamientoPrevio = '';
+
+        function marcarLeido() {
+            // Si esta peticion fallara, el cartel volveria a salir en la
+            // siguiente pagina. Es el fallo bueno de los dos posibles.
+            return fetch('{% url "cerrar_aviso_capitulo" %}', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': cookie('csrftoken')
+                },
+                body: JSON.stringify({ id: datos.id })
+            }).catch(function () { /* se reintenta al recargar */ });
+        }
+
+        function ocultar() {
+            capa.hidden = true;
+            document.body.style.overflow = desplazamientoPrevio;
+        }
+
+        linea.textContent = 'Capitulo ' + datos.capitulo
+            + (datos.titulo_capitulo ? ': ' + datos.titulo_capitulo : '');
+
+        capa.hidden = false;
+        desplazamientoPrevio = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        cerrar.focus();
+
+        cerrar.addEventListener('click', function () {
+            ocultar();
+            marcarLeido();
+        });
+
+        ir.addEventListener('click', function () {
+            ocultar();
+            // La navegacion va DESPUES de que el servidor conteste: si se
+            // cambiase de pagina a mitad, el navegador cancelaria la peticion
+            // y el aviso volveria a salir al llegar.
+            marcarLeido().then(function () {
+                window.location.href = '{% url "capitulos" %}';
+            });
+        });
+
+        capa.addEventListener('keydown', function (evento) {
+            if (capa.hidden) {
+                return;
+            }
+            if (evento.key === 'Escape') {
+                evento.preventDefault();
+                ocultar();
+                marcarLeido();
+            }
+        });
+
+        document.addEventListener('focusin', function (evento) {
+            if (!capa.hidden && !capa.contains(evento.target)) {
+                cerrar.focus();
             }
         });
     })();

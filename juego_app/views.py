@@ -26,12 +26,14 @@ from .capitulos import (capitulo_jugable, debe_ir_a_capitulos,
 from .forms import MAX_REDES, PerfilForm, RedesFormSet
 from .inventario import (entregar_objeto, inventario_en_rejilla,
                          usar_objeto)
-from .puntos_accion import asegurar_recarga_diaria
+from .puntos_accion import PA_BONIFICACION_REHACER, asegurar_recarga_diaria
+from .puntos_accion import bonificar as bonificar_pa
 from .puntos_accion import establecer as establecer_pa
 from .puntos_accion import estado as estado_pa
 from .puntos_accion import gastar as gastar_pa
 from .tienda import catalogo
-from .models import (Capitulo, CapituloCompletado, Noticia, PartidaLibre,
+from .models import (AvisoCapituloCambiado, BonificacionRehacer, Capitulo,
+                     CapituloCompletado, FirmaCapitulo, Noticia, PartidaLibre,
                      PartidaUsuario, PerfilUsuario)
 from .zodiaco import SIGNOS
 
@@ -160,6 +162,54 @@ def portada(request):
     })
 
 
+def _compensar_si_rejuega_capitulo_cambiado(usuario, capitulo):
+    """Abona los PA si va a rehacer un capítulo terminado que hemos cambiado.
+
+    Es el tercero de los tres casos, y el que más fácil se confunde con los
+    otros dos:
+
+      - El capítulo que tenía A MEDIAS y hemos cambiado: se le ha roto la
+        partida sin pedirle permiso, así que se le compensa en cuanto entra.
+        Ese camino va por bonificacion_rehacer.
+      - Un capítulo YA TERMINADO que hemos cambiado: no ha perdido nada. Sólo
+        se le avisa, y puede ignorarlo para siempre.
+      - Ese mismo capítulo, cuando decide rejugarlo: AHORA sí le cuesta
+        tiempo, así que ahora se le compensa. Es esta función.
+
+    Devuelve True si se ha concedido algo, para poder comprobarlo.
+    """
+    if capitulo is None:
+        return False
+
+    completado = (CapituloCompletado.objects
+                  .filter(usuario=usuario, capitulo=capitulo)
+                  .first())
+
+    # No lo había terminado: no está rejugando nada, está jugándolo.
+    if completado is None or not completado.firma:
+        return False
+
+    actual = FirmaCapitulo.objects.filter(capitulo=capitulo).first()
+    if actual is None or actual.firma == completado.firma:
+        return False
+
+    _, creada = BonificacionRehacer.objects.get_or_create(
+        usuario=usuario, capitulo=capitulo, firma=actual.firma,
+        defaults={'puntos': PA_BONIFICACION_REHACER},
+    )
+
+    if not creada:
+        return False
+
+    bonificar_pa(usuario, PA_BONIFICACION_REHACER)
+
+    # El aviso ya ha cumplido: ha entrado a rejugarlo.
+    AvisoCapituloCambiado.objects.filter(
+        usuario=usuario, capitulo=capitulo).update(vista=True)
+
+    return True
+
+
 @ensure_csrf_cookie
 @never_cache
 def inicio_juego(request):
@@ -192,6 +242,13 @@ def inicio_juego(request):
             numero=capitulo).first()
         partida.capitulo_en_curso = True
         partida.save(update_fields=['capitulo_actual', 'capitulo_en_curso'])
+
+        # Si está rejugando un capítulo que ya tenía terminado Y que hemos
+        # cambiado desde entonces, es ahora cuando le cuesta tiempo rehacerlo,
+        # así que es ahora cuando se le compensa. Hasta este momento sólo
+        # tenía un aviso: su progreso estaba intacto y podía ignorarlo.
+        _compensar_si_rejuega_capitulo_cambiado(request.user,
+                                                partida.capitulo_actual)
 
     elif debe_ir_a_capitulos(request.user):
         # Ya terminó el capítulo que tenía entre manos, así que no hay nada
@@ -648,6 +705,18 @@ def completar_capitulo(request):
         # el que aparezca como "recién terminado" en la sección.
         completado.save()
 
+    # Con qué versión del capítulo se ha jugado. Es lo que permite saber más
+    # adelante si ha cambiado desde entonces. Se lee de la firma que el juego
+    # informó al arrancar, no de la petición: así el jugador no puede decidir
+    # que su capítulo "ya está al día" mandando lo que le convenga.
+    firma_actual = FirmaCapitulo.objects.filter(capitulo=capitulo).first()
+    if firma_actual is not None and completado.firma != firma_actual.firma:
+        completado.firma = firma_actual.firma
+        completado.save(update_fields=['firma'])
+        # Ya ha visto la versión nueva: el aviso sobra.
+        AvisoCapituloCambiado.objects.filter(
+            usuario=request.user, capitulo=capitulo).update(vista=True)
+
     # El jugador se queda posicionado en el capítulo que acaba de terminar.
     # Con update_fields para no tocar ultima_actualizacion, que habla del
     # autoguardado y no de los capítulos.
@@ -981,3 +1050,229 @@ def ayuda(request):
         'secciones': sesiones_de_ayuda(),
         'total_preguntas': total_de_preguntas(),
     })
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def bonificacion_rehacer(request):
+    """Abona los PA de compensación por tener que rehacer un capítulo.
+
+    La pide el juego cuando descarta un guardado porque el capítulo por el que
+    iba ha cambiado (ver elegir_autoguardado en TFG_Videojuego/game/script.rpy).
+
+    Quién decide que corresponde es el servidor, no el juego. El juego sólo
+    cuenta lo que le ha pasado; aquí se mira si esa compensación ya se pagó.
+    Por eso da igual que alguien llame a esta ruta a mano o recargue la página
+    diez veces: la terna (cuenta, capítulo, firma) sólo se paga una vez.
+
+    Si más adelante se vuelve a tocar ese mismo capítulo, su firma cambia, la
+    terna es nueva y entonces sí se vuelve a compensar, que es justo lo que
+    tiene que pasar: se le ha vuelto a estropear la partida.
+    """
+    try:
+        cuerpo = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return _error('Cuerpo de la petición no válido.')
+
+    if not isinstance(cuerpo, dict):
+        return _error('El cuerpo debe ser un objeto JSON.')
+
+    # Qué capítulo se ha perdido. El juego puede no saberlo: los guardados
+    # anteriores a este sistema no lo llevaban apuntado. En ese caso se usa el
+    # que la cuenta tenga en curso, que es lo que la web sí sabe.
+    numero = cuerpo.get('capitulo')
+    capitulo = None
+
+    if numero is not None:
+        try:
+            capitulo = Capitulo.objects.filter(numero=int(numero)).first()
+        except (TypeError, ValueError):
+            return _error('El capítulo debe ser un número.')
+    else:
+        partida = PartidaUsuario.objects.filter(usuario=request.user).first()
+        if partida is not None:
+            capitulo = partida.capitulo_actual
+
+    # La firma viaja como texto y entra en la clave de unicidad, así que se
+    # recorta a lo que cabe en la columna y nunca es None: dos NULL no chocan
+    # entre sí en un unique_together, y eso dejaría cobrar sin límite.
+    firma = cuerpo.get('firma') or ''
+    if not isinstance(firma, str):
+        return _error('La firma debe ser texto.')
+    firma = firma[:64]
+
+    try:
+        with transaction.atomic():
+            bonificacion, creada = BonificacionRehacer.objects.get_or_create(
+                usuario=request.user,
+                capitulo=capitulo,
+                firma=firma,
+                defaults={'puntos': PA_BONIFICACION_REHACER},
+            )
+    except OperationalError:
+        return _error('La base de datos está ocupada. Se reintentará.',
+                      codigo='base_ocupada', status=503)
+
+    if not creada:
+        # Ya se pagó en su momento. No es un error: el juego pide la
+        # compensación cada vez que arranca sin poder continuar, y eso puede
+        # pasar varias veces seguidas mientras el jugador rehace el capítulo.
+        cartera, _ = asegurar_recarga_diaria(request.user)
+        return JsonResponse({**estado_pa(cartera),
+                             'concedida': False, 'puntos': 0})
+
+    cartera, ingresados = bonificar_pa(request.user, PA_BONIFICACION_REHACER)
+
+    # Los datos del cartel viajan de vuelta para que el juego lo pueda sacar en
+    # caliente, sin esperar a que el jugador cambie de página. El id es lo que
+    # permite darlo por leído al cerrarlo.
+    return JsonResponse({**estado_pa(cartera),
+                         'concedida': True,
+                         'puntos': ingresados,
+                         'aviso_id': bonificacion.pk,
+                         'capitulo': capitulo.numero if capitulo else None,
+                         'titulo_capitulo': capitulo.titulo if capitulo else ''})
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def cerrar_aviso_bonificacion(request):
+    """Da por leído el cartel de la compensación.
+
+    Lo llama el botón de cerrar. Se filtra por usuario además de por id para
+    que nadie pueda marcar como leídos los avisos de otra cuenta mandando
+    números a mano.
+    """
+    try:
+        cuerpo = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return _error('Cuerpo de la petición no válido.')
+
+    if not isinstance(cuerpo, dict):
+        return _error('El cuerpo debe ser un objeto JSON.')
+
+    try:
+        identificador = int(cuerpo.get('id'))
+    except (TypeError, ValueError):
+        return _error('Falta el identificador del aviso.')
+
+    actualizadas = (BonificacionRehacer.objects
+                    .filter(pk=identificador, usuario=request.user)
+                    .update(avisada=True))
+
+    return JsonResponse({'ok': True, 'cerrado': bool(actualizadas)})
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def registrar_firmas_capitulos(request):
+    """El juego informa de la versión que tiene ahora mismo cada capítulo.
+
+    Lo manda al arrancar (ver informar_de_las_firmas en
+    TFG_Videojuego/game/guardado.rpy). Con esto el servidor puede contestar
+    solo a la pregunta que importa: ¿ha cambiado algún capítulo desde que este
+    jugador lo terminó?
+
+    Hay tres situaciones y aquí se separan:
+
+      - Un capítulo que el jugador NO ha terminado: no se hace nada. No puede
+        echar de menos algo que no ha visto.
+      - Un capítulo que terminó y que sigue igual: tampoco.
+      - Un capítulo que terminó y que ha cambiado: se le deja un aviso. No se
+        le regala nada todavía; su progreso está intacto y puede seguir hacia
+        adelante. Los PA llegan sólo si decide rejugarlo.
+
+    El capítulo que tenga a medias no se toca aquí: ése va por otro camino
+    (elegir_autoguardado y bonificacion_rehacer), porque ahí sí se le ha
+    estropeado la partida.
+    """
+    try:
+        cuerpo = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return _error('Cuerpo de la petición no válido.')
+
+    if not isinstance(cuerpo, dict):
+        return _error('El cuerpo debe ser un objeto JSON.')
+
+    firmas = cuerpo.get('firmas')
+    if not isinstance(firmas, dict):
+        return _error('"firmas" debe ser un objeto {capitulo: firma}.')
+
+    # Lo que esta cuenta tiene terminado, con la versión que llegó a ver.
+    completados = {
+        c.capitulo.numero: c
+        for c in (CapituloCompletado.objects
+                  .filter(usuario=request.user)
+                  .select_related('capitulo'))
+    }
+
+    nuevos_avisos = []
+
+    for clave, firma in firmas.items():
+        try:
+            numero = int(clave)
+        except (TypeError, ValueError):
+            continue
+        if not isinstance(firma, str) or not firma:
+            continue
+        firma = firma[:64]
+
+        capitulo = Capitulo.objects.filter(numero=numero).first()
+        if capitulo is None:
+            continue
+
+        # La versión que corre ahora mismo, compartida por todas las cuentas.
+        FirmaCapitulo.objects.update_or_create(
+            capitulo=capitulo, defaults={'firma': firma})
+
+        completado = completados.get(numero)
+        if completado is None:
+            # No lo ha jugado: no hay nada que avisarle.
+            continue
+
+        if not completado.firma:
+            # Lo terminó antes de que existieran las firmas. Se adopta la
+            # actual en silencio: avisar aquí sería avisar a todo el mundo de
+            # un cambio que nadie ha hecho, la primera vez que esto corre.
+            completado.firma = firma
+            completado.save(update_fields=['firma'])
+            continue
+
+        if completado.firma == firma:
+            continue
+
+        # Lo jugó, y desde entonces ha cambiado.
+        _, creado = AvisoCapituloCambiado.objects.get_or_create(
+            usuario=request.user, capitulo=capitulo, firma=firma)
+        if creado:
+            nuevos_avisos.append(numero)
+
+    return JsonResponse({'ok': True, 'avisos': nuevos_avisos})
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def cerrar_aviso_capitulo(request):
+    """Da por leído el aviso de que un capítulo terminado ha cambiado."""
+    try:
+        cuerpo = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return _error('Cuerpo de la petición no válido.')
+
+    if not isinstance(cuerpo, dict):
+        return _error('El cuerpo debe ser un objeto JSON.')
+
+    try:
+        identificador = int(cuerpo.get('id'))
+    except (TypeError, ValueError):
+        return _error('Falta el identificador del aviso.')
+
+    actualizados = (AvisoCapituloCambiado.objects
+                    .filter(pk=identificador, usuario=request.user)
+                    .update(vista=True))
+
+    return JsonResponse({'ok': True, 'cerrado': bool(actualizados)})
