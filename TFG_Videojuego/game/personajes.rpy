@@ -1,3 +1,6 @@
 define j = Character("[jugador!q]")
-define l = Character("Liam")
-define x = Character("???")
+define b = Character("Bran")
+define ld = Character("Leister Dran")
+define inn = Character("???")
+define a = Character ("Anne")
+define c = Character ("Claire")

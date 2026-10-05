@@ -1,141 +1,139 @@
 label capi_1:
     scene bg salon_LS
-    "Dublín, inicios de septiembre."
-    "La lluvia golpeaba los ventanales del piso georgiano de Leeson Street cuando [jugador!q] giró la llave en la cerradura."
-    "Con un sonido suave la puerta se abrió y el aroma de hogar le dio la bienvenida."
-    "El apartamento olía a café recién hecho, a madera vieja y a algo dulce que venía de la cocina."
+    "{i}Bosque de Celnaria, 3647 después del Destello{/i}"
+
+    "Un sonido constante y lento recorrió la arboleda, aumentando de intensidad conforme los rayos de sol asomaban por el horizonte."
+    "Los animales de aquella zona se tensaron ante ese ruido metálico, escondiéndose en las sombras de los arbustos cuanto más fuerte se iba haciendo. Ellos percibían que aquel sonido era antinatural, uno que no pertenecía a su mundo cotidiano, y eso les asustaba."
+    "Ese sonido aumentó de intensidad, acompañado por el olor a sudor y metal, a telas de seda y terciopelo, y a algo antiguo y peligroso: olor a ozono e inciesos."
+    "El olor inconfudible de la magia."
+    "Los pasos aumentaron de intensidad, y lo que parecía en un inicio un par de personas, acabó convirtiéndose en un escuadrón de al menos diez pares de botas en total. Todos sincronizados, y todos avanzando por el sendero natural para alcanzar el mismo punto: una pequeña casita de madera y piedra que había en lo profundo del bosque."
+    "En esa cabaña vivía una familia humilde que residía a las afueras de la capital, cerca de la orilla del bosque y de un riachuelo que les proporcionaba tanto agua como privacidad. Tanto el jardín delantero como el trasero estaba repleto de toda clase de plantas en flor, y al lado de la puerta había un par de perros de rostro severo y mirada inteligente que custodiaban su entrada."
+    "El ladrido de los animales fue lo que advirtió a la familia de que tenían visita."
+    "El hombre de la casa salió al exterior, creyendo que serían los típicos aldeanos pidiendo algún remedio curativo para sus vacas o para sus hijos, pero se quedó petrificado al ver que era un destacamento de soldados. Y no unos cualquiera: sino de la propia familia real."
     
-    j "Vaya... "
+    b "¿Quién va? ¿Qué desean?"
+    inn "¿Es el señor Bran?"
+    b "S-Sí... ¿Quién pregunta?"
+
+    "El hombre que le había hablado parecía diferente a los soldados que lo acompañaban. Era alto, delgado, y mayor que todos ellos. Sus ropajes eran más caros, y su aura era más distinguida."
+    "Era un hechicero real, no había duda."
     
-    "El salón tenía las cortinas abiertas, dejando que la luz grisácea se filtrase en el amplio salón."
-    "[jugador!q] se quitó la gabardina y la colgó del perchero, sus ojos recorriendo el lugar con una mezcla de curiosidad y agrado."
-    "Era la primera vez que [jugador!q] veía el piso en persona y le pareció muy acogedor."
-    'Sobre la mesita del salón había un post-it amarillo con un mensaje escrito para ella con letra apresurada:'
-    '"Bienvenida. Hay tortitas. Si no te gustan las tortitas, podemos renegociar el contrato."'
-    "Una sonrisilla se dibujó en el rostro de [jugador!q] mientras leía la nota, divertida con la ocurrencia."
+    ld "Señor Bran, soy Leister Dran, miembro de la Orden del Destello de su Majestad. Buscamos a..."
 
-    j "Así que a eso es a lo que olía el apartamento... ¡Tortitas!"
+    "Desplegó un pergamino mientras se colocaba sus gafas sobre el puente de la nariz, buscando un nombre entre la larga lista de palabras que venía escritas en ese trozo de papel."
 
-    "[jugador!q] apenas tuvo tiempo de arrastrar la primera maleta hasta el recibidor cuando unos pasos descalzos resonaron por el pasillo."
+    ld "[jugador!q]."
+    b "!!!"
+    ld "Es su hija mayor, ¿verdad?"
+    b "S-Sí... ¿Puedo saber por qué la buscan?"
+    ld "Creo que usted sabe por qué."
+    b "..."
 
-    x "¡Ya estás aquí! Y yo con pinta de haber sobrevivido a una explosión en una panadería."
+    "El hechicero miraba de forma fría al campesino, esperando a que reaccionase voluntariamente y cooperase. Parecía evidente que Bran no quería hacerlo de primeras, pero también que era lo bastante listo como para no oponerse."
+    "Después de suspirar, asintió y dijo:"
 
-    j "¿Eh?"
+    b "Voy a buscarla."
+    ld "Espléndido."
 
-    "El salón comunicaba con una cocina abierta, y desde allí salió un chico limpiándose las manos en un paño de cocina."
-    "[jugador!q] lo observó acercarse y no pudo evitar pensar que era muy atractivo."
-    "Era bastante más alto que ella, de porte atlético, pelo rubio cobrizo despeinado, ojos verde esmeralda, y una sonrisa de mil kilovatios. Iba descalzo, con un jersey verde botella con las mangas subidas hasta los codos, y sujetaba un paño de cocina a cuadritos."
+    "Nada más entrar en la vivienda, una mujer de pelo cobrizo apareció para recibirlo. Con expresión asustada, miró a su esposo y dijo:"
 
-    l "Hola. Soy Liam, tu nuevo compañero de piso. Cocinero oficial, experto en perder las llaves y el único irlandés de Dublín que no sabe cantar. Tú tienes que ser [jugador!q]."
+    a "Bran, ¿quiénes son los de fuera? ¿Qué es lo que desean?"
+    b "Quieren a... [jugador!q]. ¿Está despierta?"
 
-    j "{i}Vaya, qué acento más bonito...{/i}"
+    "Al ver que su mujer palidecía y que se tambaleaba, Bran la ayudó a sentarse y repitió la pregunta. Ella asintió despacio, consternada y con los ojos anegados en lágrimas."
+    "Cuando Bran se encaminó hacia el dormitorio común, su mujer pareció recobrar fuerzas. Se levantó y lo interceptó antes de que abriese la puerta."
 
-    "Liam le tendió la mano a [jugador!q] para estrechársela, pero al darse cuenta de que estaba manchada de harina, se la sacudió contra el vaquero y volvió a ofrecérsela con una risa grave. [jugador!q] se la estrechó sin dudarlo, y notó que su mano era cálida y firme."
+    b "Anne, apártate."
+    a "No puedes hacer esto... No puedes."
+    b "Anne, no lo hagas más difícil."
+    a "¡Es una niña! S-Se supone que debíamos..."
 
-    j "Encantada, Liam. Y sí, soy [jugador!q]. Escocesa, amante del deporte y... Bueno, yo tampoco sé cantar, así que veo que estamos en sintonía."
+    "Bran puso cara de pánico y la agarró del brazo, haciendo que dejase de hablar de inmediato. Juntando mucho su rostro al de ella, susurró:"
 
-    "Su mirada conectó con la de Liam, formándose un silencio denso entre los dos hasta que el chico lo rompió con su carraspeo. [jugador!q] se fijó entonces de que tenía una pequeña y pálida cicatriz en el labio superior." 
+    b "Haz el favor de dejar de complicarlo todo. Hay nueves soldados y un miembro de la Orden del Destello justo en la entrada, Anne. ¿Qué crees que harán si les digo que se marchen? ¿Qué crees que nos harán a nosotros dos? ¿Y a Claire?"
+    a "..."
+    b "A mí me hace tan poca gracia como a ti, pero no nos queda otra. No quiero que [jugador!q] vea cómo nos cortan el cuello mientras la arrastran fuera de casa, ni quiero que Claire crezca como una huérfana más. Lo único que podemos hacer por ellas es obedecerles, tanto si queremos como si no."
 
-    j "{i}¿Quizás sea de un accidente de cuando era muy pequeño? Mis hermanos tienen muchas por el estilo... Seguro que de niño era un trasto.{/i}"
+    "Bran soltó el brazo de Anne y, rápidamente, la atrajo hacia su pecho mientras sentía cómo estaba a punto de desmoronarse. Le dio un beso en la sien mientras apretaba sus hombros, y dijo en voz baja:"
 
-    "Justo entonces la bolsa de [jugador!q] resbaló hacia el suelo. [jugador!q] intentó pararla con el pie, pero Liam fue más rápido: la atrapó al vuelo con su mano, casi sin esfuerzo."
+    b "Vamos a buscarla. Intenta mantenerte fuerte hasta el final, por favor. Las lágrimas no van a ayudarnos ahora."
 
-    l "¡Reflejos de camarero!"
+    "Bran abrió la puerta que separaba el salón del dormitorio común, donde tanto Bran como Anne dormían junto a sus dos hijas... Las cuales estaban despiertas, sentadas muy juntas y mirando hacia la puerta."
+    "La mayor era pelirroja y la menor castaña, como su padre. Ambas temblaban ligeramente, abrazadas con tanta fuerza que parecían un único ser. Al verlas así, Blair suspiró y se pasó una mano por el rostro. Era evidente que lo habían escuchado todo."
 
-    "Liam lo dijo como si eso lo explicase todo, ante la mirada asombrada de la chica. ¡[jugador!q] por poco no se puso a aplaudir! Se rio por lo bajo mientras negaba con la cabeza."
+    c "Papi... ¿Por qué quieren llevarse a [jugador!q]? ¿Qué quieren de ella?"
+    j "¿He hecho algo mal? ¿Por eso están aquí?"
 
-    j "Vaya... Primero las tortitas y luego los reflejos. Con ese currículum, dudo que te falte trabajo nunca."
-
-    scene bg pasillo_LS
-    
-    "[jugador!q] se rascó la nuca algo apurada al ver que Liam se disponía a explicarle la distribución de la casa. Ella tenía algo que decirle, pero no sabía cómo hacerlo sin sonar maledudaca. Más aún cuando Liam parecía un encanto y se esforzaba tanto en hacerla sentirse cómoda."
-
-    j "E-espera, yo..."
-
-    "Justo entonces sonó el teléfono de Liam. [jugador!q] se calló a la espera de que Liam contestase, pero observó con extrañeza cómo la sonrisa del chico se congelaba al reconocer el número que lo llamaba y que pasaba a ignorarlo."
-
-    l "Nada importante."
-
-    j "Ah, vale..."
-
-    l "Bueno, pregunta crucial de la que depende nuestra convivencia: ¿tortitas con sirope o con limón y azúcar? No sabía cómo las prefieres, así que me he tomado la libertad de esperar a que llegases antes de echarles nada."
-
-    j "Amh... Cualquier tipo de tortita es bienvenida, pero ahora que sacas el tema de la convivencia... quizás haya otra pregunta crucial que deberíamos abordar antes de que me enseñes la casa."
-
-    "Liam se la quedó mirando con curiosidad, sonriéndole de forma confiada para intentar que ella se sintiese cómoda."
-
-    l "Claro, [jugador!q]. ¡Dispara! ¿Qué te preocupa?"
-    
-    j "Esto es algo violento, pero... juraría que la señora Higgins me dijo que este piso era de chicas exclusivamente. De hecho, pensaba  que mi compañera sería una chica llamada Molly..."
-
-    j "Así que o estoy muy perdida, o hay algo que no me estás contando."
-
-    "Liam se quedó congelado a mitad de pasillo, sujetando la maleta de [jugador!q] en el aire como si fuera un trofeo de caza que, de pronto, pesara el doble."
-    "Al escuchar el nombre de Molly, parpadeó un par de veces y, por primera vez desde que ella había cruzado el umbral, su habitual soltura pareció tambalearse un instante."
-    "Sin embargo, no tardó ni medio segundo en reaccionar."
-    "Apoyó la maleta en el suelo con cuidado, se pasó la mano libre por el pelo rubio cobrizo y se rascó la nuca con una sonrisa de culpabilidad absolutamente encantadora."
-
-    l "Ah, ya veo que el servicio de información de la señora Higgins funciona con el retraso habitual de los autobuses de Dublín..."
-    l "Verás, jefa: Molly es mi hermana pequeña."
-    
-    j "¿Tu... hermana pequeña?" 
-
-    l "Así es. El plan original era que ella estudiara aquí este año, conmigo, pero a última hora decididió que prefería la lluvia de Galway se quedó allí con mi madre. Así que me tocó a mí heredar el contrato y el piso."
-    l "Te juro que intenté avisar a la casera, pero la buena mujer ya no oye muy bien y creo que entendió que yo era 'el novio de Molly' o algo  así. Jaysus, menudo lío."
-
+    b "No, no... Claro que no."
+    b "Escuchad. Esos hombres vienen a buscarte, [jugador!q], pero no para castigarte. Creo que... solo quieren conocerte y... estudiar tu caso."
+    a "..."
+    j "Pero yo no quiero que me e-estudien... N-no me fio de ellos. No los conozco."
+    b "Ya... lo entiendo, cielo, pero a veces tenemos que hacer cosas que no queremos. Son gente importante a la que no se le puede decir que no, ¿entiendes?"
+    c "Y s-si le decimos que no... ¿V-Van a matarnos a todos?"
+    a "..."
+    b "..."
+    b "Es... posible, sí."
     j "..."
 
-    j "{i}Así que se trataba de eso... Es posible, sí, pero... Se me hace muy... raro.{/i}"
-    j "{i}¿Su casera no actualizó los datos en la web, ni me dijo nada tampoco por teléfono cuando llamé? ¿Y qué persona confunde a un par de hermanos con una pareja?{/i}"
-
-    "Si bien parecía que Liam estaba siendo sincero, esas preguntas hacían que su versión de los hechos sonase rara, haciendo que [jugador!q] sospechase que le estaba contando una trola."
-    "Como si Liam detectase sus dudas intentó tranquilizarla dando un pequeño paso hacia ella, mirándola a los ojos con una sonrisa dulce."
-    "Se apoyó con un hombro en el marco de la puerta del pasillo, cruzando los brazos sobre el pecho con un gesto que marcaba sus hombros bajo el punto del jersey verde."
-
-    l "Te prometo que soy un compañero de piso excelente."
-    l "No hago ruido por las noches, sé cocinar un estofado irlandés que te haría llorar de la emoción y, lo más importante: sé respetar el territorio."
-    l "Si te sirve de consuelo, yo también me asusté un poco cuando leí el nombre de '[jugador!q]' en el contrato."
-
-    j "!!!"
-
-    l "Pensé que venía una inspectora escocesa a echarme por no tener la cerradura del baño arreglada... ¡Pero resulta que solo eres tú y que encima odias cantar tanto como yo! Eso nos convierte en cómplices de por vida, ¿no crees?"
-
-    j "¡Un momento!"
-
-    "[jugador!q] se puso en guardia casi de inmediato, mirándolo muy seria y consciente de la escasa distancia que los separaba."
-
-    j "Acabas de decir que víste mi nombre en el contrato, ¿verdad?... Pero se supone que el piso es de la señora Higgins."
-    j "Entonces... ¿Por qué ibas a tener acceso a él? Si ni si quiera vive aquí, sino en el apartamento de abajo..."
-
-    l "..."
-    j "..."
-
-    "Liam se quedó a medio camino de dar otro paso hacia [jugador!q], y por un instante muy breve su mandibula se tensó bajo su pecosa piel."
-    "[jugador!q] se percató por su mirada de que lo había pillado con la guardia baja, y se notaba que estaba buscando desesperadamente algo qué decir antes de que el silencio se volviera demasiado incómodo."
-    "Liam soltó una carcajada limpia y sonora que resonó en el pasillo, rascándose la nuca con un gesto de resignación divertido."
-
-    l "Jaysus, jefa... Veo que no se te escapa una. Me vas a tener que dar clases de interrogatorio."
-    l "A ver, no es que ande hurgando en los cajones de la casera, te lo prometo."
-    l "El caso es que la señora Higgins tiene casi ochenta años y la pobre se lía con los papeles más que yo con la física cuántica."
-    l "Como yo ya vivía en Dublín desde hace tiempo, me pidió el favor de que le llevar el contrato original firmado al piso de abajo para cambiar los datos de Molly por los míos."
-    l "El tuyo ya estaba allí adjunto, listo para la firma electrónica, y no pude evitar echarle un vistazo rápido."
-    l "Supongo que tengo el defecto de ser demasiado cotilla... Lo siento."
-
-    "[jugador!q] se lo quedó mirando fijamente, sintiendo que las piezas empezaban a encajar poco a poco pero que aun le faltaba un poco más de información."
-    "Después de estar un rato callada, dijo:"
-
-    j "Vale, a ver si lo he entendido bien. La señora Higgins os alquiló el piso a ti y a tu hermana menor, Molly, pero como ella decidió regresar con tu madre de un día para otro, se quedó la habitación libre..."
-    j "Y como la señora Higgins es muy mayor fuiste a verla para darle tu contrato firmado... y viste, accidentalmente, el mío... ¿Correcto?"
-
-    l "Exacto, sí. Esa es la verdad."
-
-    "La voz del chico sonaba solemne, y lejos de parecer molesto por sus dudas, se mostró comprensivo y amable."
-    "Liam se despegó del pasillo y dio un paso finalmente hacia [jugador!q], deteniéndose a una distancia que resultaba respetuosa pero que permitía apreciar la calidez de su voz."
+    "Los ojos de [jugador!q] se nublaron por el miedo y la angustia. No quería irse con esos hombres, pero tampoco quería que hicieran daño a su familia por su culpa. ¿Por qué era tan difícil de entender?"
+    "Ella solo quería que todo siguiera como siempre... Pero parecía que eso ya no era una opción"
+    "Despacio, [jugador!q] se separó de Claire y se puso de pie. Su madre no mentía: solo era una niña de diez años que, en esos momentos, parecía incluso más pequeña."
     
-    l "Escucha, hagamos una cosa. Si de verdad te preocupa tener a un irlandés sospechoso de compañero, te propongo un trato."
-    l "Dejamos las maletas en tu cuarto, nos sentamos con un plato de esas tortitas, que se están enfriando, y me haces un tercer grado en condiciones."
-    l "Puedes preguntarme lo que quieras para comprobar que soy un tipo de fiar, menos mi peso o si alguna vez he llorado con una película de amor."
-    l "¿Qué me dices, escocesa? ¿Firmamos la paz temporal por el bien del desayuno?"
+    b "Esa es mi niña valiente... Vamos, nos están esperando."
+    
+    "Mientras Anne contenía a Claire y trataba de calmarla, Bran le dio la mano a su hija mayor y todos juntos la familia caminó hacia la entrada."
+    "El hechicero clavó sus ojos en la niña, estudiándola de una forma fría y analítica que la hizo temblar. La sonrisa de su rostro le puso la piel de gallina a [jugador!q], haciendo que se estremeciera."
+
+    ld "Por fin... Así que tú eres la pequeña [jugador!q], ¿eh?"
+    ld "Nos ha costado mucho dar contigo. No sabíamos que vivías en una casa tan bonita."
+
+    "Sus ojos se fijaron en Claire, quien lloriqueó y se escondió tras el regazo de su madre. El mago pareció mirarla con desprecio, notando que era una simple y vulgar criatura... igual que los dos adultos."
+    "En cambio, sus ojos brillaban cuando miraba a [jugador!q], pues ella era de todo menos normal y corriente."
+    "El anciano mago se agachó para ponerse al nivel de la cría y dijo:"
+
+    ld "Acércate. Quiero verte mejor."
+
+    "[jugador!q] tardó en reaccionar. Miró a sus padres y al ver que ellos asentían, tragó saliva y dio un paso hacia el hombre."
+    "El mago acercó su mano hacia la frente de la pequeña, rozándola con los nudillos. En cuanto lo hizo, una pequeña descarga recorrió su mano, haciendo que la apartase deprisa mientras una sonrisilla aparecía en sus labios."
+    "Parecía haber encontrado justo lo que buscaba."
+
+    ld "Fascinante. Realmente fascinante."
+
+    "[jugador!q] se alejó un par de pasos para volver a ponerse al lado de su padre, dejando que él la protegiese ligeramente al situarse delante de ella."
+
+    ld "Bien, creo que ya podemos irnos. [jugador!q], despídete de tu familia. Te vienes con nosotros a la capital."
+    a "P-Pero..."
+    b "..."
+    a "Es solo una niña... ¿No podemos ir con ella? Aunque sea solo uno de nosotros..."
+    ld "No, lo lamento mucho, pero las órdenes reales son muy claras. Solo venimos a por la niña."
+
+    "Aunque decía sentirlo, era evidente que Leister no lo hacía en lo más mínimo."
+    "Sin embargo, Anne no quería ceder."
+
+    a "P-Pero solo tiene diez años y..."
+    b "Anne, ya lo has oído. No podemos acompañarla."
+    b "[jugador!q], deberás ir sola."
+    c "P-Pero... Yo quiero ir con ella..."
+
+    ld "Creo que nos ha quedado meridianamente claro lo que queréis, pero las órdenes son las órdenes. Despediros cuanto antes, y partamos ya. Vamos con retraso."
+
+    "La mirada que le echó Bran al hombre iba tan cargada de desprecio y odio que los soldados se inquietaron. Algunos dieron un paso al frente, pero Leister los detuvo con un gesto de la mano. Parecía acostumbrado a estas situaciones."
+    "A [jugador!q] no le gustaba. Alguien tan cruel y frío no podía ser buena persona."
+    "Pero no le quedaba otra que irse..."
+    "Con los ojos cargados de lágrimas se abrazó primero a Claire, que lloraba a gritos sin querer soltarla."
+    "Después se abrazó a su madre, dejando que ella la consolara con palabras de ánimo que se quedarían clavadas siempre en su alma, junto con su perfume a salvia y lavanda."
+    "Y por último, se abrazó a su padre. Por él intentó contener las lágrimas a duras penas, queriendo mostrarle que era fuerte a pesar de que estaba asustada."
+
+    b "Vas a volver a casa... ¿Me oyes, [jugador!q]? Regresarás... Esto es solo temporal."
+    "Como despedida, le dio un pequeño medallón de hierro de estilo rústico en forma de gota de agua. Era un colgante familiar que sus padres siempre llevaban colgado al cuello, y [jugador!q] se dio cuenta de que era el suyo."
+    
+    "Después de un último abrazo, Leister hizo un gesto con la mano y los soldados empezaron a interponerse entre [jugador!q] y su familia."
+    "Había llegado el momento de marcharse."
+    "Uno de los soldados cogió a [jugador!q] y la montó en uno de los caballos. En ese mismo corcel se subió Leister, como si quisiera asegurarse de que la niña no se iba a escapar a ninguna parte."
+
+
+
+
 
     call duda_capi1
     return
