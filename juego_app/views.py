@@ -33,8 +33,8 @@ from .puntos_accion import estado as estado_pa
 from .puntos_accion import gastar as gastar_pa
 from .tienda import catalogo
 from .models import (AvisoCapituloCambiado, BonificacionRehacer, Capitulo,
-                     CapituloCompletado, FirmaCapitulo, Noticia, PartidaLibre,
-                     PartidaUsuario, PerfilUsuario)
+                     CapituloCompletado, FinalAlcanzado, FirmaCapitulo,
+                     Noticia, PartidaLibre, PartidaUsuario, PerfilUsuario)
 from .zodiaco import SIGNOS
 
 # --------------------------------------------------------------------------- #
@@ -657,6 +657,26 @@ def lista_capitulos(request):
             for fila in capitulos
         )
 
+    # Finales que dejaron un capítulo sin superar.
+    #
+    # Es lo que evita el peor momento posible: terminar la historia, volver
+    # aquí y encontrarse con que no se ha desbloqueado nada, sin ninguna
+    # explicación. Sólo se avisa de los capítulos que siguen SIN completar: si
+    # el jugador ya lo había superado antes y ha visto el final malo por
+    # curiosidad, no hay nada que avisarle.
+    completados = set(
+        CapituloCompletado.objects
+        .filter(usuario=request.user)
+        .values_list('capitulo__numero', flat=True)
+    )
+    finales_sin_superar = [
+        final for final in (FinalAlcanzado.objects
+                            .filter(usuario=request.user,
+                                    completa_capitulo=False)
+                            .select_related('capitulo'))
+        if final.capitulo.numero not in completados
+    ]
+
     return render(request, 'juego_app/capitulos.html', {
         'capitulos': capitulos,
         # Sólo puede haber una relectura abierta, así que con saber cuál es
@@ -664,6 +684,7 @@ def lista_capitulos(request):
         'repeticion_libre': repeticion,
         'capitulo_en_repeticion': repeticion.capitulo.numero if repeticion else None,
         'puede_retomar_relectura': puede_retomarla,
+        'finales_sin_superar': finales_sin_superar,
     })
 
 
@@ -1276,3 +1297,68 @@ def cerrar_aviso_capitulo(request):
                     .update(vista=True))
 
     return JsonResponse({'ok': True, 'cerrado': bool(actualizados)})
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def marcar_final(request):
+    """El juego avisa de que la partida ha llegado a un final que NO completa.
+
+    Es el camino gemelo de completar_capitulo, y la diferencia es justo la que
+    importa: aquí NO se crea el CapituloCompletado, así que el capítulo
+    siguiente sigue cerrado.
+
+    El caso de ahora es el final malo del capítulo 1: si el jugador decide
+    marcharse del piso, la historia se acaba, pero se acaba mal. Para seguir
+    tiene que volver a jugarlo y elegir otra cosa.
+
+    Lo que sí se hace es apagar capitulo_en_curso: la partida ha terminado,
+    aunque haya terminado mal, y dejarla como "a medias" bloquearía la sección
+    entera sin motivo.
+
+    Importante: si el jugador YA tenía el capítulo completado de antes y llega
+    al final malo repitiéndolo, no se le quita nada. Lo que ya descubrió es
+    suyo; aquí sólo se deja de sumar, nunca se resta.
+    """
+    try:
+        cuerpo = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return _error('Cuerpo de la petición no válido.')
+
+    if not isinstance(cuerpo, dict):
+        return _error('El cuerpo debe ser un objeto JSON.')
+
+    if not _cuenta_correcta(request, cuerpo):
+        return _error('Esta partida es de otra cuenta. Recarga la página.',
+                      codigo='cuenta_distinta', status=409)
+
+    try:
+        capitulo = Capitulo.objects.get(numero=cuerpo.get('capitulo'),
+                                        publicado=True)
+    except (Capitulo.DoesNotExist, ValueError, TypeError):
+        return _error('Ese capítulo no existe o no está publicado.',
+                      codigo='capitulo_desconocido')
+
+    clave = cuerpo.get('final') or ''
+    if not isinstance(clave, str) or not clave.strip():
+        return _error('Falta el nombre del final.')
+    clave = clave.strip()[:80]
+
+    FinalAlcanzado.objects.update_or_create(
+        usuario=request.user, capitulo=capitulo, clave=clave,
+        defaults={'completa_capitulo': False},
+    )
+
+    partida, _ = PartidaUsuario.objects.get_or_create(usuario=request.user)
+    partida.capitulo_actual = capitulo
+    partida.capitulo_en_curso = False
+    partida.save(update_fields=['capitulo_actual', 'capitulo_en_curso'])
+
+    ya_completado = CapituloCompletado.objects.filter(
+        usuario=request.user, capitulo=capitulo).exists()
+
+    return JsonResponse({'ok': True,
+                         'capitulo': capitulo.numero,
+                         'final': clave,
+                         'completado': ya_completado})

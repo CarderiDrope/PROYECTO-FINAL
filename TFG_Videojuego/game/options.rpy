@@ -129,17 +129,14 @@ define config.window_hide_transition = Dissolve(.2)
 
 ## Preferencias por defecto ####################################################
 
-## Controla la velocidad del texto por defecto. El valor por defecto 0 indica
-## infinito; cualquier otro número indica el número de caracteres por segundo
-## que se mostrarán.
-
-default preferences.text_cps = 0
-
-
-## El retraso por defecto del auto-avance. Números más grandes indican esperas
-## mayores. El rango válido es 0-30.
-
-default preferences.afm_time = 15
+## Aquí venían preferences.text_cps y preferences.afm_time, que es donde los
+## pone la plantilla de Ren'Py.
+##
+# Su "default" vive ahora en variables.rpy, con todos los demas.
+##
+## OJO si regeneras este fichero desde una plantilla nueva: volvería a traer
+## esas dos líneas, habría dos "default" de lo mismo y el juego no arrancaría.
+## Habría que borrarlas otra vez de aquí.
 
 
 ## Directorio de guardado ######################################################

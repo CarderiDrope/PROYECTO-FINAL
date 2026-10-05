@@ -20,7 +20,7 @@
 #
 # De momento sólo se apunta; más adelante sirve para no repetir la explicación
 # a quien ya la ha visto.
-default tutorial = False
+
 
 label capitulo_1:
 

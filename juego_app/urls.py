@@ -57,6 +57,8 @@ urlpatterns = [
          name='registrar_firmas_capitulos'),
     path('api/capitulos/aviso-visto/', views.cerrar_aviso_capitulo,
          name='cerrar_aviso_capitulo'),
+    # Un final que NO da el capitulo por terminado (los finales malos).
+    path('api/capitulos/final/', views.marcar_final, name='marcar_final'),
 
     # Inventario del jugador
     path('inventario/', views.inventario, name='inventario'),

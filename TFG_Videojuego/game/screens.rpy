@@ -283,7 +283,12 @@ style choice_button_text is default:
 #init python:
 #    config.overlay_screens.append("quick_menu")
 
-default quick_menu = True
+## quick_menu decide si se enseña el menú rápido de la esquina.
+# Su "default" vive ahora en variables.rpy, con todos los demas.
+##
+## OJO si regeneras este fichero desde una plantilla de Ren'Py: volvería a
+## traer su "default" y habría dos de lo mismo, con lo que el juego no
+## arrancaría.
 
 style quick_menu is hbox
 style quick_button is default

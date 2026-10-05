@@ -137,11 +137,73 @@ label capi_1:
     l "Puedes preguntarme lo que quieras para comprobar que soy un tipo de fiar, menos mi peso o si alguna vez he llorado con una película de amor."
     l "¿Qué me dices, escocesa? ¿Firmamos la paz temporal por el bien del desayuno?"
 
+    call duda_capi1
+    return
+
+label duda_capi1:
     menu:
         "Supongo que comer unas tortitas y un par de preguntas no matará a nadie... (ACEPTAS QUEDARTE)":
             j "Pero eso sí, dejemos las maletas en el recibidor por ahora, si no te importa."
+            $ respuesta = 0
+            call tener_charla
 
         "No, lo siento. Creo que prefiero irme a casa de una amiga por ahora. (RECHAZAS QUEDARTE)":
-            j "No es personal, pero esto no era lo que esperaba cuando alquilé la habitación, así que... Prefiero irme hasta que la señora Higgins me lo aclare todo."
+            $ respuesta += 1
+            if respuesta == 1:
+                call irse_del_piso
+            elif respuesta >= 1:
+                call se_va
 
+    # Imprescindible: esta etiqueta se llama con "call", asi que tiene que
+    # devolver el control a quien la llamo. Sin este "return", al volver de
+    # la rama elegida la ejecucion seguiria cayendo hacia abajo y entraria
+    # en irse_del_piso por su cuenta, aunque el jugador hubiera aceptado
+    # quedarse.
     return
+
+
+label irse_del_piso:
+    "[jugador!q] negó con la cabeza un par de veces, incómoda, y dio un par de pasos hacia atrás."
+    j "No es personal, pero esto no era lo que esperaba cuando alquilé la habitación, así que... Prefiero irme hasta que la señora Higgins me lo aclare todo."
+    "Después de decir eso, cogió su maleta con manos temblorosas y, forzando una sonrisa incómoda, tiró de sus bultos hacia la entrada de la vivienda sin darle la espalda a Liam."
+    "Al ver su reacción, Liam dejó de sonreír y alzó las manos en señal de absoluta sumisión, para demostrarle que no pretendía cerrarle el paso ni agobiarla lo más mínimo."
+
+    l "Eh, tranquila, por favor. No te vayas así."
+    l "Escúchame, a stór, de verad que no hay ninguna mala intención en todo esto."
+    l "Tienes toda la razón del mundo para estar mosqueada, me he explicado fatal y he parecido un absoluto imbécil. Menudo desastre de primera impresión te he dado..."
+
+    "Liam se pasó una mano por el pelo rubio cobrizo, visiblemente frustrado consigo mismo, y suspiró de forma audible."
+    "Su voz grave resonó mucho más suave y sincera ahora, perdiendo todo rastro de zalamería escénica. El acento irlandés se  le marcó un poco más al hablar desde el corazón, sin fachadas de por medio."
+
+    l "Mira, si decides marcharte a casa de tu amiga, lo entenderé perfectamente y yo mismo te bajaré el equipaje hasta la calle para que no cargues con él. Pero te prometo por lo más sagrado, por mi madre, que este piso es seguro."
+    l "La señora Higgins es una santa, pero es caótica a rabiar. Si quieres, la llamamos juntos ahora mismo desde el manos libres del salón para que te lo aclare todo y te quedes tranquila."
+    l "No tienes que mudarte hoy si no te fías, de verdad, pero al menos déjame llamar a un taxi para que no tengas que ir cargando con todo eso bajo la lluvia de Dublín. No me lo perdonaría."
+
+    "[jugador!q] se quedó quieta, dudando al verle tan decidido a darle facilidades e incluso llamar ahí mismo a la casera con el manos libres."
+    "¿Debería quedarse? ¿Debería marcharse? ¿Qué debería hacer?"
+
+    call duda_capi1
+
+    # Lo mismo: al volver de la pregunta hay que devolver el control. Si no,
+    # quien acabara de decidir QUEDARSE se encontraria de golpe con la
+    # escena de marcharse.
+    return
+
+
+# FINAL MALO 1: el jugador se marcha del piso.
+#
+# Este final NO completa el capitulo, y es a proposito: la historia se acaba
+# aqui, pero se acaba mal. Para que se abra el capitulo siguiente hay que
+# volver a jugarlo y elegir quedarse.
+#
+# Por eso NO se llama a terminar_capitulo() sino a terminar_sin_completar().
+# Si se llamara al primero, este final contaria como haberlo superado y el
+# capitulo 2 se abriria igual, con lo que la decision no significaria nada.
+#
+# El numero del capitulo lo lleva capitulo_en_juego, que se apunta solo: asi
+# esta escena puede moverse de capitulo sin tener que acordarse de cambiarlo.
+label se_va:
+    "Se va miau"
+
+    $ terminar_sin_completar(capitulo_en_juego, "se_va")
+    jump volver_a_capitulos

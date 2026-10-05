@@ -47,6 +47,10 @@
         urlCompletarCapitulo: personalizada.urlCompletarCapitulo
             || '/api/capitulos/completar/',
 
+        // Un final que NO da el capitulo por terminado: los finales malos.
+        urlMarcarFinal: personalizada.urlMarcarFinal
+            || '/api/capitulos/final/',
+
         // Fin de una repetición libre: no marca nada como completado, sólo
         // tira el guardado de la relectura.
         urlTerminarLibre: personalizada.urlTerminarLibre
@@ -1062,6 +1066,60 @@
             log('Capitulo', numero, 'marcado ->', respuesta.status);
         }).catch(function (error) {
             log('No se ha podido marcar el capitulo', numero, error.message);
+        }).then(irALaSeccion);
+    };
+
+    /**
+     * Avisa de que la partida ha llegado a un final que NO completa el capitulo.
+     *
+     * Es el gemelo de marcarCapituloTerminado, y la diferencia es la que
+     * importa: aqui el capitulo NO se da por terminado, asi que el siguiente
+     * se queda cerrado. El jugador tiene que volver a jugarlo y elegir otra
+     * cosa si quiere seguir.
+     *
+     * Igual que en el otro, la navegacion va DESPUES de que el servidor
+     * conteste: si se cambiase de pagina a mitad, el navegador cancelaria la
+     * peticion y el final no quedaria apuntado.
+     */
+    window.marcarFinalSinCompletar = function (numero, final) {
+
+        function irALaSeccion() {
+            try {
+                window.parent.location.href = CONFIG.urlCapitulos;
+            } catch (error) {
+                log('No se ha podido volver a la seccion:', error);
+            }
+        }
+
+        if (!sesionValida || !usuarioSesion) {
+            log('Sin sesion valida: no se marca el final', final);
+            irALaSeccion();
+            return;
+        }
+
+        if (ES_LIBRE) {
+            // Una relectura no cuenta para nada, tampoco para los finales.
+            log('Repeticion libre: el final no se apunta.');
+            irALaSeccion();
+            return;
+        }
+
+        fetch(CONFIG.urlMarcarFinal, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': obtenerCookie('csrftoken') || '',
+            },
+            body: JSON.stringify({
+                usuario_id: usuarioSesion,
+                capitulo: numero,
+                final: final,
+            }),
+        }).then(function (respuesta) {
+            log('Final', final, 'del capitulo', numero, '->', respuesta.status);
+        }).catch(function (error) {
+            log('No se ha podido marcar el final:', error.message);
         }).then(irALaSeccion);
     };
 

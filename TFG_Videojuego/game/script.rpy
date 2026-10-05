@@ -175,6 +175,35 @@ init python:
     # añadirse aquí es seguro (ver renpy/common/00start.rpy).
     config.after_load_callbacks.append(_refrescar_nombre_del_jugador)
 
+    def terminar_sin_completar(numero, final):
+        """Avisa de que la partida ha acabado en un final que NO completa.
+
+        Es el gemelo de terminar_capitulo, y la diferencia es justo la que
+        importa: el capítulo NO se da por terminado, así que el siguiente se
+        queda cerrado. Es lo que convierte una decisión en un final malo de
+        verdad y no en un camino alternativo cualquiera.
+
+        Se llama con "$ terminar_sin_completar(capitulo_en_juego, 'se_va')" y
+        se sigue con "jump volver_a_capitulos", igual que un final normal: el
+        número del capítulo lo lleva capitulo_en_juego, que se apunta solo (ver
+        guardado.rpy), así que no hay que escribirlo a mano ni acordarse de
+        cambiarlo al mover la escena de capítulo.
+        """
+        registrar("Final '%s' del capitulo %s: NO completa" % (final, numero))
+
+        if not renpy.emscripten:
+            return
+
+        try:
+            import emscripten
+            emscripten.run_script(
+                "window.marcarFinalSinCompletar(%s, '%s')"
+                % (("null" if numero is None else str(int(numero))),
+                    str(final).replace("'", "")[:80])
+            )
+        except Exception as error:
+            registrar("No se ha podido avisar del final: %s" % error)
+
     def terminar_capitulo(numero):
         """Avisa a la web de que este capítulo ha quedado completado.
 
@@ -192,10 +221,8 @@ init python:
             registrar("No se ha podido avisar del capitulo: %s" % error)
 
 
-# Nombre con el que el juego se dirige al jugador. El "default" hace que
-# exista siempre, incluso al cargar una partida guardada antes de que este
-# cambio existiera; el valor bueno lo pone cada capítulo al empezar.
-default jugador = "Jugador"
+# El nombre con el que el juego se dirige al jugador es "jugador".
+# Su "default" vive ahora en variables.rpy, con todos los demas.
 
 
 # Ren'Py llama a esta etiqueta en lugar de mostrar el menú principal, que en

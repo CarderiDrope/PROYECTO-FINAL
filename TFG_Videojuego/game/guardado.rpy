@@ -41,9 +41,9 @@
 # ============================================================================
 
 
-# En qué capítulo está la partida. Se apunta solo, sin tener que acordarse de
-# nada al escribir un capítulo nuevo: ver el enganche de más abajo.
-default capitulo_en_juego = None
+# En qué capítulo está la partida: "capitulo_en_juego". Se apunta solo, con
+# el enganche a config.label_callbacks de más abajo.
+# Su "default" vive ahora en variables.rpy, con todos los demas.
 
 
 init -100 python:
