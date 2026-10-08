@@ -9,25 +9,6 @@
         Elige por dónde quieres jugar. Tu progreso se guarda solo.
     </p>
 
-    {% if finales_sin_superar %}
-        <!-- Finales que no dan el capitulo por superado.
-             Va arriba del todo y antes que nada porque es la respuesta a la
-             pregunta con la que el jugador llega aqui: "he terminado, ¿por
-             que no se ha desbloqueado nada?". Sin esto parece un fallo. -->
-        {% for final in finales_sin_superar %}
-        <div class="aviso-final-malo">
-            <span class="final-malo-icono">🚪</span>
-            <div class="final-malo-texto">
-                <b>Capítulo {{ final.capitulo.numero }}: has llegado a un final
-                que no continúa la historia.</b>
-                Es un final de verdad, no un fallo, pero cierra el camino: el
-                capítulo se queda sin superar y el siguiente no se abre.
-                Vuelve a jugarlo y elige otra respuesta para seguir adelante.
-            </div>
-        </div>
-        {% endfor %}
-    {% endif %}
-
     {% if repeticion_libre %}
         <!-- Una relectura a medias. Se avisa arriba del todo porque es un
              estado en el que el jugador puede haberse olvidado de estar: si
@@ -295,29 +276,6 @@
             border-style: solid;
             border-width: 2px;
         }
-
-        /* El aviso de un final que no supera el capitulo. En ambar, no en
-           rojo: no es un error, es una decision que ha tomado el jugador. */
-        .aviso-final-malo {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            max-width: 820px;
-            margin: 0 auto 16px auto;
-            padding: 14px 18px;
-            background-color: #3b3326;
-            border: 1px solid #a98a3c;
-            border-radius: 10px;
-            text-align: left;
-        }
-        .final-malo-icono { font-size: 24px; }
-        .final-malo-texto {
-            flex: 1;
-            font-size: 14px;
-            line-height: 1.5;
-            color: #e8dcc0;
-        }
-        .final-malo-texto b { color: #ffd54f; }
 
         .aviso-relectura {
             display: flex;

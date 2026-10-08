@@ -224,7 +224,13 @@ screen choice(items):
             #
             # Si algún día regeneras screens.rpy desde una plantilla de Ren'Py,
             # esta línea se pierde y las respuestas dejan de costar PA.
-            textbutton i.caption action [Function(pa_cobrar, 1), i.action]
+            #
+            # Las opciones con 'pregunta=' (menú de preguntas a Glen en
+            # labels.rpy) salen en gris apagado si ya se eligieron antes.
+            if i.kwargs.get("pregunta") in preguntas_glen_hechas:
+                textbutton i.caption action [Function(pa_cobrar, 1), i.action] text_idle_color gui.choice_button_text_insensitive_color
+            else:
+                textbutton i.caption action [Function(pa_cobrar, 1), i.action]
 
 
 style choice_vbox is vbox

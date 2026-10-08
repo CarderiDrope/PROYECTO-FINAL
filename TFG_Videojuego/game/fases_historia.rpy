@@ -2,206 +2,166 @@ label capi_1:
     scene bg salon_LS
     "{i}Bosque de Celnaria, 3647 después del Destello{/i}"
 
-    "Un sonido constante y lento recorrió la arboleda, aumentando de intensidad conforme los rayos de sol asomaban por el horizonte."
-    "Los animales de aquella zona se tensaron ante ese ruido metálico, escondiéndose en las sombras de los arbustos cuanto más fuerte se iba haciendo. Ellos percibían que aquel sonido era antinatural, uno que no pertenecía a su mundo cotidiano, y eso les asustaba."
-    "Ese sonido aumentó de intensidad, acompañado por el olor a sudor y metal, a telas de seda y terciopelo, y a algo antiguo y peligroso: olor a ozono e inciesos."
-    "El olor inconfudible de la magia."
-    "Los pasos aumentaron de intensidad, y lo que parecía en un inicio un par de personas, acabó convirtiéndose en un escuadrón de al menos diez pares de botas en total. Todos sincronizados, y todos avanzando por el sendero natural para alcanzar el mismo punto: una pequeña casita de madera y piedra que había en lo profundo del bosque."
-    "En esa cabaña vivía una familia humilde que residía a las afueras de la capital, cerca de la orilla del bosque y de un riachuelo que les proporcionaba tanto agua como privacidad. Tanto el jardín delantero como el trasero estaba repleto de toda clase de plantas en flor, y al lado de la puerta había un par de perros de rostro severo y mirada inteligente que custodiaban su entrada."
-    "El ladrido de los animales fue lo que advirtió a la familia de que tenían visita."
-    "El hombre de la casa salió al exterior, creyendo que serían los típicos aldeanos pidiendo algún remedio curativo para sus vacas o para sus hijos, pero se quedó petrificado al ver que era un destacamento de soldados. Y no unos cualquiera: sino de la propia familia real."
-    
-    b "¿Quién va? ¿Qué desean?"
-    inn "¿Es el señor Bran?"
-    b "S-Sí... ¿Quién pregunta?"
+    "El cielo aun tenía tintes rosados cuando el carro apareció al otro lado de la colina."
+    "No era un coche de caballos lujoso, ni mucho menos: era una simple carreta tirada por dos caballos y un cochero con malas pulgas."
+    "[jugador!q] no sabía cómo se llamaba, solo que su tío Glen le había pedido el favor de que fuera a recogerla junto con sus pertenencias personales."
+    j '{i}"Menos mal que no viajo con muchas cosas, o quizás el cochero estaría incluso de peor humor..."{/i}'
+    "El hombre era serio y de caracter seco. Lo único que le había hecho al verla era preguntarle si era la chica a la que debía llevar a Celnaria, y cuando ella le dijo que sí se limitó a gruñir por lo bajo mientras la ayudaba a subir al carro."
+    "También la ayudó con sus dos bolsas: en una llevaba su mejor vestido y sus zapatos nuevos, además de un poco de dinero, y en la otra un poco de comida para el viaje."
+    "[jugador!q] le había ofrecido una manzana, pero el cochero la había ignorado por completo y había continuado cruzando los senderos pedregosos en silencio."
 
-    "El hombre que le había hablado parecía diferente a los soldados que lo acompañaban. Era alto, delgado, y mayor que todos ellos. Sus ropajes eran más caros, y su aura era más distinguida."
-    "Era un hechicero real, no había duda."
-    
-    ld "Señor Bran, soy Leister Dran, miembro de la Orden del Destello de su Majestad. Buscamos a..."
+    "[jugador!q] no sabía qué le pasaba a ese hombre, pero sospechaba que no le hacía gracia escoltar a alguien como... bueno, como ella."
+    "Daba igual cuánto se esforzase: siempre habría gente que murmuraría por lo bajo cuando [jugador!q] pasara por el lado, juzgándola y susurrando siempre la misma palabra:"
 
-    "Desplegó un pergamino mientras se colocaba sus gafas sobre el puente de la nariz, buscando un nombre entre la larga lista de palabras que venía escritas en ese trozo de papel."
+    "{b}Bruja.{/b}"
 
-    ld "[jugador!q]."
-    b "!!!"
-    ld "Es su hija mayor, ¿verdad?"
-    b "S-Sí... ¿Puedo saber por qué la buscan?"
-    ld "Creo que usted sabe por qué."
-    b "..."
+    "Siendo sinceros, sí: [jugador!q] era una hechicera. Lo había sido desde su nacimiento, igual que su madre e igual que su tío, Y era precisamente ese parecido familiar el que había propiciado que ella abandonase su hogar."
+    "Resulta que Glen, quien no tenía hijos, quería legarle el pequeño negocio que regentaba y enseñarle de paso a usar sus poderes."
+    "Después de todo, los iba a necesitar si quería ser una sanadora; Hacer tónicos para curar enfermedades estaba muy bien, pero a veces sería necesario algo más que juntar un poco de hierbas cocidas."
+    "[jugador!q] sabía que la casita no era muy grande y que no se ganaba demasiado dinero en ese negocio, pero era útil tanto para los habitantes de Celnaria como para la propia [jugador!q], y eso era algo básico."
+    "Después de todo... ¿quién querría casarse con alguien como ella?"
+    "Probablemente acabase soltera, como su madre, y entonces ¿quién la cuidaría? ¿Quién velaría por su seguridad cuando viajase por los caminos o cuando se metiera en la cama por las noches, sin más compañía que una vela y su sombra?"
+    "Nadie, evidentemente. Nadie... salvo ella misma."
+    "No, definitivamente [jugador!q] quería aprender a usar sus poderes. Los necesitaría para sobrevivir y para ganarse la vida, y además le permitirían hacer cosas útiles tanto para los demás como para sí misma."
+    "Su madre no lo aprobaba, lamentablemente. Ella opinaba que la magia solo traía problemas y que se podía sobrevivir perfectamente sin usar los poderes, pero [jugador!q] discrepaba. Por eso, cuando Glen le hizo esa oferta, no dudó en aceptarla."
+    "Pero claro, una cosa es lo que [jugador!q] deseara hacer con su don, y otra lo que la gente pensase de ella por el mero hecho de poseerlo... Lo que nos devolvía al silencioso cochero que la llevaba hacia el hogar de su tío."
 
-    "El hechicero miraba de forma fría al campesino, esperando a que reaccionase voluntariamente y cooperase. Parecía evidente que Bran no quería hacerlo de primeras, pero también que era lo bastante listo como para no oponerse."
-    "Después de suspirar, asintió y dijo:"
-
-    b "Voy a buscarla."
-    ld "Espléndido."
-
-    "Nada más entrar en la vivienda, una mujer de pelo cobrizo apareció para recibirlo. Con expresión asustada, miró a su esposo y dijo:"
-
-    a "Bran, ¿quiénes son los de fuera? ¿Qué es lo que desean?"
-    b "Quieren a... [jugador!q]. ¿Está despierta?"
-
-    "Al ver que su mujer palidecía y que se tambaleaba, Bran la ayudó a sentarse y repitió la pregunta. Ella asintió despacio, consternada y con los ojos anegados en lágrimas."
-    "Cuando Bran se encaminó hacia el dormitorio común, su mujer pareció recobrar fuerzas. Se levantó y lo interceptó antes de que abriese la puerta."
-
-    b "Anne, apártate."
-    a "No puedes hacer esto... No puedes."
-    b "Anne, no lo hagas más difícil."
-    a "¡Es una niña! S-Se supone que debíamos..."
-
-    "Bran puso cara de pánico y la agarró del brazo, haciendo que dejase de hablar de inmediato. Juntando mucho su rostro al de ella, susurró:"
-
-    b "Haz el favor de dejar de complicarlo todo. Hay nueves soldados y un miembro de la Orden del Destello justo en la entrada, Anne. ¿Qué crees que harán si les digo que se marchen? ¿Qué crees que nos harán a nosotros dos? ¿Y a Claire?"
-    a "..."
-    b "A mí me hace tan poca gracia como a ti, pero no nos queda otra. No quiero que [jugador!q] vea cómo nos cortan el cuello mientras la arrastran fuera de casa, ni quiero que Claire crezca como una huérfana más. Lo único que podemos hacer por ellas es obedecerles, tanto si queremos como si no."
-
-    "Bran soltó el brazo de Anne y, rápidamente, la atrajo hacia su pecho mientras sentía cómo estaba a punto de desmoronarse. Le dio un beso en la sien mientras apretaba sus hombros, y dijo en voz baja:"
-
-    b "Vamos a buscarla. Intenta mantenerte fuerte hasta el final, por favor. Las lágrimas no van a ayudarnos ahora."
-
-    "Bran abrió la puerta que separaba el salón del dormitorio común, donde tanto Bran como Anne dormían junto a sus dos hijas... Las cuales estaban despiertas, sentadas muy juntas y mirando hacia la puerta."
-    "La mayor era pelirroja y la menor castaña, como su padre. Ambas temblaban ligeramente, abrazadas con tanta fuerza que parecían un único ser. Al verlas así, Blair suspiró y se pasó una mano por el rostro. Era evidente que lo habían escuchado todo."
-
-    c "Papi... ¿Por qué quieren llevarse a [jugador!q]? ¿Qué quieren de ella?"
-    j "¿He hecho algo mal? ¿Por eso están aquí?"
-
-    b "No, no... Claro que no."
-    b "Escuchad. Esos hombres vienen a buscarte, [jugador!q], pero no para castigarte. Creo que... solo quieren conocerte y... estudiar tu caso."
-    a "..."
-    j "Pero yo no quiero que me e-estudien... N-no me fio de ellos. No los conozco."
-    b "Ya... lo entiendo, cielo, pero a veces tenemos que hacer cosas que no queremos. Son gente importante a la que no se le puede decir que no, ¿entiendes?"
-    c "Y s-si le decimos que no... ¿V-Van a matarnos a todos?"
-    a "..."
-    b "..."
-    b "Es... posible, sí."
     j "..."
+    j '{i} "Me pregunto cuánto quedará para llegar... Empiezo a estar cansada de estar aquí sentada." {/i}'
+    j '{i} "Me da cosa preguntarle, pero... ¿Qué hago? ¿Lo intento?"'
 
-    "Los ojos de [jugador!q] se nublaron por el miedo y la angustia. No quería irse con esos hombres, pero tampoco quería que hicieran daño a su familia por su culpa. ¿Por qué era tan difícil de entender?"
-    "Ella solo quería que todo siguiera como siempre... Pero parecía que eso ya no era una opción"
-    "Despacio, [jugador!q] se separó de Claire y se puso de pie. Su madre no mentía: solo era una niña de diez años que, en esos momentos, parecía incluso más pequeña."
-    
-    b "Esa es mi niña valiente... Vamos, nos están esperando."
-    
-    "Mientras Anne contenía a Claire y trataba de calmarla, Bran le dio la mano a su hija mayor y todos juntos la familia caminó hacia la entrada."
-    "El hechicero clavó sus ojos en la niña, estudiándola de una forma fría y analítica que la hizo temblar. La sonrisa de su rostro le puso la piel de gallina a [jugador!q], haciendo que se estremeciera."
-
-    ld "Por fin... Así que tú eres la pequeña [jugador!q], ¿eh?"
-    ld "Nos ha costado mucho dar contigo. No sabíamos que vivías en una casa tan bonita."
-
-    "Sus ojos se fijaron en Claire, quien lloriqueó y se escondió tras el regazo de su madre. El mago pareció mirarla con desprecio, notando que era una simple y vulgar criatura... igual que los dos adultos."
-    "En cambio, sus ojos brillaban cuando miraba a [jugador!q], pues ella era de todo menos normal y corriente."
-    "El anciano mago se agachó para ponerse al nivel de la cría y dijo:"
-
-    ld "Acércate. Quiero verte mejor."
-
-    "[jugador!q] tardó en reaccionar. Miró a sus padres y al ver que ellos asentían, tragó saliva y dio un paso hacia el hombre."
-    "El mago acercó su mano hacia la frente de la pequeña, rozándola con los nudillos. En cuanto lo hizo, una pequeña descarga recorrió su mano, haciendo que la apartase deprisa mientras una sonrisilla aparecía en sus labios."
-    "Parecía haber encontrado justo lo que buscaba."
-
-    ld "Fascinante. Realmente fascinante."
-
-    "[jugador!q] se alejó un par de pasos para volver a ponerse al lado de su padre, dejando que él la protegiese ligeramente al situarse delante de ella."
-
-    ld "Bien, creo que ya podemos irnos. [jugador!q], despídete de tu familia. Te vienes con nosotros a la capital."
-    a "P-Pero..."
-    b "..."
-    a "Es solo una niña... ¿No podemos ir con ella? Aunque sea solo uno de nosotros..."
-    ld "No, lo lamento mucho, pero las órdenes reales son muy claras. Solo venimos a por la niña."
-
-    "Aunque decía sentirlo, era evidente que Leister no lo hacía en lo más mínimo."
-    "Sin embargo, Anne no quería ceder."
-
-    a "P-Pero solo tiene diez años y..."
-    b "Anne, ya lo has oído. No podemos acompañarla."
-    b "[jugador!q], deberás ir sola."
-    c "P-Pero... Yo quiero ir con ella..."
-
-    ld "Creo que nos ha quedado meridianamente claro lo que queréis, pero las órdenes son las órdenes. Despediros cuanto antes, y partamos ya. Vamos con retraso."
-
-    "La mirada que le echó Bran al hombre iba tan cargada de desprecio y odio que los soldados se inquietaron. Algunos dieron un paso al frente, pero Leister los detuvo con un gesto de la mano. Parecía acostumbrado a estas situaciones."
-    "A [jugador!q] no le gustaba. Alguien tan cruel y frío no podía ser buena persona."
-    "Pero no le quedaba otra que irse..."
-    "Con los ojos cargados de lágrimas se abrazó primero a Claire, que lloraba a gritos sin querer soltarla."
-    "Después se abrazó a su madre, dejando que ella la consolara con palabras de ánimo que se quedarían clavadas siempre en su alma, junto con su perfume a salvia y lavanda."
-    "Y por último, se abrazó a su padre. Por él intentó contener las lágrimas a duras penas, queriendo mostrarle que era fuerte a pesar de que estaba asustada."
-
-    b "Vas a volver a casa... ¿Me oyes, [jugador!q]? Regresarás... Esto es solo temporal."
-    "Como despedida, le dio un pequeño medallón de hierro de estilo rústico en forma de gota de agua. Era un colgante familiar que sus padres siempre llevaban colgado al cuello, y [jugador!q] se dio cuenta de que era el suyo."
-    
-    "Después de un último abrazo, Leister hizo un gesto con la mano y los soldados empezaron a interponerse entre [jugador!q] y su familia."
-    "Había llegado el momento de marcharse."
-    "Uno de los soldados cogió a [jugador!q] y la montó en uno de los caballos. En ese mismo corcel se subió Leister, como si quisiera asegurarse de que la niña no se iba a escapar a ninguna parte."
-
-
-
-
-
-    call duda_capi1
-    return
-
-label duda_capi1:
     menu:
-        "Supongo que comer unas tortitas y un par de preguntas no matará a nadie... (ACEPTAS QUEDARTE)":
-            j "Pero eso sí, dejemos las maletas en el recibidor por ahora, si no te importa."
-            $ respuesta = 0
-            call tener_charla
+        "Preguntarle cuánto falta":
+            call le_pregunta
 
-        "No, lo siento. Creo que prefiero irme a casa de una amiga por ahora. (RECHAZAS QUEDARTE)":
-            $ respuesta += 1
-            if respuesta == 1:
-                call irse_del_piso
-            elif respuesta >= 1:
-                call se_va
+        "Permanecer en silencio":
+            call no_le_pregunta
 
-    # Imprescindible: esta etiqueta se llama con "call", asi que tiene que
-    # devolver el control a quien la llamo. Sin este "return", al volver de
-    # la rama elegida la ejecucion seguiria cayendo hacia abajo y entraria
-    # en irse_del_piso por su cuenta, aunque el jugador hubiera aceptado
-    # quedarse.
+    "El viaje continuó sin mayores contratiempos, hasta que de pronto subieron por otra colina... y entonces [jugador!q] lo vio."
+    j "Celnaria..."
+    "Una sonrisa se dibujó en sus labios. El campo por el que pasaban era hermoso y hoy hacía un día despejado y agradable, pero la visión de las casas lejanas la emocionó incluso más que la propia vegetación."
+    "Celnaria era una de las pocas ciudades del reino. Era muy pequeña, apenas un conjunto de cuatro o cinco aldeas juntas, aunque de unos años para acá se había modernizado. Había más negocios, casas mejores, y locales de ocio."
+    "Semejante mezcla había atraído a los nobles y a la alta burguesía de la zona, convirtiendo Celnaria en la novedad del momento: un lugar donde la gente apoderada iba de visita de vez en cuando, para alejarse de sus hogares habituales, disfrutar del buen clima o a hacer negocios."
+    "Y [jugador!q] iba a vivir allí... Aun no podía creérselo."
+
+    "Tardaron otros quince minutos en llegar a la entrada de la ciudad. Los guardias que custodiaban las murallas detuvieron la carreta, y al comprobar que [jugador!q] contaba con el permiso especial para entrar, los dejaron pasar sin mayor complicación."
+    "Celnaria era preciosa. Un conjunto de casas de piedra desperdigadas sobre cuestas imposibles, pero rodeada en la lejanía de hermosos bosques y montañas que se veían cubiertos por la niebla mañanera."
+    "Flores de vibrantes colores decoraban las ventanas de las viviendas, y sus calles estaban repletas de voces alegres y música."
+    "Era mil veces mejor de lo que se esperaba, mil veces más bonita y más grande que la aldeucha donde había crecido toda su vida."
+
+    "La carreta la llevó hasta unos soportales de piedra, deteniéndose delante de un local pequeño con el escaparate más bonito que [jugador!q] había visto en su vida."
+    "Estaba decorado por un montón de frascos y flores de llamativos colores, además de algunos libros con ilustraciones botánicas."
+    "La puerta se abrió a los pocos segundos, y un hombre alto, delgaducho y sonriente salió para recibirla. Uno que tenía su mismo color de ojos."
+
+    g "¡Pero bueno! ¡Si ya estás aquí!"
+    j "¡Tío Glen!"
+
+    "El cochero se levantó y sacó las pertenencias de la chica. Después la ayudó a bajar, observando el reencuentro."
+    g "[jugador!q], ¡cuánto has crecido! No te veía desde que medías menos que una barra de pan. ¿Has tenido un buen viaje?"
+    j "Sí, ha sido muy rápido y muy tranquilo."
+    g "Ah, estupendo. ¡Me alegro mucho! ¿Esas son todas tus cosas?"
+
+    "Glen se acercó hacia la bolsa para cogerla y colgársela al hombro. También pagó al cochero, dándole las gracias y permitiendo que por fin se fuera."
+    
+    g "Esperaba más cosas de una chica de tu edad..."
+    j "N-No tengo mucho más, la verdad. Y tampoco sabía de cuánto espacio disponía."
+    g "Bueno, no pasa nada. ¡Ya te comprarás algunas cosas aquí! Vas a ver que hay muchas tiendas a buenos precios. Vamos, pasa al interior."
+
+    "Glen la llevó al interior del hermoso local, iluminado por algunas lámparas y velas por aquí y por allí. Había enormes estanterías repletas de libros, frascos de hierbas y mezclas especiales que probablemente Glen había fabricado él mismo."
+    "También había algunos asientos, un mostrador, y unos separadores que dividían la parte frontal del local con la que seguramente se destinaba como trastienda."
+
+    g "¿Qué te parece? Bonito, ¿verdad?"
+    j "Sí... Es más grande de lo que imaginaba. ¡Y es precioso por dentro! ¿D-De verdad trabajamos aquí?"
+    g "¡Claro que sí! Y no solo trabajamos, sino que también vivimos. ¿Ves esas escaleras de ahí? Conducen a la planta superior, y ahí es donde están los dormitorios. Lo he dispuesto todo para que tengas el tuyo propio y algo de privacidad."
+    j "¡¿D-De verdad?! Nunca he tenido mi propia habitación..."
+
+    "Glen se rio al ver su reacción y asintió con la cabeza. Sus ojos brillaron con algo parecido a la nostalgia y suspiró."
+
+    g "Te pareces mucho a tu madre, ¿lo sabías? Aunque a ella nunca le ha interesado este mundillo."
+    j "Ya... No entiendo el por qué. Creo que este sitio le encantaría."
+    g "Bueno... Ya la conoces. No acepta nuestro don, y si pudiera se lo arrancaría de las entrañas... Una lástima. Siempre he creído que tiene un gran potencial."
+    g "¡Pero bueno! Ahora lo que importa es que tú estás aquí y podré compartir contigo todo mi saber. Lo que nos lleva a la pregunta más importante. ¿Qué sabes de la magia?"
+    j "P-pues... Bueno, no mucho, no."
+    j "Mamá nunca me ha contado gran cosa."
+    g "Umh... Bueno, quizás sea mejor que te aclare las dudas que tengas ahora. Toma asiento, ¿vale? Voy a por un poco de agua, que imagino que estarás sedienta, y ahora hablamos del tema."
+
+    call preguntas_a_Glen
+
+    "Glen le sonrió y se ajustó la bolsa de pertenencias de [jugador!q] un poco mejor."
+    g "Vamos, sube conmigo. Voy a enseñarte tu habitación."
+
+    "[jugador!q] subió las escaleras tras Glen, y al llevar vio una habitación amplia con una enorme cama a un lado de la habitación. En mitad del cuarto, separado por un grupo de biombos, había una cama más pequeña pero de aspecto muy cómodo."
+    g "¡Bueno! ¡Bienvenida oficialmente a tu cuarto!"
+    g "¿Te gusta?"
+
+    menu:
+        "¡Es estupenda!":
+            call estupenda
+
+        "Está... bien":
+            call bien
+    
+    g "¡Oh, por cierto! Se me olvidaba. Toma esto."
+
+    "Glen se metió la mano en su túnica y le tendió una llave de hierro pequeña."
+
+    g "Esto es para ti. Es para que guardes tus cosas en ese arcón de ahí."
+    g "Bueno, te dejo que te pongas cómoda, ¿vale? Te veo abajo."
+
+    "[jugador!q] despidió con la mano a Glen, viendo cómo se marchaba y cerraba la puerta tras ella."
+    "Al quedarse sola, [jugador!q] se quedó en su zona, de pie, mirando a todas partes embelesada."
+    "En el fondo daba igual si el cuarto era grande o no... Era suyo. Ese trocito de habitación era suya."
+    "Y ese lugar iba a ser su nuevo hogar..."
+    "[jugador!q] guardó lo poco que llevaba en su bolsa dentro del arcón, suspirando aliviada."
+
+    "En la planta de abajo, de repente, sonó unos golpes secos."
+    j "¿Hmm?"
+    "[jugador!q] miró hacia su puerta, esperando a ver si esos golpes terminaban... Pero de nuevo volvieron a sonar."
+    j "Qué raro... ¿Habrá alguien llamando abajo?"
+    "Sin dudar, [jugador!q] salió del dormitorio, bajó las escaleras y se dirigió hacia la entrada de la botica."
+    "Allí, los golpes eran más fuertes e insistentes."
+    "Abrió la puerta, sin saber a quién esperar al otro lado. ¿A un cliente quizás?"
+
+    i "¿Eh?"
+    j "!!!"
+
+    "En la entrada había un chico muy alto y atractivo, de pelo oscuro y mirada cálida."
+    "¿Quién sería ese chico? ¿Sería alguien importante...?"
+    "FIN DEL EPISODIO 1"
     return
 
+label capi_2:
+    "Los golpes de la puerta cesaron en cuanto [jugador!q] la abrió, encontrándose de frente con un chico muy atractivo y de aspecto serio."
+    "El ceño del desconocido se frunció al ver a [jugador!q], como si su presencia le molestase."
 
-label irse_del_piso:
-    "[jugador!q] negó con la cabeza un par de veces, incómoda, y dio un par de pasos hacia atrás."
-    j "No es personal, pero esto no era lo que esperaba cuando alquilé la habitación, así que... Prefiero irme hasta que la señora Higgins me lo aclare todo."
-    "Después de decir eso, cogió su maleta con manos temblorosas y, forzando una sonrisa incómoda, tiró de sus bultos hacia la entrada de la vivienda sin darle la espalda a Liam."
-    "Al ver su reacción, Liam dejó de sonreír y alzó las manos en señal de absoluta sumisión, para demostrarle que no pretendía cerrarle el paso ni agobiarla lo más mínimo."
+    j "H-Hola... ¿En qué...?"
+    i "Tiene que ser una broma. ¡¡GLEN!!"
 
-    l "Eh, tranquila, por favor. No te vayas así."
-    l "Escúchame, a stór, de verad que no hay ninguna mala intención en todo esto."
-    l "Tienes toda la razón del mundo para estar mosqueada, me he explicado fatal y he parecido un absoluto imbécil. Menudo desastre de primera impresión te he dado..."
+    "El chico pasó al interior casi empujándola, buscando a Glen en el interior de la tienda."
+    "[jugador!q] se quedó en shock, pero al ver que el intruso entraba sin miramientos dijo:"
 
-    "Liam se pasó una mano por el pelo rubio cobrizo, visiblemente frustrado consigo mismo, y suspiró de forma audible."
-    "Su voz grave resonó mucho más suave y sincera ahora, perdiendo todo rastro de zalamería escénica. El acento irlandés se  le marcó un poco más al hablar desde el corazón, sin fachadas de por medio."
+    j "¡O-Oye! No puedes pasar ahí sin permiso."
+    i "¿Ah, no? Intenta detenerme. ¡¡GLEN!!"
 
-    l "Mira, si decides marcharte a casa de tu amiga, lo entenderé perfectamente y yo mismo te bajaré el equipaje hasta la calle para que no cargues con él. Pero te prometo por lo más sagrado, por mi madre, que este piso es seguro."
-    l "La señora Higgins es una santa, pero es caótica a rabiar. Si quieres, la llamamos juntos ahora mismo desde el manos libres del salón para que te lo aclare todo y te quedes tranquila."
-    l "No tienes que mudarte hoy si no te fías, de verdad, pero al menos déjame llamar a un taxi para que no tengas que ir cargando con todo eso bajo la lluvia de Dublín. No me lo perdonaría."
+    "Ante semejantes gritos, Glen acabó reapareciendo desde el fondo del local. En su mano tenía un frasco burbujeante de color dorado, y alarmado dijo:"
 
-    "[jugador!q] se quedó quieta, dudando al verle tan decidido a darle facilidades e incluso llamar ahí mismo a la casera con el manos libres."
-    "¿Debería quedarse? ¿Debería marcharse? ¿Qué debería hacer?"
+    g "¿Qué es este caos?"
+    j "Lo siento mucho, tío Glen, p-pero este chico ha entrado sin permiso..."
+    g "¿Chico? Oh..."
+    "Sus ojos se posaron en el joven enfadado, que miraba a Glen con las manos echando chispas ropas por los dedos."
+    g "¡Hola, Oliver! Buenos días. No te esperaba hasta dentro de unas horas... Veo que ya has conocido a mi sobrina, [jugador!q]"
+    o "¿Buenos días? ¡¿En serio?! ¿Me quieres explicar qué demonios hace ELLA aquí?"
+    "Glen suspiró con cansancio y miró a Oliver con cara de pocos amigos."
+    "[jugador!q], que no entendía nada, se los quedó mirando en silencio."
+    g "¿En serio tengo que repetir de nuevo lo obvio? Ya te lo dije el otro día, Oliver. Ya te dije que iba a traer a mi sobrina."
+    g "Y ahora, deja de ser un maleducado y preséntate en condiciones."
+    j ". . ."
+    o ". . ."
+    g "Hmph... Vale, si no lo haces tú, lo haré yo."
+    g "[jugador!q], este es Oliver. Es mi ayudante en la botica, y a partir de ahora también te asistirá a ti."
+    g "Se ocupará de echarte una mano cuando las cosas se te compliquen, y además velará por tu seguridad en esta ciudad."
+    j "Oh..."
+    j '{i}"¿En serio? Pero... No parece muy contento de estar aquí..."{/i}'
+    
 
-    call duda_capi1
 
-    # Lo mismo: al volver de la pregunta hay que devolver el control. Si no,
-    # quien acabara de decidir QUEDARSE se encontraria de golpe con la
-    # escena de marcharse.
-    return
-
-
-# FINAL MALO 1: el jugador se marcha del piso.
-#
-# Este final NO completa el capitulo, y es a proposito: la historia se acaba
-# aqui, pero se acaba mal. Para que se abra el capitulo siguiente hay que
-# volver a jugarlo y elegir quedarse.
-#
-# Por eso NO se llama a terminar_capitulo() sino a terminar_sin_completar().
-# Si se llamara al primero, este final contaria como haberlo superado y el
-# capitulo 2 se abriria igual, con lo que la decision no significaria nada.
-#
-# El numero del capitulo lo lleva capitulo_en_juego, que se apunta solo: asi
-# esta escena puede moverse de capitulo sin tener que acordarse de cambiarlo.
-label se_va:
-    "Se va miau"
-
-    $ terminar_sin_completar(capitulo_en_juego, "se_va")
-    jump volver_a_capitulos
