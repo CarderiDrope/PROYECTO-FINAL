@@ -50,8 +50,8 @@ label capitulo_2:
 
     $ jugador = nombre_del_jugador()
 
-    "Capítulo 2. Por aquí seguirá la historia."
-    "De momento es corto, pero el capítulo ya funciona de principio a fin."
+    "CAPÍTULO 2: El ayudante"
+    call capi_2
 
     $ terminar_capitulo(2)
     jump volver_a_capitulos

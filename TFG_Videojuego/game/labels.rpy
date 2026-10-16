@@ -211,3 +211,16 @@ label bien:
     g "Y-Ya... A ver, he puesto estos biombos para intentar crear ese efecto, pero... Lo siento, no puedo hacer mucho más."
     g "De todas formas, no te preocupes. No me queda mucho para jubilarme y mudarme a otro sitio, por lo que esto va a ser temporal. Cuando te des cuenta, todo este cuarto será tuyo."
     return
+
+label no_te_preocupes:
+    j "Entiendo que mi tío y tú tenéis posturas diferentes, y que yo he llegado en un momento en el que quizás esto era lo que menos necesitabas."
+    j "Si te sirve de algo, yo tampoco quería tener a nadie vigilándome... Entiendo que así Glen se siente mejor, pero odio causaros problemas."
+    o "..."
+    o "Ya... En fin..."
+    return
+
+label mira_si:
+    j "Has sido un borde, me has empujado con malas formas, y yo no sabía nada sobre lo que había dicho el tío Glen... y aun así, la has pagado conmigo como si todo fuese culpa mía."
+    o "!!!"
+    o "O-Oye, eso..."
+    j "Pero no te preocupes, acepto tus disculpas. Un mal día lo tenemos todos."

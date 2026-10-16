@@ -1,6 +1,6 @@
 label capi_1:
     scene bg salon_LS
-    "{i}Bosque de Celnaria, 3647 después del Destello{/i}"
+    "{i}Campos de Celnaria, 3647 después del Destello{/i}"
 
     "El cielo aun tenía tintes rosados cuando el carro apareció al otro lado de la colina."
     "No era un coche de caballos lujoso, ni mucho menos: era una simple carreta tirada por dos caballos y un cochero con malas pulgas."
@@ -162,6 +162,44 @@ label capi_2:
     g "Se ocupará de echarte una mano cuando las cosas se te compliquen, y además velará por tu seguridad en esta ciudad."
     j "Oh..."
     j '{i}"¿En serio? Pero... No parece muy contento de estar aquí..."{/i}'
+    "[jugador!q] miró al chico esperando a que dijera algo, pero parecía que Oliver no estaba muy por la labor. Quizás porque no quería decir nada de lo que se arrepintiese."
+    "No obstante, Oliver no fue capaz de mantenerse callado mucho más y dijo:"
+    o "Bueno, esa es tu versión de los hechos. La mía es diferente."
+    "La mirada que le lanzó Glen al chico fue tan fría, que hasta [jugador!q] se estremeció."
+    "Sintiendo que ella estaba en una guerra cruzada, [jugador!q] dijo:"
+    j "L-Lo siento... Creo que voy a subir arriba un momento, a guardar mis cosas..."
     
+    "Glen intentó detenerla, pero [jugador!q] se marchó rápidamente sin ocultar la incomodidad que sentía."
+    "Era evidente que Glen quería ponerle una niñera, y que Oliver no quería cumplir con ese papel."
+    "O puede que las cosas fuesen incluso más complejas..."
+    
+    j"{i}Creo que no se ha alegrado de verme directamente. ¿Será que no solo no quiere hacer de canguro, sino que tampoco quiere que yo esté por la botica...? ¿Temerá que le estorbe...?{/i}"
 
+    "Las voces que sonaban abajo no eran excesivamente elevadas, pero sí lo justo como para que quedase patente que estaban discutiendo."
+    "Al cabo de un rato, se silenciaron y otro sonido las sustituyó: unos pasos que subían las escaleras."
+    "Los golpes en la puerta la sobresaltaron. [jugador!q] se levantó de la cama, para abrirla... y se quedó de piedra. Oliver estaba al otro lado."
+    "El chico, con cara de circunstancias y bastante incómodo, desvió la vista del rostro de [jugador!q] y dijo:"
 
+    o "Escucha, yo..."
+    o ". . ."
+    o ". . ."
+    j ". . ."
+    o "Hmhh..."
+    o "Lo siento, ¿vale? He... he sido un maleducado. He debido causarte una impresión horrible."
+    
+    menu:
+        "No te preocupes.":
+            call no_te_preocupes
+
+        "Pues mira, sí...":
+            call mira_si
+
+    "Un silencio denso se instaló entre ambos tras ese breve intercambio verbal."
+    "Durante un momento ninguno de los dos dijo nada más, hasta que Oliver suspiró y se movió visiblemente incómodo."
+    o "Glen quiere que te enseñe la zona. Que veas un poco el barrio mientras él lo prepara todo para tu primera clase."
+    o "¿Tienes que coger algo o nos vamos ya?"
+    j "!!!"
+    j "No, no. ¡No te preocupes! Lo tengo todo. Podemos irnos."
+    o "Bien."
+
+    "FIN DEL EPISODIO 2"
