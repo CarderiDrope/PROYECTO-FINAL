@@ -1,5 +1,6 @@
+
 label capi_1:
-    scene bg salon_LS
+    scene bg paisaje_ext1
     "{i}Campos de Celnaria, 3647 después del Destello{/i}"
 
     "El cielo aun tenía tintes rosados cuando el carro apareció al otro lado de la colina."
@@ -37,6 +38,8 @@ label capi_1:
         "Permanecer en silencio":
             call no_le_pregunta
 
+    
+    scene bg paisaje_ext2
     "El viaje continuó sin mayores contratiempos, hasta que de pronto subieron por otra colina... y entonces [jugador!q] lo vio."
     j "Celnaria..."
     "Una sonrisa se dibujó en sus labios. El campo por el que pasaban era hermoso y hoy hacía un día despejado y agradable, pero la visión de las casas lejanas la emocionó incluso más que la propia vegetación."
@@ -44,6 +47,7 @@ label capi_1:
     "Semejante mezcla había atraído a los nobles y a la alta burguesía de la zona, convirtiendo Celnaria en la novedad del momento: un lugar donde la gente apoderada iba de visita de vez en cuando, para alejarse de sus hogares habituales, disfrutar del buen clima o a hacer negocios."
     "Y [jugador!q] iba a vivir allí... Aun no podía creérselo."
 
+    scene bg ciudad
     "Tardaron otros quince minutos en llegar a la entrada de la ciudad. Los guardias que custodiaban las murallas detuvieron la carreta, y al comprobar que [jugador!q] contaba con el permiso especial para entrar, los dejaron pasar sin mayor complicación."
     "Celnaria era preciosa. Un conjunto de casas de piedra desperdigadas sobre cuestas imposibles, pero rodeada en la lejanía de hermosos bosques y montañas que se veían cubiertos por la niebla mañanera."
     "Flores de vibrantes colores decoraban las ventanas de las viviendas, y sus calles estaban repletas de voces alegres y música."
@@ -67,6 +71,7 @@ label capi_1:
     j "N-No tengo mucho más, la verdad. Y tampoco sabía de cuánto espacio disponía."
     g "Bueno, no pasa nada. ¡Ya te comprarás algunas cosas aquí! Vas a ver que hay muchas tiendas a buenos precios. Vamos, pasa al interior."
 
+    scene bg tienda_interior
     "Glen la llevó al interior del hermoso local, iluminado por algunas lámparas y velas por aquí y por allí. Había enormes estanterías repletas de libros, frascos de hierbas y mezclas especiales que probablemente Glen había fabricado él mismo."
     "También había algunos asientos, un mostrador, y unos separadores que dividían la parte frontal del local con la que seguramente se destinaba como trastienda."
 
@@ -90,6 +95,7 @@ label capi_1:
     "Glen le sonrió y se ajustó la bolsa de pertenencias de [jugador!q] un poco mejor."
     g "Vamos, sube conmigo. Voy a enseñarte tu habitación."
 
+    scene bg dormitorio
     "[jugador!q] subió las escaleras tras Glen, y al llevar vio una habitación amplia con una enorme cama a un lado de la habitación. En mitad del cuarto, separado por un grupo de biombos, había una cama más pequeña pero de aspecto muy cómodo."
     g "¡Bueno! ¡Bienvenida oficialmente a tu cuarto!"
     g "¿Te gusta?"
@@ -118,6 +124,8 @@ label capi_1:
     j "¿Hmm?"
     "[jugador!q] miró hacia su puerta, esperando a ver si esos golpes terminaban... Pero de nuevo volvieron a sonar."
     j "Qué raro... ¿Habrá alguien llamando abajo?"
+
+    scene bg tienda_interior
     "Sin dudar, [jugador!q] salió del dormitorio, bajó las escaleras y se dirigió hacia la entrada de la botica."
     "Allí, los golpes eran más fuertes e insistentes."
     "Abrió la puerta, sin saber a quién esperar al otro lado. ¿A un cliente quizás?"
@@ -131,6 +139,7 @@ label capi_1:
     return
 
 label capi_2:
+    scene bg tienda_interior 
     "Los golpes de la puerta cesaron en cuanto [jugador!q] la abrió, encontrándose de frente con un chico muy atractivo y de aspecto serio."
     "El ceño del desconocido se frunció al ver a [jugador!q], como si su presencia le molestase."
 
@@ -169,6 +178,7 @@ label capi_2:
     "Sintiendo que ella estaba en una guerra cruzada, [jugador!q] dijo:"
     j "L-Lo siento... Creo que voy a subir arriba un momento, a guardar mis cosas..."
     
+    scene bg dormitorio
     "Glen intentó detenerla, pero [jugador!q] se marchó rápidamente sin ocultar la incomodidad que sentía."
     "Era evidente que Glen quería ponerle una niñera, y que Oliver no quería cumplir con ese papel."
     "O puede que las cosas fuesen incluso más complejas..."

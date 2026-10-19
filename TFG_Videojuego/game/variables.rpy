@@ -87,3 +87,10 @@ default preferences.afm_time = 15
 # jugador no debe tener controles de guardar, cargar ni saltar (ver
 # bloqueos.rpy y la pantalla quick_menu de screens.rpy).
 default quick_menu = True
+
+#imagenes:
+image bg paisaje_ext1 = "paisaje_ext1.png"
+image bg paisaje_ext2 = "paisaje_ext2.jpg"
+image bg ciudad = "city.jpg"
+image bg tienda_interior = "tienda_interior.jpg"
+image bg dormitorio = "bedroom.jpg"
