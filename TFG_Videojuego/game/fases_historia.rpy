@@ -5,12 +5,17 @@ label capi_1:
 
     "El cielo aun tenía tintes rosados cuando el carro apareció al otro lado de la colina."
     "No era un coche de caballos lujoso, ni mucho menos: era una simple carreta tirada por dos caballos y un cochero con malas pulgas."
+    
+    show cochero 
+
     "[jugador!q] no sabía cómo se llamaba, solo que su tío Glen le había pedido el favor de que fuera a recogerla junto con sus pertenencias personales."
     j '{i}"Menos mal que no viajo con muchas cosas, o quizás el cochero estaría incluso de peor humor..."{/i}'
     "El hombre era serio y de caracter seco. Lo único que le había hecho al verla era preguntarle si era la chica a la que debía llevar a Celnaria, y cuando ella le dijo que sí se limitó a gruñir por lo bajo mientras la ayudaba a subir al carro."
     "También la ayudó con sus dos bolsas: en una llevaba su mejor vestido y sus zapatos nuevos, además de un poco de dinero, y en la otra un poco de comida para el viaje."
     "[jugador!q] le había ofrecido una manzana, pero el cochero la había ignorado por completo y había continuado cruzando los senderos pedregosos en silencio."
 
+    hide cochero
+    
     "[jugador!q] no sabía qué le pasaba a ese hombre, pero sospechaba que no le hacía gracia escoltar a alguien como... bueno, como ella."
     "Daba igual cuánto se esforzase: siempre habría gente que murmuraría por lo bajo cuando [jugador!q] pasara por el lado, juzgándola y susurrando siempre la misma palabra:"
 
@@ -59,6 +64,7 @@ label capi_1:
 
     g "¡Pero bueno! ¡Si ya estás aquí!"
     j "¡Tío Glen!"
+    
 
     "El cochero se levantó y sacó las pertenencias de la chica. Después la ayudó a bajar, observando el reencuentro."
     g "[jugador!q], ¡cuánto has crecido! No te veía desde que medías menos que una barra de pan. ¿Has tenido un buen viaje?"

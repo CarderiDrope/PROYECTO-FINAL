@@ -83,12 +83,14 @@ label pregunta_tutorial:
 # Capítulo 1 ---> Historia
 label le_pregunta:
     j "D-Disculpe..."
+    show cochero 
     c "..."
     j "P-Perdone que le moleste pero... ¿Sabría decirme cuánto falta para llegar?"
     c "Hmph..."
     j "..."
     c "..."
     j "{i} Vaya, creo que se ha molestado... Quizás no debí preguntarle nada.{/i}"
+    hide cochero
     return
 
 label no_le_pregunta:

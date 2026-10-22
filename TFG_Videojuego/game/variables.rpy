@@ -94,3 +94,8 @@ image bg paisaje_ext2 = "paisaje_ext2.jpg"
 image bg ciudad = "city.jpg"
 image bg tienda_interior = "tienda_interior.jpg"
 image bg dormitorio = "bedroom.jpg"
+
+#personajes:
+# Cochero.png mide 1000x1400 y la pantalla 1080 de alto: sin reducirla se
+# cortaba la cabeza. Al 75 % queda en 750x1050.
+image cochero = Transform("Cochero.png", zoom=0.75)
