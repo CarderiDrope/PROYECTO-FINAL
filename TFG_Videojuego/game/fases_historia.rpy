@@ -62,11 +62,13 @@ label capi_1:
     "Estaba decorado por un montón de frascos y flores de llamativos colores, además de algunos libros con ilustraciones botánicas."
     "La puerta se abrió a los pocos segundos, y un hombre alto, delgaducho y sonriente salió para recibirla. Uno que tenía su mismo color de ojos."
 
+    show tioGlen
     g "¡Pero bueno! ¡Si ya estás aquí!"
     j "¡Tío Glen!"
-    
+    hide tioGlen
 
     "El cochero se levantó y sacó las pertenencias de la chica. Después la ayudó a bajar, observando el reencuentro."
+    show tioGlen
     g "[jugador!q], ¡cuánto has crecido! No te veía desde que medías menos que una barra de pan. ¿Has tenido un buen viaje?"
     j "Sí, ha sido muy rápido y muy tranquilo."
     g "Ah, estupendo. ¡Me alegro mucho! ¿Esas son todas tus cosas?"
@@ -76,11 +78,11 @@ label capi_1:
     g "Esperaba más cosas de una chica de tu edad..."
     j "N-No tengo mucho más, la verdad. Y tampoco sabía de cuánto espacio disponía."
     g "Bueno, no pasa nada. ¡Ya te comprarás algunas cosas aquí! Vas a ver que hay muchas tiendas a buenos precios. Vamos, pasa al interior."
-
+    hide tioGlen
     scene bg tienda_interior
     "Glen la llevó al interior del hermoso local, iluminado por algunas lámparas y velas por aquí y por allí. Había enormes estanterías repletas de libros, frascos de hierbas y mezclas especiales que probablemente Glen había fabricado él mismo."
     "También había algunos asientos, un mostrador, y unos separadores que dividían la parte frontal del local con la que seguramente se destinaba como trastienda."
-
+    show tioGlen
     g "¿Qué te parece? Bonito, ¿verdad?"
     j "Sí... Es más grande de lo que imaginaba. ¡Y es precioso por dentro! ¿D-De verdad trabajamos aquí?"
     g "¡Claro que sí! Y no solo trabajamos, sino que también vivimos. ¿Ves esas escaleras de ahí? Conducen a la planta superior, y ahí es donde están los dormitorios. Lo he dispuesto todo para que tengas el tuyo propio y algo de privacidad."
@@ -103,6 +105,8 @@ label capi_1:
 
     scene bg dormitorio
     "[jugador!q] subió las escaleras tras Glen, y al llevar vio una habitación amplia con una enorme cama a un lado de la habitación. En mitad del cuarto, separado por un grupo de biombos, había una cama más pequeña pero de aspecto muy cómodo."
+    
+    show tioGlen
     g "¡Bueno! ¡Bienvenida oficialmente a tu cuarto!"
     g "¿Te gusta?"
 
@@ -119,7 +123,7 @@ label capi_1:
 
     g "Esto es para ti. Es para que guardes tus cosas en ese arcón de ahí."
     g "Bueno, te dejo que te pongas cómoda, ¿vale? Te veo abajo."
-
+    hide tioGlen
     "[jugador!q] despidió con la mano a Glen, viendo cómo se marchaba y cerraba la puerta tras ella."
     "Al quedarse sola, [jugador!q] se quedó en su zona, de pie, mirando a todas partes embelesada."
     "En el fondo daba igual si el cuarto era grande o no... Era suyo. Ese trocito de habitación era suya."
@@ -159,7 +163,7 @@ label capi_2:
     i "¿Ah, no? Intenta detenerme. ¡¡GLEN!!"
 
     "Ante semejantes gritos, Glen acabó reapareciendo desde el fondo del local. En su mano tenía un frasco burbujeante de color dorado, y alarmado dijo:"
-
+    show tioGlen
     g "¿Qué es este caos?"
     j "Lo siento mucho, tío Glen, p-pero este chico ha entrado sin permiso..."
     g "¿Chico? Oh..."
@@ -184,6 +188,7 @@ label capi_2:
     "Sintiendo que ella estaba en una guerra cruzada, [jugador!q] dijo:"
     j "L-Lo siento... Creo que voy a subir arriba un momento, a guardar mis cosas..."
     
+    hide tioGlen
     scene bg dormitorio
     "Glen intentó detenerla, pero [jugador!q] se marchó rápidamente sin ocultar la incomodidad que sentía."
     "Era evidente que Glen quería ponerle una niñera, y que Oliver no quería cumplir con ese papel."

@@ -99,3 +99,4 @@ image bg dormitorio = "bedroom.jpg"
 # Cochero.png mide 1000x1400 y la pantalla 1080 de alto: sin reducirla se
 # cortaba la cabeza. Al 75 % queda en 750x1050.
 image cochero = Transform("Cochero.png", zoom=0.75)
+image tioGlen = Transform("tio.png", zoom=0.75 )

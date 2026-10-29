@@ -3,7 +3,11 @@
 # See https://www.renpy.org/doc/html/build.html#classifying-and-ignoring-files for matching
 #
 # +/- type path
-- image game/gui/**
-+ image game/**
+#
+# PARCHE TFG: las imagenes van todas dentro de game.zip. Con la descarga
+# progresiva Ren'Py las pedia sueltas a mitad de partida y a veces fallaba con
+# "Download error: network error" (p. ej. images/paisaje_ext2.jpg en el cap. 1).
+# Asi el juego tarda un poco mas en arrancar, pero ya no descarga nada al jugar.
+- image game/**
 + music game/audio/**
 + voice game/voice/**
