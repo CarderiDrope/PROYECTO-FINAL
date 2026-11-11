@@ -1,6 +1,7 @@
 
 label capi_1:
     scene bg paisaje_ext1
+    play music camino volume vol_camino fadein 2.0
     "{i}Campos de Celnaria, 3647 después del Destello{/i}"
 
     "El cielo aun tenía tintes rosados cuando el carro apareció al otro lado de la colina."
@@ -53,6 +54,7 @@ label capi_1:
     "Y [jugador!q] iba a vivir allí... Aun no podía creérselo."
 
     scene bg ciudad
+    play music ciudad volume vol_ciudad fadein 2.0
     "Tardaron otros quince minutos en llegar a la entrada de la ciudad. Los guardias que custodiaban las murallas detuvieron la carreta, y al comprobar que [jugador!q] contaba con el permiso especial para entrar, los dejaron pasar sin mayor complicación."
     "Celnaria era preciosa. Un conjunto de casas de piedra desperdigadas sobre cuestas imposibles, pero rodeada en la lejanía de hermosos bosques y montañas que se veían cubiertos por la niebla mañanera."
     "Flores de vibrantes colores decoraban las ventanas de las viviendas, y sus calles estaban repletas de voces alegres y música."
@@ -130,6 +132,7 @@ label capi_1:
     "Y ese lugar iba a ser su nuevo hogar..."
     "[jugador!q] guardó lo poco que llevaba en su bolsa dentro del arcón, suspirando aliviada."
 
+    stop music 
     "En la planta de abajo, de repente, sonó unos golpes secos."
     j "¿Hmm?"
     "[jugador!q] miró hacia su puerta, esperando a ver si esos golpes terminaban... Pero de nuevo volvieron a sonar."
@@ -139,18 +142,20 @@ label capi_1:
     "Sin dudar, [jugador!q] salió del dormitorio, bajó las escaleras y se dirigió hacia la entrada de la botica."
     "Allí, los golpes eran más fuertes e insistentes."
     show compi
+    play music tension volume vol_tension fadein 2.0
     "Abrió la puerta, sin saber a quién esperar al otro lado. ¿A un cliente quizás?"
 
     i "¿Eh?"
     j "!!!"
 
-    "En la entrada había un chico muy alto y atractivo, de pelo oscuro y mirada cálida."
+    "En la entrada había un chico muy alto y atractivo, de pelo oscuro y mirada intensa."
     "¿Quién sería ese chico? ¿Sería alguien importante...?"
     "FIN DEL EPISODIO 1"
     return
 
 label capi_2:
     scene bg tienda_interior 
+    play music tension volume vol_tension fadein 2.0
     "Los golpes de la puerta cesaron en cuanto [jugador!q] la abrió, encontrándose de frente con un chico muy atractivo y de aspecto serio."
     show compi
     "El ceño del desconocido se frunció al ver a [jugador!q], como si su presencia le molestase."
@@ -163,6 +168,7 @@ label capi_2:
 
     j "¡O-Oye! No puedes pasar ahí sin permiso."
     i "¿Ah, no? Intenta detenerme. ¡¡GLEN!!"
+    with hpunch
     hide compi
 
     "Ante semejantes gritos, Glen acabó reapareciendo desde el fondo del local. En su mano tenía un frasco burbujeante de color dorado, y alarmado dijo:"
@@ -195,7 +201,9 @@ label capi_2:
     
     hide tioGlen
     hide compi
+    stop music
     scene bg dormitorio
+    play music ciudad volume vol_ciudad fadein 2.0
     "Glen intentó detenerla, pero [jugador!q] se marchó rápidamente sin ocultar la incomodidad que sentía."
     "Era evidente que Glen quería ponerle una niñera, y que Oliver no quería cumplir con ese papel."
     "O puede que las cosas fuesen incluso más complejas..."
@@ -205,6 +213,7 @@ label capi_2:
     "Las voces que sonaban abajo no eran excesivamente elevadas, pero sí lo justo como para que quedase patente que estaban discutiendo."
     "Al cabo de un rato, se silenciaron y otro sonido las sustituyó: unos pasos que subían las escaleras."
     show compi
+    
     "Los golpes en la puerta la sobresaltaron. [jugador!q] se levantó de la cama, para abrirla... y se quedó de piedra. Oliver estaba al otro lado."
     "El chico, con cara de circunstancias y bastante incómodo, desvió la vista del rostro de [jugador!q] y dijo:"
 

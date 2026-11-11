@@ -8,6 +8,7 @@
 # progresiva Ren'Py las pedia sueltas a mitad de partida y a veces fallaba con
 # "Download error: network error" (p. ej. images/paisaje_ext2.jpg en el cap. 1).
 # Asi el juego tarda un poco mas en arrancar, pero ya no descarga nada al jugar.
+# Con la musica pasa lo mismo, asi que tambien va dentro de game.zip.
 - image game/**
-+ music game/audio/**
+- music game/**
 + voice game/voice/**

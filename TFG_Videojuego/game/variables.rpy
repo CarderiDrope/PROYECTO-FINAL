@@ -101,3 +101,22 @@ image bg dormitorio = "bedroom.jpg"
 image cochero = Transform("Cochero.png", zoom=0.75)
 image tioGlen = Transform("tio.png", zoom=0.75 )
 image compi = Transform("compa.png", zoom=0.75)
+
+#musica:
+define audio.camino = "audio/royaltyfreemusicstudio-medieval-fantasy-music-462199.mp3"
+define audio.ciudad = "audio/ebunny-celtic-fantasy-acoustic-loop-619930.mp3"
+define audio.tension = "audio/montogoronto-ominousdark-medievalfantasy-song-309510.mp3"
+
+# Volumen de cada cancion para que las tres suenen igual de fuertes. Se
+# midieron (sonoridad media, LUFS) y se igualan a la mas suave, "ciudad":
+#   camino  -10,9 LUFS -> 0.46
+#   tension -15,0 LUFS -> 0.73
+#   ciudad  -17,7 LUFS -> 1.0
+# Si cambias una cancion por otra, este numero hay que volver a calcularlo.
+define vol_camino = 0.46
+define vol_tension = 0.73
+define vol_ciudad = 1.0
+
+# Segundos que tarda en apagarse la musica con "stop music" o al cambiar de
+# cancion con "play music". Por defecto Ren'Py la corta casi en seco.
+define config.fadeout_audio = 2.0

@@ -143,8 +143,11 @@ style namebox:
     xsize gui.namebox_width
     ypos gui.name_ypos
     ysize gui.namebox_height
+    xminimum gui.namebox_minimum_width
 
-    background Frame("gui/namebox.png", gui.namebox_borders, tile=gui.namebox_tile, xalign=gui.name_xalign)
+    # PARCHE TFG: la imagen de la caja del nombre y su tamaño se definen en
+    # gui.rpy (gui.namebox_image), no aquí.
+    background Frame(gui.namebox_image, gui.namebox_borders, tile=gui.namebox_tile, xalign=gui.name_xalign)
     padding gui.namebox_borders.padding
 
 style say_label:

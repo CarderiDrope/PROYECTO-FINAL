@@ -71,6 +71,11 @@ define gui.text_size = 33
 ## El tamaño de los nombres de los personajes
 define gui.name_text_size = 45
 
+## El color de los nombres. Sin esta línea Ren'Py usa gui.accent_color, un
+## azul claro que no se lee sobre el lavanda de la caja del nombre
+## (gui/CajaNombrePJ.png). Este es un morado oscuro a juego con su marco.
+define gui.name_text_color = '#2b1a6b'
+
 ## El tamaño del texto en la interfaz.
 define gui.interface_text_size = 33
 
@@ -118,14 +123,31 @@ define gui.name_ypos = 0
 ## centro, 1.0 es derecha).
 define gui.name_xalign = 0.0
 
-## La anchura, altura y bordes de la caja que contiene el nombre del personaje,
-## o 'None' para dimensión automática.
+## La caja del nombre es gui/CajaNombrePJ.png (386x144), reducida al 55 %
+## para que quede en unos 212x79: con la original, más alta que la letra del
+## nombre, la pestaña tapaba media escena. La reducción se hace aquí, sin
+## tocar el archivo, para poder ajustarla cambiando un número.
+##
+## La caja se coloca en el 0 del hueco de 278, y la caja de diálogo dibujada
+## empieza en el 67: así la pestaña monta unos 13 píxels sobre su borde, como
+## si estuviera apoyada en él, y no llega al texto, que empieza en el 95.
+define gui.namebox_image = Transform("gui/CajaNombrePJ.png", zoom=0.55)
 define gui.namebox_width = None
-define gui.namebox_height = None
+define gui.namebox_height = 79
+
+## La pestaña nunca es más estrecha que esto, para que un nombre corto como
+## "???" no deje una caja diminuta.
+define gui.namebox_minimum_width = 220
 
 ## Los bordes de la caja que contiene el nombre del personaje, en orden:
 ## izquierda, arriba, derecha, abajo.
-define gui.namebox_borders = Borders(5, 5, 5, 5)
+##
+## Los cuatro primeros (12) son el marco ondulado de la imagen ya reducida:
+## Ren'Py no lo estira, y así las ondas no se deforman cuando un nombre largo
+## ensancha la caja. Los cuatro últimos son relleno extra: 18 más a cada lado,
+## para que el nombre no toque el marco, y -4 arriba y abajo, para que la
+## letra de 45 quepa en los 79 de alto.
+define gui.namebox_borders = Borders(12, 12, 12, 12, 18, -4, 18, -4)
 
 ## Si es 'True, el fondo de la caja del nombre será en mosaico, si es 'False',
 ## el fondo, si la caja del nombre es escalada.
@@ -145,8 +167,14 @@ define gui.namebox_tile = False
 ## Ren'Py parte el párrafo más tarde, así que hacen falta menos líneas. Y como
 ## salen menos líneas, sigue sobrando de largo con los 278 píxels de alto de
 ## la caja.
+##
+## El ypos se mide desde arriba del hueco de 278, no desde la imagen. La caja
+## dibujada (textbox.png, 1920x218) va pegada abajo, así que empieza en el 60
+## y su parte visible va del 67 al 269. Con 75 el texto quedaba pegado al
+## borde de arriba; con 95 deja unos 28 píxels de aire, y el párrafo más
+## largo del guion (4 líneas, unos 160 píxels) sigue cabiendo hasta el 255.
 define gui.dialogue_xpos = 200
-define gui.dialogue_ypos = 75
+define gui.dialogue_ypos = 95
 
 ## La anchura máxima del texto del diálogo, en píxels.
 define gui.dialogue_width = 1520
