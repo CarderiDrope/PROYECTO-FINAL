@@ -97,8 +97,17 @@ style frame:
 
 screen say(who, what):
 
+    # PARCHE TFG: la pestaña del nombre va DETRÁS de la caja de diálogo.
+    #
+    # El fondo de un window se pinta siempre debajo de todo lo que lleva
+    # dentro, así que con la caja como background la pestaña le quedaba
+    # encima. Por eso aquí el window no tiene fondo, y la caja se añade como
+    # una imagen más entre la pestaña y el texto: lo que va antes se pinta
+    # debajo. Así queda pestaña, caja encima y texto encima de todo, y la parte
+    # de la pestaña que monta sobre la caja queda tapada.
     window:
         id "window"
+        background None
 
         if who is not None:
 
@@ -106,6 +115,11 @@ screen say(who, what):
                 id "namebox"
                 style "namebox"
                 text who id "who"
+
+        if renpy.variant("small"):
+            add "gui/phone/textbox.png" xalign 0.5 yalign 1.0
+        else:
+            add "gui/textbox.png" xalign 0.5 yalign 1.0
 
         text what id "what"
 
@@ -152,7 +166,11 @@ style namebox:
 
 style say_label:
     properties gui.text_properties("name", accent=True)
-    xalign gui.name_xalign
+    # PARCHE TFG: el nombre va centrado dentro de su pestaña. Antes usaba
+    # gui.name_xalign (0.0, a la izquierda): con nombres cortos como el del
+    # jugador, la pestaña se queda en su ancho mínimo y sobraba hueco a la
+    # derecha. gui.name_xalign sigue colocando la pestaña en sí.
+    xalign 0.5
     yalign 0.5
 
 style say_dialogue:
