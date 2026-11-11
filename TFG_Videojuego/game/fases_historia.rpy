@@ -138,6 +138,7 @@ label capi_1:
     scene bg tienda_interior
     "Sin dudar, [jugador!q] salió del dormitorio, bajó las escaleras y se dirigió hacia la entrada de la botica."
     "Allí, los golpes eran más fuertes e insistentes."
+    show compi
     "Abrió la puerta, sin saber a quién esperar al otro lado. ¿A un cliente quizás?"
 
     i "¿Eh?"
@@ -151,6 +152,7 @@ label capi_1:
 label capi_2:
     scene bg tienda_interior 
     "Los golpes de la puerta cesaron en cuanto [jugador!q] la abrió, encontrándose de frente con un chico muy atractivo y de aspecto serio."
+    show compi
     "El ceño del desconocido se frunció al ver a [jugador!q], como si su presencia le molestase."
 
     j "H-Hola... ¿En qué...?"
@@ -161,9 +163,12 @@ label capi_2:
 
     j "¡O-Oye! No puedes pasar ahí sin permiso."
     i "¿Ah, no? Intenta detenerme. ¡¡GLEN!!"
+    hide compi
 
     "Ante semejantes gritos, Glen acabó reapareciendo desde el fondo del local. En su mano tenía un frasco burbujeante de color dorado, y alarmado dijo:"
-    show tioGlen
+    show compi at left
+    show tioGlen at right
+    with move
     g "¿Qué es este caos?"
     j "Lo siento mucho, tío Glen, p-pero este chico ha entrado sin permiso..."
     g "¿Chico? Oh..."
@@ -189,6 +194,7 @@ label capi_2:
     j "L-Lo siento... Creo que voy a subir arriba un momento, a guardar mis cosas..."
     
     hide tioGlen
+    hide compi
     scene bg dormitorio
     "Glen intentó detenerla, pero [jugador!q] se marchó rápidamente sin ocultar la incomodidad que sentía."
     "Era evidente que Glen quería ponerle una niñera, y que Oliver no quería cumplir con ese papel."
@@ -198,6 +204,7 @@ label capi_2:
 
     "Las voces que sonaban abajo no eran excesivamente elevadas, pero sí lo justo como para que quedase patente que estaban discutiendo."
     "Al cabo de un rato, se silenciaron y otro sonido las sustituyó: unos pasos que subían las escaleras."
+    show compi
     "Los golpes en la puerta la sobresaltaron. [jugador!q] se levantó de la cama, para abrirla... y se quedó de piedra. Oliver estaba al otro lado."
     "El chico, con cara de circunstancias y bastante incómodo, desvió la vista del rostro de [jugador!q] y dijo:"
 

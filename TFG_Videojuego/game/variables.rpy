@@ -100,3 +100,4 @@ image bg dormitorio = "bedroom.jpg"
 # cortaba la cabeza. Al 75 % queda en 750x1050.
 image cochero = Transform("Cochero.png", zoom=0.75)
 image tioGlen = Transform("tio.png", zoom=0.75 )
+image compi = Transform("compa.png", zoom=0.75)
