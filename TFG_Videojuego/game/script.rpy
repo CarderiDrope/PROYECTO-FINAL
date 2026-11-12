@@ -216,6 +216,41 @@ init python:
         except Exception as error:
             registrar("No se ha podido avisar de la ficha: %s" % error)
 
+    def _avisar_inventario(funcion, clave):
+        if not renpy.emscripten:
+            return
+        try:
+            import emscripten, json
+            emscripten.run_script(
+                "window.%s && window.%s(%s)" % (funcion, funcion, json.dumps(clave)))
+        except Exception as error:
+            registrar("No se ha podido avisar del objeto: %s" % error)
+
+    def coger(clave):
+        """Mete en el inventario de la web el objeto con esa clave.
+
+        Para los objetos que se consiguen en una escena concreta (en el admin,
+        "se coge en una escena"), por ejemplo cuando un personaje los da:
+
+            "Glen le tendió una llave de hierro pequeña."
+            $ coger("llave_arcon")
+
+        Se puede llamar de más: la web sólo lo apunta una vez.
+        """
+        registrar("Objeto cogido: %s" % clave)
+        _avisar_inventario("cogerObjeto", clave)
+
+    def gastar(clave):
+        """Marca como usado el objeto con esa clave: sale en gris.
+
+            "Guardó lo que llevaba en su bolsa dentro del arcón."
+            $ gastar("hatillo")
+
+        Se puede llamar de más: si ya estaba gastado, no pasa nada.
+        """
+        registrar("Objeto gastado: %s" % clave)
+        _avisar_inventario("gastarObjeto", clave)
+
 
 # El nombre con el que el juego se dirige al jugador es "jugador".
 # Su "default" vive ahora en variables.rpy, con todos los demas.

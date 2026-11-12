@@ -653,6 +653,15 @@ class Objeto(models.Model):
         verbose_name='capítulo en el que se usa',
         help_text='Déjalo vacío si el objeto no se gasta.',
     )
+    # Sin marcar, el objeto aparece en cuanto el jugador llega a su capítulo.
+    # Marcado, sólo cuando el guion llama a coger("<clave>") en la escena en
+    # que se lo dan (ver script.rpy).
+    en_escena = models.BooleanField(
+        'se coge en una escena', default=False,
+        help_text='Márcalo si el objeto no se tiene desde el principio del '
+                  'capítulo, sino desde una escena concreta en la que el '
+                  'juego llama a coger("clave").',
+    )
     orden = models.PositiveIntegerField(default=0)
     publicado = models.BooleanField(
         default=True,

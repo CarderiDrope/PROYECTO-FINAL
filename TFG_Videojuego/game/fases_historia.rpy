@@ -1,5 +1,9 @@
 
 label capi_1:
+    # La carta de Glen la lleva encima desde antes de que empiece la historia.
+    $ descubrir("carta_glen")
+    # Y su hatillo con la ropa. Sale en el inventario desde el principio.
+    $ coger("hatillo")
     scene bg paisaje_ext1
     play music camino volume vol_camino fadein 2.0
     $ descubrir("campos_celnaria")
@@ -129,6 +133,7 @@ label capi_1:
     g "¡Oh, por cierto! Se me olvidaba. Toma esto."
 
     "Glen se metió la mano en su túnica y le tendió una llave de hierro pequeña."
+    $ coger("llave_arcon")
 
     g "Esto es para ti. Es para que guardes tus cosas en ese arcón de ahí."
     g "Bueno, te dejo que te pongas cómoda, ¿vale? Te veo abajo."
@@ -138,6 +143,7 @@ label capi_1:
     "En el fondo daba igual si el cuarto era grande o no... Era suyo. Ese trocito de habitación era suya."
     "Y ese lugar iba a ser su nuevo hogar..."
     "[jugador!q] guardó lo poco que llevaba en su bolsa dentro del arcón, suspirando aliviada."
+    $ gastar("hatillo")
 
     stop music 
     "En la planta de abajo, de repente, sonó unos golpes secos."

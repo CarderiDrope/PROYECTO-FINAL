@@ -267,11 +267,14 @@ SECCIONES = [
                     'cuáles.',
             },
             {
-                'pregunta': 'Repito un capítulo, ¿me dan otra vez sus objetos?',
+                'pregunta': 'Repito un capítulo, ¿qué pasa con mis objetos?',
                 'respuesta':
-                    'No. Cada objeto se consigue una sola vez, por mucho que '
-                    'repitas el capítulo donde aparece. Si no fuera así, se '
-                    'podrían acumular copias sin fin.',
+                    'Tu inventario vuelve a como lo tenías al empezar ese '
+                    'capítulo: lo que conseguiste en él (o en los siguientes) '
+                    'desaparece hasta que lo vuelvas a conseguir, y lo que '
+                    'gastaste vuelve sin gastar.\n\n'
+                    'Nunca se duplica nada: cada objeto lo tienes una sola '
+                    'vez, por muchas veces que repitas el capítulo.',
             },
             {
                 'pregunta': 'He perdido un objeto que tenía',

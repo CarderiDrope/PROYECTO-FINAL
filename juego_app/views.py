@@ -27,6 +27,7 @@ from .capitulos import (capitulo_jugable, debe_ir_a_capitulos,
 from .forms import MAX_REDES, PerfilForm, RedesFormSet
 from .inventario import (entregar_objeto, inventario_en_rejilla,
                          usar_objeto)
+from .inventario import olvidar_desde_capitulo as rebobinar_inventario
 from .puntos_accion import PA_BONIFICACION_REHACER, asegurar_recarga_diaria
 from .puntos_accion import bonificar as bonificar_pa
 from .puntos_accion import establecer as establecer_pa
@@ -246,8 +247,10 @@ def inicio_juego(request):
 
         # El juego empieza este capítulo desde cero, así que lo que se
         # descubre en él y en los siguientes vuelve a taparse en la
-        # biblioteca hasta que se pase otra vez por cada escena.
+        # biblioteca hasta que se pase otra vez por cada escena. Y el
+        # inventario vuelve a como estaba al empezarlo.
         olvidar_desde_capitulo(request.user, capitulo)
+        rebobinar_inventario(request.user, capitulo)
 
         # Si está rejugando un capítulo que ya tenía terminado Y que hemos
         # cambiado desde entonces, es ahora cuando le cuesta tiempo rehacerlo,

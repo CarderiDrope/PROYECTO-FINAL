@@ -62,6 +62,12 @@
         urlDescubrir: personalizada.urlDescubrir
             || '/api/biblioteca/descubrir/',
 
+        // Objetos que se cogen o se gastan en una escena concreta.
+        urlCogerObjeto: personalizada.urlCogerObjeto
+            || '/api/inventario/coger/',
+        urlGastarObjeto: personalizada.urlGastarObjeto
+            || '/api/inventario/gastar/',
+
         // Version que tiene ahora mismo cada capitulo. Con esto la web sabe
         // cuales han cambiado desde que el jugador los termino.
         urlFirmasCapitulos: personalizada.urlFirmasCapitulos
@@ -1108,6 +1114,51 @@
         }).catch(function (error) {
             log('No se ha podido apuntar la ficha', clave, error.message);
         });
+    };
+
+    /**
+     * Avisa al inventario de la cuenta de que se ha cogido o gastado un objeto.
+     *
+     * Las llama Ren'Py con coger() y gastar() (ver script.rpy), en la escena
+     * en que pasa. Como descubrirEnBiblioteca: llamarlas de más es inofensivo
+     * (el servidor sólo apunta cada cosa una vez) y en una repetición libre
+     * no se manda nada, porque lo que pase en ella no cuenta.
+     */
+    function avisarInventario(url, clave, que) {
+        if (!sesionValida || !usuarioSesion) {
+            log('Sin sesión válida: no se apunta', que, clave);
+            return;
+        }
+
+        if (ES_LIBRE) {
+            log('Repetición libre: no se apunta', que, clave);
+            return;
+        }
+
+        fetch(url, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': obtenerCookie('csrftoken') || '',
+            },
+            body: JSON.stringify({
+                usuario_id: usuarioSesion,
+                objeto: clave,
+            }),
+        }).then(function (respuesta) {
+            log('Objeto', clave, que, '->', respuesta.status);
+        }).catch(function (error) {
+            log('No se ha podido apuntar el objeto', clave, error.message);
+        });
+    }
+
+    window.cogerObjeto = function (clave) {
+        avisarInventario(CONFIG.urlCogerObjeto, clave, 'cogido');
+    };
+
+    window.gastarObjeto = function (clave) {
+        avisarInventario(CONFIG.urlGastarObjeto, clave, 'gastado');
     };
 
     /**

@@ -20,12 +20,27 @@ pueden deducir del capítulo:
 Lo único que retira un objeto de la lista es haberlo usado. Y una vez usado no
 vuelve, porque la fila sigue ahí marcada: es la misma fila la que impide
 recogerlo otra vez.
+
+La excepción es repetir un capítulo desde cero (la repetición OFICIAL): igual
+que en la biblioteca, el inventario vuelve a como estaba al empezar ese
+capítulo. Lo conseguido en él y en los siguientes se quita, y lo que se gastó
+en ellos vuelve sin gastar (ver olvidar_desde_capitulo). No duplica nada: se
+vuelve a conseguir al pasar otra vez por la escena, y sigue siendo una sola
+fila por objeto.
+
+Hay dos formas de conseguir un objeto:
+
+- Por capítulo: aparece en cuanto el jugador llega a él.
+- En una escena (Objeto.en_escena): sólo cuando el guion llama a
+  coger("clave"). Y se gasta en su escena con gastar("clave"), o al terminar
+  su capítulo de uso si lo tiene.
 """
 
 from django.db import IntegrityError, transaction
 
 from .biblioteca import capitulos_alcanzados
-from .models import CapituloCompletado, Objeto, ObjetoDeUsuario
+from .models import (CapituloCompletado, Objeto, ObjetoDeUsuario,
+                     PartidaUsuario)
 
 
 def sincronizar_inventario(usuario):
@@ -63,8 +78,9 @@ def sincronizar_inventario(usuario):
         .values_list('objeto_id', flat=True)
     )
 
+    # Los de escena no: esos los da el guion con coger() en su momento.
     candidatos = (Objeto.objects
-                  .filter(publicado=True,
+                  .filter(publicado=True, en_escena=False,
                           capitulo_obtencion__publicado=True,
                           capitulo_obtencion__numero__in=alcanzados)
                   .exclude(pk__in=ya_tiene))
@@ -92,6 +108,15 @@ def _gastar_los_que_toquen(usuario):
         .filter(usuario=usuario)
         .values_list('capitulo__numero', flat=True)
     )
+
+    # Si está repitiendo un capítulo, ése y los siguientes no cuentan como
+    # terminados mientras tanto: es como si aún no se hubieran jugado. Si no,
+    # lo que se acaba de devolver al empezar la repetición se volvería a
+    # gastar solo.
+    desde = _repitiendo_desde(usuario)
+    if desde is not None:
+        terminados = {n for n in terminados if n < desde}
+
     if not terminados:
         return
 
@@ -102,6 +127,38 @@ def _gastar_los_que_toquen(usuario):
 
     for fila in pendientes:
         fila.marcar_usado()
+
+
+def _repitiendo_desde(usuario):
+    """Número del capítulo que el jugador tiene a medias, o None."""
+    return (PartidaUsuario.objects
+            .filter(usuario=usuario, capitulo_en_curso=True)
+            .values_list('capitulo_actual__numero', flat=True)
+            .first())
+
+
+def olvidar_desde_capitulo(usuario, numero):
+    """Devuelve el inventario a como estaba al empezar el capítulo `numero`.
+
+    Se llama al repetir un capítulo desde cero (inicio_juego con
+    ?capitulo=N), igual que su gemela de biblioteca.py:
+
+    - Lo conseguido en ese capítulo o en uno posterior se quita. Los objetos
+      por capítulo reaparecen solos al llegar otra vez; los de escena, cuando
+      el guion vuelva a llamar a coger().
+    - Lo conseguido antes pero gastado en ese capítulo o en uno posterior
+      vuelve sin gastar.
+
+    Lo de capítulos anteriores no se toca.
+    """
+    (ObjetoDeUsuario.objects
+     .filter(usuario=usuario,
+             objeto__capitulo_obtencion__numero__gte=numero)
+     .delete())
+    (ObjetoDeUsuario.objects
+     .filter(usuario=usuario, usado=True,
+             objeto__capitulo_uso__numero__gte=numero)
+     .update(usado=False, usado_en=None))
 
 
 def inventario_de(usuario, sincronizar=True):
@@ -145,11 +202,9 @@ def inventario_de(usuario, sincronizar=True):
 # Entradas para el juego
 # --------------------------------------------------------------------------- #
 #
-# Las dos funciones de abajo son las que usará el guion de Ren'Py cuando la
-# historia esté escrita, a través de la API: dan el objeto en el momento exacto
-# en que el jugador lo encuentra o un personaje se lo entrega, en vez de
-# esperar a deducirlo del capítulo. Mientras tanto, sincronizar_inventario()
-# hace ese trabajo por capítulos para que la sección funcione ya.
+# Las dos funciones de abajo son las que usa el guion de Ren'Py a través de la
+# API, con coger() y gastar() (script.rpy): dan o gastan el objeto en el
+# momento exacto de la escena, en vez de esperar a deducirlo del capítulo.
 
 
 def entregar_objeto(usuario, clave):
@@ -176,6 +231,12 @@ def usar_objeto(usuario, clave):
     Devuelve usado_ahora=False si el jugador no lo tiene o si ya estaba
     gastado, para que el juego pueda distinguir esos casos.
     """
+    # Los objetos por capítulo se entregan al sincronizar, y eso sólo pasa al
+    # abrir la página del inventario. Si el jugador no la ha abierto, el
+    # objeto aún no tiene fila y el juego no podría gastarlo: por eso se
+    # sincroniza antes.
+    sincronizar_inventario(usuario)
+
     fila = (ObjetoDeUsuario.objects
             .filter(usuario=usuario, objeto__clave=clave)
             .select_related('objeto')

@@ -25,7 +25,8 @@ from django.utils import timezone
 
 from .biblioteca import entradas_de_categoria, resumen_de_biblioteca
 from .capitulos import BLOQUEADO, capitulo_jugable, estado_de_capitulos
-from .inventario import inventario_de, sincronizar_inventario
+from .inventario import (entregar_objeto, inventario_de,
+                         sincronizar_inventario, usar_objeto)
 from .puntos_accion import PA_DIARIOS, establecer, gastar
 from .models import (AvisoCapituloCambiado, BonificacionRehacer, Capitulo,
                      CapituloCompletado, EntradaBiblioteca,
@@ -682,18 +683,17 @@ class PortadaTests(TestCase):
 
 
 class InventarioYBibliotecaTests(TestCase):
-    """Qué pasa con lo coleccionado al repetir un capítulo.
+    """Qué pasa con lo coleccionado al jugar y al repetir un capítulo.
 
-    La pregunta que originó estas pruebas: si termino el capítulo 1 y luego le
-    doy a rehacerlo, ¿pierdo sus objetos?
+    Con los objetos de verdad del capítulo 1 (0040_hatillo_y_llave):
 
-    Son dos mecanismos distintos y conviene no confundirlos:
+    - El hatillo es por capítulo: aparece al llegar al 1, y se gasta en la
+      escena del arcón (gastar) o, si no, al terminar el 1.
+    - La llave es de escena: sólo aparece cuando el guion llama a coger.
 
-    - PROTECT actúa al BORRAR filas del catálogo, y sólo entonces.
-    - Que un objeto no se dé dos veces lo garantiza el unique_together de
-      ObjetoDeUsuario, más la entrega por capítulos alcanzados.
-
-    Rehacer un capítulo no borra nada, así que no toca lo primero.
+    Repetir un capítulo desde cero (inicio_juego con ?capitulo=N) devuelve el
+    inventario a como estaba al empezarlo. Y aparte de eso, PROTECT sigue
+    impidiendo que borrar el catálogo se lleve por delante lo de los jugadores.
     """
 
     def setUp(self):
@@ -736,77 +736,101 @@ class InventarioYBibliotecaTests(TestCase):
 
     # -- la pregunta: repetir un capítulo ------------------------------- #
 
-    def test_repetir_un_capitulo_no_quita_sus_objetos(self):
+    def repetir(self, numero):
+        """Pulsa "Repetir capítulo": la entrada al juego de verdad."""
+        self.client.force_login(self.ana)
+        self.client.get(reverse('inicio_juego'), {'capitulo': str(numero)})
+
+    def jugar_el_capitulo_1_entero(self):
+        """Lleva el hatillo, recibe la llave y guarda la ropa en el arcón."""
         self.jugar(1)
+        entregar_objeto(self.ana, 'llave_arcon')
+        usar_objeto(self.ana, 'hatillo')
         self.terminar(1)
-        llevaba, _ = self.abrir_inventario()
-        self.assertIn('linterna_bolsillo', llevaba)
 
-        # Vuelve a empezar el capítulo 1 desde cero.
+    # -- el capítulo 1 ---------------------------------------------------- #
+
+    def test_al_empezar_lleva_el_hatillo_y_no_la_llave(self):
         self.jugar(1)
 
-        sigue_llevando, _ = self.abrir_inventario()
-        self.assertEqual(sorted(llevaba), sorted(sigue_llevando))
+        lleva, usados = self.abrir_inventario()
+
+        self.assertEqual(lleva, ['hatillo'])
+        self.assertEqual(usados, [])
+
+    def test_la_llave_aparece_cuando_glen_la_da(self):
+        self.jugar(1)
+
+        entregar_objeto(self.ana, 'llave_arcon')
+
+        lleva, _ = self.abrir_inventario()
+        self.assertEqual(sorted(lleva), ['hatillo', 'llave_arcon'])
+
+    def test_el_hatillo_se_gasta_aunque_no_se_haya_mirado_el_inventario(self):
+        """El juego lo gasta en el arcón sin que nadie haya abierto la página."""
+        self.jugar(1)
+
+        fila, usado_ahora = usar_objeto(self.ana, 'hatillo')
+
+        self.assertTrue(usado_ahora)
+        self.assertTrue(fila.usado)
+
+    def test_al_terminar_el_capitulo_la_llave_sigue_y_el_hatillo_en_gris(self):
+        self.jugar_el_capitulo_1_entero()
+
+        lleva, usados = self.abrir_inventario()
+
+        self.assertEqual(lleva, ['llave_arcon'])
+        self.assertEqual(usados, ['hatillo'])
+
+    # -- repetir un capítulo ---------------------------------------------- #
+
+    def test_repetir_el_capitulo_devuelve_el_inventario_a_su_inicio(self):
+        self.jugar_el_capitulo_1_entero()
+
+        self.repetir(1)
+
+        lleva, usados = self.abrir_inventario()
+        self.assertEqual(lleva, ['hatillo'])
+        self.assertEqual(usados, [])
+
+    def test_repetir_un_capitulo_posterior_no_toca_lo_del_anterior(self):
+        self.jugar_el_capitulo_1_entero()
+        self.jugar(2)
+        self.terminar(2)
+
+        self.repetir(2)
+
+        lleva, usados = self.abrir_inventario()
+        self.assertEqual(lleva, ['llave_arcon'])
+        self.assertEqual(usados, ['hatillo'])
 
     def test_repetir_un_capitulo_no_duplica_sus_objetos(self):
-        self.jugar(1)
-        self.terminar(1)
-        self.abrir_inventario()
-
         for _ in range(4):        # lo rehace cuatro veces
-            self.jugar(1)
-            self.terminar(1)
-            self.abrir_inventario()
+            self.jugar_el_capitulo_1_entero()
+            self.repetir(1)
+
+        self.jugar_el_capitulo_1_entero()
 
         self.assertEqual(
             ObjetoDeUsuario.objects.filter(usuario=self.ana).count(),
             Objeto.objects.filter(capitulo_obtencion=self.uno).count(),
         )
 
-    def test_un_objeto_ya_gastado_no_vuelve_al_repetir(self):
-        """La llave se coge en el 1 y se gasta en el 2."""
-        self.jugar(1)
-        self.terminar(1)
-        self.jugar(2)
-        self.terminar(2)
-
-        _, usados = self.abrir_inventario()
-        self.assertIn('llave_oxidada', usados)
-
-        self.jugar(1)             # rehace el capítulo donde se cogía
-
-        lleva, usados = self.abrir_inventario()
-        self.assertNotIn('llave_oxidada', lleva)
-        self.assertIn('llave_oxidada', usados)
-
-    def test_repetir_no_borra_lo_descubierto_en_la_biblioteca(self):
-        self.jugar(1)
-        self.terminar(1)
-        self.jugar(2)
-        self.terminar(2)
-        antes = {f['nombre']: f['descubiertas'] for f in resumen_de_biblioteca(self.ana)}
-
-        self.jugar(1)
-
-        despues = {f['nombre']: f['descubiertas'] for f in resumen_de_biblioteca(self.ana)}
-        self.assertEqual(antes, despues)
-
     # -- la otra regla: un objeto perdido vuelve ------------------------ #
 
     def test_un_objeto_perdido_por_un_fallo_vuelve_al_recargar(self):
         self.jugar(1)
-        self.terminar(1)
-
-        self.abrir_inventario()              # se le entregan sus objetos
+        self.abrir_inventario()              # se le entrega el hatillo
 
         ObjetoDeUsuario.objects.filter(
-            usuario=self.ana, objeto__clave='linterna_bolsillo').delete()
-        # Mirando sin sincronizar se ve el hueco que dejo el fallo.
-        self.assertNotIn('linterna_bolsillo', self.claves_sin_tocar_nada()[0])
+            usuario=self.ana, objeto__clave='hatillo').delete()
+        # Mirando sin sincronizar se ve el hueco que dejó el fallo.
+        self.assertNotIn('hatillo', self.claves_sin_tocar_nada()[0])
 
         sincronizar_inventario(self.ana)     # equivale a recargar la página
 
-        self.assertIn('linterna_bolsillo', self.claves_sin_tocar_nada()[0])
+        self.assertIn('hatillo', self.claves_sin_tocar_nada()[0])
 
     # -- la protección del catálogo ------------------------------------- #
 
@@ -820,26 +844,29 @@ class InventarioYBibliotecaTests(TestCase):
 
         self.jugar(1)
         self.terminar(1)
+        # Lo que hay antes del intento, sea cual sea el catálogo del momento:
+        # lo que importa es que no se pierda nada, no cuántas filas haya.
+        fichas = EntradaBiblioteca.objects.count()
+        objetos = Objeto.objects.count()
 
         with self.assertRaises(ProtectedError):
             Capitulo.objects.all().delete()
 
         self.assertEqual(Capitulo.objects.count(), 3)
         self.assertTrue(CapituloCompletado.objects.filter(usuario=self.ana).exists())
-        self.assertEqual(EntradaBiblioteca.objects.count(), 12)
-        self.assertEqual(Objeto.objects.count(), 5)
+        self.assertEqual(EntradaBiblioteca.objects.count(), fichas)
+        self.assertEqual(Objeto.objects.count(), objetos)
 
     def test_no_se_puede_borrar_un_objeto_que_alguien_lleva(self):
         from django.db.models import ProtectedError
 
         self.jugar(1)
-        self.terminar(1)
-        self.abrir_inventario()              # ahora si lo lleva encima
+        self.abrir_inventario()              # ahora sí lo lleva encima
 
         with self.assertRaises(ProtectedError):
-            Objeto.objects.filter(clave='linterna_bolsillo').delete()
+            Objeto.objects.filter(clave='hatillo').delete()
 
-        self.assertTrue(Objeto.objects.filter(clave='linterna_bolsillo').exists())
+        self.assertTrue(Objeto.objects.filter(clave='hatillo').exists())
 
 
 class LugaresPorEscenaTests(TestCase):
@@ -1075,6 +1102,18 @@ class PersonajesConEtapasTests(TestCase):
 
         self.assertFalse(EtapaDescubierta.objects.filter(usuario=self.ana).exists())
         self.assertEqual(self.ficha('oliver')['nombre'], '???')
+
+    def test_el_unico_archivo_es_la_carta_de_glen(self):
+        archivos = EntradaBiblioteca.objects.filter(categoria='archivo')
+        self.assertEqual(list(archivos.values_list('clave', flat=True)),
+                         ['carta_glen'])
+
+        self.descubrir('carta_glen')
+
+        descubiertas, por_descubrir = entradas_de_categoria(self.ana, 'archivo')
+        self.assertEqual([f['nombre'] for f in descubiertas],
+                         ['Carta de Tío Glen'])
+        self.assertEqual(por_descubrir, 0)
 
     def test_la_descripcion_no_deja_colar_html(self):
         ficha = EntradaBiblioteca.objects.get(clave='cochero')

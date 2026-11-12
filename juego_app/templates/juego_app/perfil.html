@@ -35,9 +35,6 @@
                 <div class="resumen-signo">
                     <span class="signo-simbolo">{{ ficha.signo.simbolo }}</span>
                     <span class="signo-nombre">{{ ficha.signo.nombre }}</span>
-                    <span class="signo-detalle">
-                        Elemento {{ ficha.signo.elemento }} · {{ ficha.signo.rango }}
-                    </span>
                 </div>
                 <p class="resumen-cumple">
                     Cumpleaños: {{ ficha.fecha_nacimiento|date:"j \d\e F" }}
@@ -151,8 +148,7 @@
                     </span>
                     <span class="signo-texto" id="signo-texto">
                         {% if ficha.signo %}
-                            {{ ficha.signo.nombre }} ·
-                            elemento {{ ficha.signo.elemento }}
+                            {{ ficha.signo.nombre }}
                         {% else %}
                             Sin fecha, sin signo
                         {% endif %}
@@ -331,12 +327,6 @@
             font-size: 17px;
             font-weight: bold;
             color: #ffffff;
-        }
-        .resumen-signo .signo-detalle {
-            display: block;
-            margin-top: 3px;
-            font-size: 11.5px;
-            color: #c4c4c4;
         }
         .resumen-cumple {
             margin: 0 0 14px 0;
@@ -655,8 +645,8 @@
 
             if (signo) {
                 simbolo.textContent = signo.simbolo;
-                texto.textContent = signo.nombre + ' · elemento ' + signo.elemento +
-                                    ' (' + signo.rango + ')';
+                // Sólo el nombre: ni el elemento ni las fechas que abarca.
+                texto.textContent = signo.nombre;
             } else {
                 simbolo.textContent = '?';
                 texto.textContent = 'Sin fecha, sin signo';
