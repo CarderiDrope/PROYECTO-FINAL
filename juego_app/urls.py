@@ -58,6 +58,10 @@ urlpatterns = [
     path('api/capitulos/aviso-visto/', views.cerrar_aviso_capitulo,
          name='cerrar_aviso_capitulo'),
 
+    # Fichas de la biblioteca que se descubren en una escena concreta
+    path('api/biblioteca/descubrir/', views.descubrir_en_biblioteca,
+         name='descubrir_en_biblioteca'),
+
     # Inventario del jugador
     path('inventario/', views.inventario, name='inventario'),
     path('api/inventario/coger/', views.coger_objeto, name='coger_objeto'),

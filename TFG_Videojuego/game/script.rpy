@@ -191,6 +191,31 @@ init python:
         except Exception as error:
             registrar("No se ha podido avisar del capitulo: %s" % error)
 
+    def descubrir(clave):
+        """Desbloquea en la biblioteca de la web la ficha con esa clave.
+
+        Se pone en el guion justo en la escena donde la protagonista descubre
+        el lugar (o conoce al personaje...), por ejemplo:
+
+            scene bg ciudad
+            $ descubrir("barrio_principal")
+
+        La clave es la que tiene la ficha en el panel de administración. Se
+        puede llamar tantas veces como se quiera: al repetir el capítulo se
+        vuelve a pasar por aquí, y la web sólo la apunta la primera vez. En
+        una relectura libre no se apunta nada (lo corta sync_partida.js).
+        """
+        registrar("Ficha descubierta: %s" % clave)
+        if not renpy.emscripten:
+            return
+        try:
+            import emscripten, json
+            emscripten.run_script(
+                "window.descubrirEnBiblioteca && window.descubrirEnBiblioteca(%s)"
+                % json.dumps(clave))
+        except Exception as error:
+            registrar("No se ha podido avisar de la ficha: %s" % error)
+
 
 # El nombre con el que el juego se dirige al jugador es "jugador".
 # Su "default" vive ahora en variables.rpy, con todos los demas.

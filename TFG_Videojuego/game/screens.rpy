@@ -97,31 +97,39 @@ style frame:
 
 screen say(who, what):
 
-    # PARCHE TFG: la pestaña del nombre va DETRÁS de la caja de diálogo.
+    # PARCHE TFG: caja de diálogo que se adapta al texto, con la pestaña del
+    # nombre DETRÁS de ella.
     #
-    # El fondo de un window se pinta siempre debajo de todo lo que lleva
-    # dentro, así que con la caja como background la pestaña le quedaba
-    # encima. Por eso aquí el window no tiene fondo, y la caja se añade como
-    # una imagen más entre la pestaña y el texto: lo que va antes se pinta
-    # debajo. Así queda pestaña, caja encima y texto encima de todo, y la parte
-    # de la pestaña que monta sobre la caja queda tapada.
+    # - La caja (style say_caja) es un frame con textbox.png estirable: mide
+    #   como mínimo lo que la imagen y crece si el texto no cabe. El texto va
+    #   centrado en vertical dentro (style say_dialogue).
+    #
+    # - El window de fuera no tiene fondo ni altura fija: mide lo que su
+    #   contenido y, como va pegado abajo (yalign 1.0), cuando la caja crece lo
+    #   hace hacia arriba y se lleva la pestaña con ella.
+    #
+    # - Pestaña y caja van en un vbox con espaciado negativo para que la
+    #   pestaña monte sobre el borde de la caja. En un vbox lo que va después
+    #   se pinta encima, así que la caja tapa la parte de pestaña que monta.
     window:
         id "window"
         background None
+        ysize None
 
-        if who is not None:
+        vbox:
+            xfill True
+            spacing -gui.namebox_overlap
 
-            window:
-                id "namebox"
-                style "namebox"
-                text who id "who"
+            if who is not None:
 
-        if renpy.variant("small"):
-            add "gui/phone/textbox.png" xalign 0.5 yalign 1.0
-        else:
-            add "gui/textbox.png" xalign 0.5 yalign 1.0
+                window:
+                    id "namebox"
+                    style "namebox"
+                    text who id "who"
 
-        text what id "what"
+            frame:
+                style "say_caja"
+                text what id "what"
 
 
     ## Si hay una imagen lateral, la muestra encima del texto. No la muestra en
@@ -176,11 +184,30 @@ style say_label:
 style say_dialogue:
     properties gui.text_properties("dialogue")
 
-    xpos gui.dialogue_xpos
+    # PARCHE TFG: el texto va dentro de la caja (style say_caja), que ya le
+    # pone los márgenes. Aquí sólo se centra en vertical.
+    xpos 0
     xsize gui.dialogue_width
-    ypos gui.dialogue_ypos
+    yalign 0.5
 
     adjust_spacing False
+
+# PARCHE TFG: la caja de diálogo, que se adapta al texto (ver screen say).
+# Las medidas están en gui.rpy, en el apartado "Diálogo".
+style say_caja is default:
+    xfill True
+    yminimum gui.textbox_minimum_height
+    background Frame("gui/textbox.png", gui.textbox_borders)
+
+    # A los lados, el mismo hueco que siempre tuvo el texto: empieza en
+    # gui.dialogue_xpos y mide gui.dialogue_width.
+    left_padding gui.dialogue_xpos
+    right_padding config.screen_width - gui.dialogue_xpos - gui.dialogue_width
+    ypadding gui.textbox_ypadding
+
+style say_caja:
+    variant "small"
+    background Frame("gui/phone/textbox.png", gui.textbox_borders)
 
 ## Pantalla de introducción de texto ###########################################
 ##

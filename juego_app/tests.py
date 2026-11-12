@@ -28,7 +28,8 @@ from .capitulos import BLOQUEADO, capitulo_jugable, estado_de_capitulos
 from .inventario import inventario_de, sincronizar_inventario
 from .puntos_accion import PA_DIARIOS, establecer, gastar
 from .models import (AvisoCapituloCambiado, BonificacionRehacer, Capitulo,
-                     CapituloCompletado, EntradaBiblioteca, FirmaCapitulo,
+                     CapituloCompletado, EntradaBiblioteca,
+                     EntradaDescubierta, EtapaDescubierta, FirmaCapitulo,
                      Noticia, Objeto, ObjetoDeUsuario, PartidaLibre,
                      PartidaUsuario, PuntosAccion)
 
@@ -479,6 +480,55 @@ class CapitulosTests(TestCase):
         self.assertEqual(
             self.client.get(reverse('inicio_juego')).status_code, 200)
 
+    # -- título encima del juego ----------------------------------------- #
+
+    def test_el_titulo_del_juego_es_el_capitulo_que_se_juega(self):
+        self.client.force_login(self.ana)
+
+        respuesta = self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
+
+        self.assertContains(
+            respuesta, '<h2 class="titulo-juego">Capítulo 1: El despertar</h2>',
+            html=True)
+
+    def test_al_continuar_el_titulo_sigue_siendo_el_capitulo_a_medias(self):
+        """Al pulsar "Jugar" no llega número por la URL: sale de la partida."""
+        self.client.force_login(self.ana)
+        self.completar({'usuario_id': self.ana.pk, 'capitulo': 1})
+        self.client.get(reverse('inicio_juego'), {'capitulo': '2'})
+
+        respuesta = self.client.get(reverse('inicio_juego'))
+
+        self.assertContains(
+            respuesta, '<h2 class="titulo-juego">Capítulo 2: La biblioteca</h2>',
+            html=True)
+
+    def test_la_pagina_del_juego_tiene_los_ajustes_de_musica(self):
+        """Engranaje con barra de volumen y botón de silencio.
+
+        Empiezan desactivados: sólo se activan cuando el juego ha arrancado
+        y ha devuelto el volumen guardado en la cuenta.
+        """
+        self.client.force_login(self.ana)
+
+        respuesta = self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
+
+        self.assertContains(respuesta, 'id="ajustes-boton"')
+        self.assertContains(
+            respuesta,
+            '<input type="range" id="volumen-musica" class="ajustes-barra" '
+            'min="0" max="100" step="1" value="100" disabled>',
+            html=True)
+        self.assertContains(respuesta, 'id="silenciar-musica"')
+
+    def test_una_cuenta_sin_capitulo_empezado_ve_tu_aventura(self):
+        self.client.force_login(self.ana)
+
+        respuesta = self.client.get(reverse('inicio_juego'))
+
+        self.assertContains(
+            respuesta, '<h2 class="titulo-juego">Tu aventura</h2>', html=True)
+
     # -- validación de lo que llega por la URL --------------------------- #
 
     def test_no_se_puede_colar_un_capitulo_bloqueado(self):
@@ -790,6 +840,255 @@ class InventarioYBibliotecaTests(TestCase):
             Objeto.objects.filter(clave='linterna_bolsillo').delete()
 
         self.assertTrue(Objeto.objects.filter(clave='linterna_bolsillo').exists())
+
+
+class LugaresPorEscenaTests(TestCase):
+    """Fichas de la biblioteca que se desbloquean en una escena concreta.
+
+    Son los lugares del capítulo 1 (0032_lugares_del_capitulo_1): llevan clave
+    y no salen al empezar el capítulo, sino cuando el guion llama a
+    descubrir("<clave>") y la web lo apunta.
+    """
+
+    def setUp(self):
+        self.ana = User.objects.create_user('ana', password='clave-de-prueba')
+        self.bruno = User.objects.create_user('bruno', password='clave-de-prueba')
+        self.uno = Capitulo.objects.get(numero=1)
+        self.url = reverse('descubrir_en_biblioteca')
+
+        partida, _ = PartidaUsuario.objects.get_or_create(usuario=self.ana)
+        partida.capitulo_actual = self.uno
+        partida.capitulo_en_curso = True
+        partida.save()
+
+    def lugares(self, usuario):
+        descubiertas, _ = entradas_de_categoria(usuario, 'lugar')
+        return [d['nombre'] for d in descubiertas]
+
+    def descubrir(self, clave, usuario_id=None):
+        return self.client.post(
+            self.url,
+            data=json.dumps({'usuario_id': usuario_id or self.ana.pk,
+                             'clave': clave}),
+            content_type='application/json')
+
+    def test_los_cinco_lugares_del_capitulo_1_tienen_clave(self):
+        claves = set(EntradaBiblioteca.objects
+                     .filter(categoria='lugar', capitulo=self.uno)
+                     .values_list('clave', flat=True))
+        self.assertEqual(claves, {'campos_celnaria', 'celnaria',
+                                  'barrio_principal', 'la_botica',
+                                  'el_dormitorio'})
+
+    def test_empezar_el_capitulo_no_destapa_los_lugares(self):
+        """Antes bastaba con llegar al capítulo; con clave, no."""
+        self.assertEqual(self.lugares(self.ana), [])
+
+    def test_el_juego_destapa_el_lugar_de_la_escena(self):
+        self.client.force_login(self.ana)
+
+        respuesta = self.descubrir('campos_celnaria')
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTrue(respuesta.json()['nueva'])
+        self.assertEqual(self.lugares(self.ana), ['Los Campos de Celnaria'])
+
+    def test_repetir_la_escena_no_duplica_ni_falla(self):
+        self.client.force_login(self.ana)
+        self.descubrir('celnaria')
+
+        otra_vez = self.descubrir('celnaria')
+
+        self.assertEqual(otra_vez.status_code, 200)
+        self.assertFalse(otra_vez.json()['nueva'])
+        self.assertEqual(EntradaDescubierta.objects.filter(usuario=self.ana)
+                         .count(), 1)
+
+    def test_lo_descubierto_es_de_cada_cuenta(self):
+        self.client.force_login(self.ana)
+        self.descubrir('la_botica')
+
+        self.assertEqual(self.lugares(self.bruno), [])
+
+    def test_terminar_el_capitulo_no_destapa_lo_no_visitado(self):
+        """Sólo cuenta lo apuntado: si no, repetirlo no podría taparlo."""
+        CapituloCompletado.objects.create(usuario=self.ana, capitulo=self.uno)
+
+        self.assertEqual(self.lugares(self.ana), [])
+
+    # -- repetir un capítulo desde cero ---------------------------------- #
+
+    def preparar_dos_capitulos(self):
+        """Ana ha terminado el 1 y el 2 y tiene un lugar descubierto en cada uno."""
+        dos = Capitulo.objects.get(numero=2)
+        EntradaBiblioteca.objects.create(
+            categoria='lugar', nombre='Lugar de prueba del 2',
+            descripcion='-', capitulo=dos, clave='prueba_cap_2', orden=99)
+        CapituloCompletado.objects.create(usuario=self.ana, capitulo=self.uno)
+        CapituloCompletado.objects.create(usuario=self.ana, capitulo=dos)
+        # Terminó el 2 y no tiene nada a medias: todo está abierto.
+        PartidaUsuario.objects.filter(usuario=self.ana).update(
+            capitulo_actual=dos, capitulo_en_curso=False)
+
+        self.client.force_login(self.ana)
+        self.descubrir('celnaria')
+        self.descubrir('prueba_cap_2')
+        self.assertEqual(sorted(self.lugares(self.ana)),
+                         ['Celnaria', 'Lugar de prueba del 2'])
+
+    def test_repetir_un_capitulo_tapa_sus_lugares_y_los_siguientes(self):
+        self.preparar_dos_capitulos()
+
+        self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
+
+        self.assertEqual(self.lugares(self.ana), [])
+
+    def test_repetir_un_capitulo_respeta_los_anteriores(self):
+        self.preparar_dos_capitulos()
+
+        self.client.get(reverse('inicio_juego'), {'capitulo': '2'})
+
+        self.assertEqual(self.lugares(self.ana), ['Celnaria'])
+
+    def test_al_repetir_se_vuelven_a_destapar_al_pasar(self):
+        self.preparar_dos_capitulos()
+        self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
+
+        self.descubrir('celnaria')
+
+        self.assertEqual(self.lugares(self.ana), ['Celnaria'])
+
+    def test_la_relectura_libre_no_tapa_nada(self):
+        self.preparar_dos_capitulos()
+
+        self.client.get(reverse('inicio_juego'),
+                        {'capitulo': '1', 'modo': 'libre'})
+
+        self.assertEqual(sorted(self.lugares(self.ana)),
+                         ['Celnaria', 'Lugar de prueba del 2'])
+
+    def test_clave_desconocida(self):
+        self.client.force_login(self.ana)
+
+        respuesta = self.descubrir('no_existe')
+
+        self.assertEqual(respuesta.status_code, 404)
+        self.assertEqual(respuesta.json()['error'], 'ficha_desconocida')
+
+    def test_no_se_apunta_a_otra_cuenta(self):
+        """Pestaña vieja con la sesión de otra cuenta: se rechaza."""
+        self.client.force_login(self.ana)
+
+        respuesta = self.descubrir('celnaria', usuario_id=self.bruno.pk)
+
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertFalse(EntradaDescubierta.objects.exists())
+
+    def test_sin_sesion(self):
+        respuesta = self.descubrir('celnaria')
+
+        self.assertEqual(respuesta.status_code, 401)
+
+
+class PersonajesConEtapasTests(TestCase):
+    """Fichas que cambian al avanzar la historia (EtapaEntrada).
+
+    Son los personajes de 0035: Glen "parece que trabaja solo" hasta el
+    capítulo 2, y el chico misterioso es "???" hasta que Glen lo presenta.
+    """
+
+    def setUp(self):
+        self.ana = User.objects.create_user('ana', password='clave-de-prueba')
+        self.uno = Capitulo.objects.get(numero=1)
+        self.dos = Capitulo.objects.get(numero=2)
+        # Ha terminado el 1 y está en el 2: todo abierto.
+        CapituloCompletado.objects.create(usuario=self.ana, capitulo=self.uno)
+        PartidaUsuario.objects.create(usuario=self.ana, capitulo_actual=self.dos,
+                                      capitulo_en_curso=True)
+        self.client.force_login(self.ana)
+
+    def descubrir(self, clave):
+        return self.client.post(
+            reverse('descubrir_en_biblioteca'),
+            data=json.dumps({'usuario_id': self.ana.pk, 'clave': clave}),
+            content_type='application/json')
+
+    # Una etapa puede cambiar el nombre de la ficha, así que se busca por
+    # cualquiera de los nombres que puede tener.
+    NOMBRES = {
+        'cochero': ('El Cochero',),
+        'tio_glen': ('Tío Glen',),
+        'oliver': ('???', 'Oliver'),
+    }
+
+    def ficha(self, clave):
+        """La ficha tal como la ve Ana, o None si no la tiene descubierta."""
+        descubiertas, _ = entradas_de_categoria(self.ana, 'personaje')
+        for ficha in descubiertas:
+            if ficha['nombre'] in self.NOMBRES[clave]:
+                return ficha
+        return None
+
+    def test_oliver_empieza_como_desconocido(self):
+        self.descubrir('oliver')
+
+        ficha = self.ficha('oliver')
+
+        self.assertEqual(ficha['nombre'], '???')
+        self.assertIn('chico misterioso', ficha['descripcion'])
+
+    def test_al_presentarlo_cambia_su_nombre_y_su_ficha(self):
+        self.descubrir('oliver')
+
+        respuesta = self.descubrir('oliver_presentado')
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTrue(respuesta.json()['nueva'])
+        ficha = self.ficha('oliver')
+        self.assertEqual(ficha['nombre'], 'Oliver')
+        self.assertIn('ayudante del tío Glen', ficha['descripcion'])
+        self.assertNotIn('chico misterioso', ficha['descripcion'])
+
+    def test_glen_trabaja_solo_en_negrita_hasta_el_capitulo_2(self):
+        self.descubrir('tio_glen')
+
+        html = str(self.ficha('tio_glen')['descripcion_html'])
+
+        self.assertIn('<strong>Parece que trabaja solo</strong>', html)
+
+    def test_glen_cambia_la_frase_al_conocer_a_su_ayudante(self):
+        self.descubrir('tio_glen')
+        self.descubrir('glen_tiene_ayudante')
+
+        ficha = self.ficha('tio_glen')
+
+        self.assertNotIn('trabaja solo', ficha['descripcion'])
+        self.assertIn('Glen tiene un ayudante llamado Oliver',
+                      ficha['descripcion'])
+        self.assertEqual(ficha['nombre'], 'Tío Glen')
+
+    def test_repetir_el_capitulo_2_deshace_las_etapas_pero_no_las_fichas(self):
+        self.descubrir('oliver')
+        self.descubrir('oliver_presentado')
+
+        self.client.get(reverse('inicio_juego'), {'capitulo': '2'})
+
+        self.assertFalse(EtapaDescubierta.objects.filter(usuario=self.ana).exists())
+        self.assertEqual(self.ficha('oliver')['nombre'], '???')
+
+    def test_la_descripcion_no_deja_colar_html(self):
+        ficha = EntradaBiblioteca.objects.get(clave='cochero')
+        ficha.descripcion = '<script>alert(1)</script> **ojo**'
+        ficha.save()
+        self.descubrir('cochero')
+
+        descubiertas, _ = entradas_de_categoria(self.ana, 'personaje')
+        html = str([f for f in descubiertas
+                    if f['nombre'] == 'El Cochero'][0]['descripcion_html'])
+
+        self.assertNotIn('<script>', html)
+        self.assertIn('&lt;script&gt;', html)
+        self.assertIn('<strong>ojo</strong>', html)
 
 
 class RepeticionLibreTests(TestCase):

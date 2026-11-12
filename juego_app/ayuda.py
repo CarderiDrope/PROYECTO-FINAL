@@ -253,7 +253,9 @@ SECCIONES = [
                 'respuesta':
                     'Los lugares que visitas, los personajes que conoces y '
                     'los archivos que encuentras. Cada ficha se desbloquea '
-                    'sola cuando llegas al capítulo en el que aparece.',
+                    'sola en cuanto aparece en la historia: algunas al llegar '
+                    'al capítulo, y otras justo en el momento en que pasas '
+                    'por ese sitio.',
             },
             {
                 'pregunta': '¿Por qué no veo lo que me falta por descubrir?',

@@ -2,12 +2,14 @@
 label capi_1:
     scene bg paisaje_ext1
     play music camino volume vol_camino fadein 2.0
+    $ descubrir("campos_celnaria")
     "{i}Campos de Celnaria, 3647 después del Destello{/i}"
 
     "El cielo aun tenía tintes rosados cuando el carro apareció al otro lado de la colina."
     "No era un coche de caballos lujoso, ni mucho menos: era una simple carreta tirada por dos caballos y un cochero con malas pulgas."
     
     show cochero 
+    $ descubrir("cochero")
 
     "[jugador!q] no sabía cómo se llamaba, solo que su tío Glen le había pedido el favor de que fuera a recogerla junto con sus pertenencias personales."
     j '{i}"Menos mal que no viajo con muchas cosas, o quizás el cochero estaría incluso de peor humor..."{/i}'
@@ -46,6 +48,7 @@ label capi_1:
 
     
     scene bg paisaje_ext2
+    $ descubrir("celnaria")
     "El viaje continuó sin mayores contratiempos, hasta que de pronto subieron por otra colina... y entonces [jugador!q] lo vio."
     j "Celnaria..."
     "Una sonrisa se dibujó en sus labios. El campo por el que pasaban era hermoso y hoy hacía un día despejado y agradable, pero la visión de las casas lejanas la emocionó incluso más que la propia vegetación."
@@ -54,6 +57,7 @@ label capi_1:
     "Y [jugador!q] iba a vivir allí... Aun no podía creérselo."
 
     scene bg ciudad
+    $ descubrir("barrio_principal")
     play music ciudad volume vol_ciudad fadein 2.0
     "Tardaron otros quince minutos en llegar a la entrada de la ciudad. Los guardias que custodiaban las murallas detuvieron la carreta, y al comprobar que [jugador!q] contaba con el permiso especial para entrar, los dejaron pasar sin mayor complicación."
     "Celnaria era preciosa. Un conjunto de casas de piedra desperdigadas sobre cuestas imposibles, pero rodeada en la lejanía de hermosos bosques y montañas que se veían cubiertos por la niebla mañanera."
@@ -65,6 +69,7 @@ label capi_1:
     "La puerta se abrió a los pocos segundos, y un hombre alto, delgaducho y sonriente salió para recibirla. Uno que tenía su mismo color de ojos."
 
     show tioGlen
+    $ descubrir("tio_glen")
     g "¡Pero bueno! ¡Si ya estás aquí!"
     j "¡Tío Glen!"
     hide tioGlen
@@ -82,6 +87,7 @@ label capi_1:
     g "Bueno, no pasa nada. ¡Ya te comprarás algunas cosas aquí! Vas a ver que hay muchas tiendas a buenos precios. Vamos, pasa al interior."
     hide tioGlen
     scene bg tienda_interior
+    $ descubrir("la_botica")
     "Glen la llevó al interior del hermoso local, iluminado por algunas lámparas y velas por aquí y por allí. Había enormes estanterías repletas de libros, frascos de hierbas y mezclas especiales que probablemente Glen había fabricado él mismo."
     "También había algunos asientos, un mostrador, y unos separadores que dividían la parte frontal del local con la que seguramente se destinaba como trastienda."
     show tioGlen
@@ -106,6 +112,7 @@ label capi_1:
     g "Vamos, sube conmigo. Voy a enseñarte tu habitación."
 
     scene bg dormitorio
+    $ descubrir("el_dormitorio")
     "[jugador!q] subió las escaleras tras Glen, y al llevar vio una habitación amplia con una enorme cama a un lado de la habitación. En mitad del cuarto, separado por un grupo de biombos, había una cama más pequeña pero de aspecto muy cómodo."
     
     show tioGlen
@@ -142,6 +149,7 @@ label capi_1:
     "Sin dudar, [jugador!q] salió del dormitorio, bajó las escaleras y se dirigió hacia la entrada de la botica."
     "Allí, los golpes eran más fuertes e insistentes."
     show compi
+    $ descubrir("oliver")
     play music tension volume vol_tension fadein 2.0
     "Abrió la puerta, sin saber a quién esperar al otro lado. ¿A un cliente quizás?"
 
@@ -190,6 +198,10 @@ label capi_2:
     g "Hmph... Vale, si no lo haces tú, lo haré yo."
     g "[jugador!q], este es Oliver. Es mi ayudante en la botica, y a partir de ahora también te asistirá a ti."
     g "Se ocupará de echarte una mano cuando las cosas se te compliquen, y además velará por tu seguridad en esta ciudad."
+    # Glen ya lo ha llamado por su nombre y ha explicado para qué lo quiere:
+    # las fichas de los dos se completan aquí.
+    $ descubrir("glen_tiene_ayudante")
+    $ descubrir("oliver_presentado")
     j "Oh..."
     j '{i}"¿En serio? Pero... No parece muy contento de estar aquí..."{/i}'
     "[jugador!q] miró al chico esperando a que dijera algo, pero parecía que Oliver no estaba muy por la labor. Quizás porque no quería decir nada de lo que se arrepintiese."

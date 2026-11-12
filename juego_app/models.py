@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.core.files.storage import FileSystemStorage
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -453,7 +454,8 @@ class EntradaBiblioteca(models.Model):
     nombre = models.CharField(max_length=120)
     descripcion = models.TextField(
         'descripción',
-        help_text='Lo que se lee en la ficha una vez descubierta.',
+        help_text='Lo que se lee en la ficha una vez descubierta. Se puede '
+                  'poner **texto** para que salga en negrita.',
     )
     # En qué capítulo aparece. Es lo que decide cuándo se desbloquea: el
     # jugador la ve en cuanto llega a ese capítulo.
@@ -474,6 +476,16 @@ class EntradaBiblioteca(models.Model):
         default=True,
         help_text='Desmárcalo para dejarla escrita sin que se vea todavía.',
     )
+    # Con clave, la ficha no se desbloquea al llegar al capítulo, sino en una
+    # escena concreta: cuando el guion llama a descubrir("<clave>") (ver
+    # script.rpy). Sin clave, sigue la regla de siempre. null y no "" para que
+    # unique deje tener muchas fichas sin clave.
+    clave = models.SlugField(
+        max_length=60, unique=True, null=True, blank=True,
+        help_text='Déjalo vacío para que se desbloquee al llegar al capítulo. '
+                  'Con clave, se desbloquea cuando el juego llama a '
+                  'descubrir("clave") en una escena concreta.',
+    )
 
     class Meta:
         ordering = ['orden', 'capitulo__numero', 'nombre']
@@ -485,6 +497,123 @@ class EntradaBiblioteca(models.Model):
 
     def __str__(self):
         return "%s: %s" % (self.get_categoria_display(), self.nombre)
+
+
+class EtapaEntrada(models.Model):
+    """Una actualización de una ficha, que se destapa más adelante.
+
+    Una ficha puede cambiar a medida que avanza la historia: de un personaje
+    se sabe poco al conocerlo, y su ficha se completa cuando se descubre quién
+    es. Cada etapa tiene su propia clave y su capítulo, y se destapa igual que
+    una ficha, con descubrir("<clave>") en la escena correspondiente.
+
+    Al destaparse, su descripción SUSTITUYE a la que se veía (no se añade), y
+    si tiene nombre, también cambia el nombre de la ficha. Si una ficha tiene
+    varias etapas destapadas, manda la más avanzada (capítulo y orden).
+    """
+
+    # CASCADE: una etapa es parte de su ficha y no tiene sentido sin ella. Lo
+    # que protege el progreso es EtapaDescubierta, que sí usa PROTECT.
+    entrada = models.ForeignKey(
+        EntradaBiblioteca, on_delete=models.CASCADE, related_name='etapas',
+        verbose_name='ficha',
+    )
+    clave = models.SlugField(
+        max_length=60, unique=True,
+        help_text='La que usa el guion: descubrir("clave"). No puede '
+                  'coincidir con la clave de ninguna ficha.',
+    )
+    capitulo = models.ForeignKey(
+        Capitulo, on_delete=models.PROTECT, related_name='etapas_biblioteca',
+        verbose_name='capítulo en el que se descubre',
+    )
+    orden = models.PositiveIntegerField(
+        default=0,
+        help_text='Si hay varias etapas en el mismo capítulo, la de número '
+                  'más alto es la más avanzada.',
+    )
+    nombre = models.CharField(
+        max_length=120, blank=True,
+        help_text='Vacío para que la ficha conserve su nombre.',
+    )
+    descripcion = models.TextField(
+        'descripción',
+        help_text='Sustituye a la descripción anterior. Se puede poner '
+                  '**texto** para que salga en negrita.',
+    )
+
+    class Meta:
+        ordering = ['capitulo__numero', 'orden']
+        verbose_name = 'etapa de una ficha'
+        verbose_name_plural = 'etapas de las fichas'
+
+    def __str__(self):
+        return "%s (%s)" % (self.entrada.nombre, self.clave)
+
+    def clean(self):
+        # descubrir("clave") busca primero entre las fichas y luego entre las
+        # etapas: si una etapa repitiese la clave de una ficha, nunca se
+        # llegaría a destapar.
+        if EntradaBiblioteca.objects.filter(clave=self.clave).exists():
+            raise ValidationError(
+                {'clave': 'Ya hay una ficha con esta clave.'})
+
+
+class EtapaDescubierta(models.Model):
+    """Una etapa de ficha que el juego ha dado por descubierta.
+
+    Funciona igual que EntradaDescubierta: queda apuntada al pasar por la
+    escena, y repetir su capítulo (o uno anterior) desde cero la borra.
+    """
+
+    usuario = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='etapas_descubiertas'
+    )
+    etapa = models.ForeignKey(
+        EtapaEntrada, on_delete=models.PROTECT, related_name='descubrimientos'
+    )
+    descubierta_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('usuario', 'etapa')
+        verbose_name = 'etapa descubierta'
+        verbose_name_plural = 'etapas descubiertas'
+
+    def __str__(self):
+        return "%s: %s" % (self.usuario, self.etapa)
+
+
+class EntradaDescubierta(models.Model):
+    """Una ficha de la biblioteca que el juego ha dado por descubierta.
+
+    Sólo hace falta para las fichas con clave, las que se desbloquean en una
+    escena concreta y no al llegar al capítulo: de ésas no se puede deducir
+    nada de por dónde va el jugador, así que el juego avisa al pasar por la
+    escena y aquí queda apuntado.
+
+    Como el inventario, esto manda por encima del guardado de Ren'Py: perder
+    la partida no la vuelve a tapar. Lo único que la tapa es repetir su
+    capítulo (o uno anterior) desde cero: ver olvidar_desde_capitulo en
+    biblioteca.py. Y unique_together impide apuntarla dos veces.
+    """
+
+    usuario = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='entradas_descubiertas'
+    )
+    # PROTECT, como en el inventario: es progreso de los jugadores, y retirar
+    # una ficha del catálogo no debe borrarlo sin que nadie se entere.
+    entrada = models.ForeignKey(
+        EntradaBiblioteca, on_delete=models.PROTECT, related_name='descubrimientos'
+    )
+    descubierta_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('usuario', 'entrada')
+        verbose_name = 'entrada descubierta'
+        verbose_name_plural = 'entradas descubiertas'
+
+    def __str__(self):
+        return "%s: %s" % (self.usuario, self.entrada)
 
 
 class Objeto(models.Model):

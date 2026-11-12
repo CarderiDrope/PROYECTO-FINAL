@@ -20,7 +20,10 @@
         </div>
     {% endif %}
 
-    <h2 class="titulo-juego">{% if modo == 'libre' %}Relectura{% else %}Tu aventura{% endif %}</h2>
+    <!-- El título es el capítulo que se está jugando, con su número
+         ("Capítulo 1: La llegada", ver Capitulo.__str__). "Tu aventura"
+         sólo queda para una cuenta que aún no ha empezado ninguno. -->
+    <h2 class="titulo-juego">{% if modo == 'libre' %}Relectura{% elif capitulo_en_juego %}{{ capitulo_en_juego }}{% else %}Tu aventura{% endif %}</h2>
 
     <script>
         // El nombre del Perfil, a mano del guion de Ren'Py.
@@ -47,6 +50,36 @@
 
     <!-- Contenedor del juego de Ren'Py en el iframe -->
     <div class="marco-juego">
+        <!-- Ajustes de sonido: una pestaña que asoma por FUERA del borde
+             izquierdo del juego, como un pósit pegado por detrás de la ventana.
+             Va dentro de .marco-juego para moverse con él. El juego sólo tiene
+             música, así que basta con una barra y un botón de silencio. No es un
+             control de partida: no guarda, carga ni reinicia nada. -->
+        <div class="ajustes">
+            <button type="button" id="ajustes-boton" class="ajustes-boton"
+                    aria-expanded="false" aria-controls="ajustes-panel"
+                    aria-label="Ajustes de sonido" title="Ajustes de sonido">
+                <!-- Engranaje dibujado en vez del carácter ⚙: cada sistema pinta
+                     ese carácter a su manera (a veces como emoji de colores) y a
+                     este tamaño se notaba. -->
+                <svg class="ajustes-icono" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.62l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.48.48 0 0 0 13.92 2h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.72 8.47a.48.48 0 0 0 .12.62l2.03 1.58c-.05.31-.07.63-.07.94s.02.63.07.94l-2.03 1.58a.49.49 0 0 0-.12.62l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.62l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>
+                </svg>
+            </button>
+
+            <div id="ajustes-panel" class="ajustes-panel" hidden>
+                <p class="ajustes-titulo">Ajustes</p>
+                <div class="ajustes-fila">
+                    <label for="volumen-musica" class="ajustes-etiqueta">&#9835; Música</label>
+                    <button type="button" id="silenciar-musica" class="ajustes-silencio"
+                            aria-pressed="false" title="Silenciar la música" disabled>&#128266;</button>
+                </div>
+                <input type="range" id="volumen-musica" class="ajustes-barra"
+                       min="0" max="100" step="1" value="100" disabled>
+                <p id="ajustes-nota" class="ajustes-nota">Disponible cuando cargue el juego.</p>
+            </div>
+        </div>
+
         <iframe id="game_frame"
                 src="{% static 'juego_vn/TFG_Videojuego-1.0-web/index.html' %}?v={{ version_estaticos }}{% if capitulo %}&amp;capitulo={{ capitulo }}{% endif %}{% if modo == 'libre' %}&amp;modo=libre{% endif %}"
                 width="1600"
@@ -85,7 +118,15 @@
              * Si algun dia hiciera falta bajarlo MAS de lo que sobra, entonces
              * si habria que subir la reserva, pero eso encogeria el juego.
              */
-            --ancho-juego: min(100%, 1400px, (100vh - 260px) * 16 / 9);
+            /*
+             * El "100% - 160px" deja siempre 80 px libres a cada lado del
+             * juego: ahí asoma la pestaña de ajustes (.ajustes), que cuelga
+             * por FUERA del borde izquierdo. Sin esa reserva, en pantallas
+             * estrechas el juego ocupaba todo el ancho y la pestaña se salía
+             * de la pantalla. En pantallas anchas manda otro límite y esto no
+             * cambia nada.
+             */
+            --ancho-juego: min(100% - 160px, 1400px, (100vh - 260px) * 16 / 9);
             padding-top: 26px;
         }
         /* El h2 por defecto se lleva casi 70 px entre cuerpo y margenes, que
@@ -122,6 +163,118 @@
             font-size: 13px;
             text-align: left;
         }
+
+        /* -- Ajustes de sonido ------------------------------------------- */
+        /*
+         * Pestaña pegada al borde izquierdo del JUEGO, asomando hacia fuera,
+         * como los pósits de Corazón de Melón que salen de detrás de la
+         * ventana. Se coloca respecto a .marco-juego, así que acompaña al
+         * juego a cualquier tamaño de pantalla y nunca lo tapa. El panel, en
+         * cambio, sí se abre por encima del juego, a la derecha de la pestaña.
+         */
+        .ajustes {
+            position: absolute;
+            right: 100%;
+            top: 28px;
+            z-index: 5;
+        }
+        .ajustes-boton {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            padding: 0 4px 0 0;
+            background-color: #ff69b4;
+            color: #ffffff;
+            border: none;
+            /* Redondeada por fuera y recta por el lado pegado al juego: así
+               parece que sale de detrás de la ventana. */
+            border-radius: 14px 0 0 14px;
+            box-shadow: -3px 3px 10px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+            transition: width 0.15s ease, background-color 0.15s ease;
+        }
+        .ajustes-icono {
+            width: 34px;
+            height: 34px;
+            transition: transform 0.3s ease;
+        }
+        /* Al pasar el ratón la pestaña sale un poco más y el engranaje gira:
+           deja claro que se puede pulsar. */
+        .ajustes-boton:hover {
+            width: 68px;
+            background-color: #ff85c2;
+        }
+        .ajustes-boton:hover .ajustes-icono,
+        .ajustes-boton[aria-expanded="true"] .ajustes-icono {
+            transform: rotate(60deg);
+        }
+        .ajustes-boton[aria-expanded="true"] {
+            background-color: #e0559c;
+        }
+        .ajustes-boton:focus-visible,
+        .ajustes-silencio:focus-visible,
+        .ajustes-barra:focus-visible {
+            outline: 2px solid #ffffff;
+            outline-offset: 2px;
+        }
+        .ajustes-panel {
+            position: absolute;
+            top: 0;
+            left: calc(100% + 10px);
+            width: 260px;
+            padding: 14px 16px;
+            background-color: #1f1f1f;
+            border: 2px solid #ff69b4;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+            text-align: left;
+        }
+        .ajustes-panel[hidden] { display: none; }
+        .ajustes-titulo {
+            margin: 0 0 12px 0;
+            font-size: 17px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        .ajustes-fila {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .ajustes-etiqueta {
+            font-weight: bold;
+            color: #ff9ed2;
+            font-size: 16px;
+        }
+        .ajustes-silencio {
+            background: #3b3b3b;
+            border: none;
+            border-radius: 8px;
+            padding: 4px 9px;
+            font-size: 19px;
+            cursor: pointer;
+        }
+        .ajustes-silencio[aria-pressed="true"] { background: #5a2a45; }
+        .ajustes-barra {
+            width: 100%;
+            margin: 0;
+            accent-color: #ff69b4;
+            cursor: pointer;
+        }
+        .ajustes-silencio:disabled,
+        .ajustes-barra:disabled {
+            cursor: default;
+            opacity: 0.45;
+        }
+        .ajustes-nota {
+            margin: 8px 0 0 0;
+            font-size: 11.5px;
+            color: #9a9a9a;
+        }
+        .ajustes-nota:empty { display: none; }
         .estado::before {
             content: '';
             display: inline-block;
@@ -137,8 +290,12 @@
         .estado-guardado  { color: #4caf50; }
         .estado-error     { color: #e74c3c; }
         .marco-juego {
-            display: flex;
-            justify-content: center;
+            /* Exactamente del ancho del juego y centrado: así su borde
+               izquierdo ES el del juego, y la pestaña de ajustes se cuelga de
+               él (position: relative la hace su referencia). */
+            position: relative;
+            width: var(--ancho-juego);
+            margin: 0 auto;
         }
         .marco-juego iframe {
             border: none;
@@ -157,7 +314,10 @@
                queda en auto, y un iframe sin altura resoluble cae en su valor
                por defecto, 150 px. El juego se queda en una tira aplastada. */
             aspect-ratio: 16 / 9;
-            width: var(--ancho-juego);
+            /* 100% del marco, que ya mide --ancho-juego. Aquí NO vale la
+               variable: lleva dentro un 100%, que en el iframe se mediría
+               contra el marco y le restaría otros 160 px. */
+            width: 100%;
             height: auto;
 
             /* Sin esto el iframe es un elemento en línea y se apoya en la
@@ -231,6 +391,227 @@
                     break;
             }
         });
+    })();
+    </script>
+
+    <script>
+    /*
+     * Ajustes de sonido: volumen y silencio de la música del juego.
+     *
+     * La página no toca el audio directamente: le pide a Ren'Py que cambie su
+     * propia preferencia de volumen, igual que lo haría su menú de
+     * preferencias. Para eso usa renpy_exec(), que la build web deja en el
+     * window del iframe (renpy-pre.js) y que ejecuta Python dentro del juego.
+     * Como el iframe es del mismo origen que esta página, se puede llamar.
+     *
+     * Dónde se recuerda: Ren'Py guarda sus preferencias en el fichero
+     * "persistent", y sync_partida.js ya lo sube a la cuenta. Por eso, tras
+     * cada cambio se llama a renpy.save_persistent(): el volumen viaja con la
+     * cuenta y se conserva al entrar desde otro ordenador.
+     *
+     * La barra va de 0 a 100 en la escala "mixer" de Ren'Py (set_mixer), que
+     * es logarítmica como el oído: el 50 suena a la mitad, no casi igual que
+     * el 100. Es la misma escala que usa la barra de su menú de preferencias.
+     */
+    (function () {
+        'use strict';
+
+        var marco = document.getElementById('game_frame');
+        var boton = document.getElementById('ajustes-boton');
+        var panel = document.getElementById('ajustes-panel');
+        var barra = document.getElementById('volumen-musica');
+        var silencio = document.getElementById('silenciar-musica');
+        var nota = document.getElementById('ajustes-nota');
+
+        var silenciada = false;
+
+        // -- Abrir y cerrar el panel ------------------------------------- //
+
+        function abrir(si) {
+            panel.hidden = !si;
+            boton.setAttribute('aria-expanded', si ? 'true' : 'false');
+        }
+
+        boton.addEventListener('click', function () {
+            abrir(panel.hidden);
+        });
+
+        // Se cierra al pulsar fuera o con Escape, como cualquier desplegable.
+        document.addEventListener('click', function (evento) {
+            if (!panel.hidden && !evento.target.closest('.ajustes')) {
+                abrir(false);
+            }
+        });
+        document.addEventListener('keydown', function (evento) {
+            if (evento.key === 'Escape' && !panel.hidden) {
+                abrir(false);
+                boton.focus();
+            }
+        });
+
+        // -- Hablar con Ren'Py ------------------------------------------- //
+
+        // Los módulos de Ren'Py se importan con alias propios en cada orden.
+        // Dentro del juego, el nombre "renpy" no es el paquete sino sus
+        // funciones públicas, y un "import renpy.game" a secas podría
+        // pisarlo. Con "import ... as _tfg_..." no se toca ningún nombre que
+        // use el guion.
+        var IMPORTS =
+            'import renpy.game as _tfg_game\n' +
+            'import renpy.config as _tfg_config\n' +
+            'import renpy.exports as _tfg_exports\n';
+
+        function renpy(codigo) {
+            var juego = marco.contentWindow;
+            if (!juego || typeof juego.renpy_exec !== 'function') {
+                return Promise.reject(new Error('El juego aún no está listo.'));
+            }
+            return juego.renpy_exec(codigo);
+        }
+
+        // Mientras se arrastra la barra salen decenas de valores por segundo,
+        // y Ren'Py atiende las órdenes de una en una. Así que sólo hay una en
+        // vuelo: si llegan más mientras tanto, se queda la última y se manda
+        // al terminar la anterior. Así el sonido sigue a la barra sin que se
+        // acumule una cola de órdenes viejas.
+        var enVuelo = false;
+        var pendiente = null;
+
+        function aplicar(guardar) {
+            pendiente = {
+                volumen: Number(barra.value) / 100,
+                silenciada: silenciada,
+                guardar: guardar || (pendiente && pendiente.guardar)
+            };
+            if (!enVuelo) {
+                enviar();
+            }
+        }
+
+        function enviar() {
+            var orden = pendiente;
+            pendiente = null;
+            if (!orden) {
+                return;
+            }
+            enVuelo = true;
+
+            var codigo = IMPORTS +
+                'p = _tfg_game.preferences\n' +
+                'p.set_mixer("music", ' + orden.volumen.toFixed(3) + ')\n' +
+                'p.set_mute("music", ' + (orden.silenciada ? 'True' : 'False') + ')\n' +
+                (orden.guardar ? '_tfg_exports.save_persistent()\n' : '');
+
+            renpy(codigo)
+                .catch(function (error) {
+                    console.warn('[ajustes] No se pudo cambiar el volumen:', error, error.traceback || '');
+                })
+                .then(function () {
+                    enVuelo = false;
+                    enviar();
+                });
+        }
+
+        function pintarSilencio() {
+            silencio.setAttribute('aria-pressed', silenciada ? 'true' : 'false');
+            silencio.innerHTML = silenciada ? '&#128263;' : '&#128266;';
+            silencio.title = silenciada ? 'Activar la música' : 'Silenciar la música';
+        }
+
+        // Mientras se arrastra: sonido en directo. Al soltar: se guarda.
+        barra.addEventListener('input', function () {
+            // Subir la barra con la música silenciada es querer oírla.
+            if (silenciada && Number(barra.value) > 0) {
+                silenciada = false;
+                pintarSilencio();
+            }
+            aplicar(false);
+        });
+        barra.addEventListener('change', function () {
+            aplicar(true);
+        });
+
+        silencio.addEventListener('click', function () {
+            silenciada = !silenciada;
+            pintarSilencio();
+            aplicar(true);
+        });
+
+        // -- Valores iniciales ------------------------------------------- //
+
+        // Se leen del propio juego, que para entonces ya ha recuperado el
+        // "persistent" de la cuenta. renpy_exec no responde hasta que Ren'Py
+        // está en marcha, así que esto también sirve para saber cuándo se
+        // pueden activar los controles.
+        //
+        // Se lee preferences.volumes directamente y no get_mixer(): este
+        // devuelve 0 cuando la música está silenciada, y la barra perdería
+        // la posición que tenía el jugador.
+        var leer = IMPORTS +
+            'import math\n' +
+            'p = _tfg_game.preferences\n' +
+            'v = p.volumes.get("music", 1.0)\n' +
+            'r = _tfg_config.volume_db_range\n' +
+            'm = 0.0 if v <= 0 else max(0.0, (20 * math.log10(v) + r) / r)\n' +
+            'result = [m, bool(p.mute.get("music", False))]\n';
+
+        function cargarAjustes() {
+            renpy(leer)
+                .then(function (valores) {
+                    barra.value = Math.round(Math.min(1, valores[0]) * 100);
+                    silenciada = !!valores[1];
+                    pintarSilencio();
+                    barra.disabled = false;
+                    silencio.disabled = false;
+                    nota.textContent = '';
+                })
+                .catch(function (error) {
+                    console.warn('[ajustes] No se pudieron leer los ajustes:', error, error.traceback || '');
+                    nota.textContent = 'No se pudieron cargar los ajustes de sonido.';
+                });
+        }
+
+        // renpy_exec lo define renpy-pre.js, pero ese script NO llega con el
+        // iframe: sync_partida.js lo carga después, cuando ya ha descargado la
+        // partida de la cuenta (ver cargarMotor). Así que el "load" del iframe
+        // llega antes que el motor, y preguntar en ese momento fallaba con
+        // "El juego aún no está listo".
+        //
+        // Por eso se espera a que aparezca: se mira cada medio segundo. El
+        // límite es generoso porque en una conexión lenta la descarga del
+        // juego (unos 60 MB entre motor y game.zip) puede tardar.
+        var ESPERA_MS = 500;
+        var ESPERA_MAXIMA_MS = 3 * 60 * 1000;
+        var esperando = null;
+
+        function esperarMotor() {
+            if (esperando) {
+                return;
+            }
+            var inicio = Date.now();
+            esperando = setInterval(function () {
+                var juego = marco.contentWindow;
+                if (juego && typeof juego.renpy_exec === 'function') {
+                    clearInterval(esperando);
+                    esperando = null;
+                    cargarAjustes();
+                } else if (Date.now() - inicio > ESPERA_MAXIMA_MS) {
+                    clearInterval(esperando);
+                    esperando = null;
+                    nota.textContent = 'No se pudieron cargar los ajustes de sonido.';
+                }
+            }, ESPERA_MS);
+        }
+
+        // Si el iframe se recarga, el motor anterior desaparece con él: se
+        // vuelve a esperar al nuevo.
+        marco.addEventListener('load', function () {
+            barra.disabled = true;
+            silencio.disabled = true;
+            nota.textContent = 'Disponible cuando cargue el juego.';
+            esperarMotor();
+        });
+        esperarMotor();
     })();
     </script>
 

@@ -19,7 +19,8 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
 from .ayuda import sesiones_de_ayuda, total_de_preguntas
-from .biblioteca import (categoria_por_slug, entradas_de_categoria,
+from .biblioteca import (categoria_por_slug, descubrir_entrada,
+                         entradas_de_categoria, olvidar_desde_capitulo,
                          resumen_de_biblioteca)
 from .capitulos import (capitulo_jugable, debe_ir_a_capitulos,
                         estado_de_capitulos, indice_del_capitulo_actual)
@@ -243,6 +244,11 @@ def inicio_juego(request):
         partida.capitulo_en_curso = True
         partida.save(update_fields=['capitulo_actual', 'capitulo_en_curso'])
 
+        # El juego empieza este capítulo desde cero, así que lo que se
+        # descubre en él y en los siguientes vuelve a taparse en la
+        # biblioteca hasta que se pase otra vez por cada escena.
+        olvidar_desde_capitulo(request.user, capitulo)
+
         # Si está rejugando un capítulo que ya tenía terminado Y que hemos
         # cambiado desde entonces, es ahora cuando le cuesta tiempo rehacerlo,
         # así que es ahora cuando se le compensa. Hasta este momento sólo
@@ -259,9 +265,15 @@ def inicio_juego(request):
     # nombre_jugador no se pasa desde aquí: lo pone el context processor
     # perfil_jugador, que ya lo deja en todas las plantillas. La del juego lo
     # usa para dárselo a Ren'Py (ver window.PERFIL_JUGADOR en index.html).
+    #
+    # capitulo_en_juego es el que sale como título encima del juego
+    # ("Capítulo 1: La llegada"). Se toma de la partida y no del número de
+    # la URL porque al pulsar "Jugar" para continuar no llega ninguno: el
+    # capítulo es el que el jugador tenía a medias.
     return render(request, 'juego_app/index.html', {
         'partida': partida,
         'capitulo': capitulo,
+        'capitulo_en_juego': partida.capitulo_actual,
         'modo': MODO_OFICIAL,
     })
 
@@ -899,6 +911,50 @@ def gastar_objeto(request):
 
     return JsonResponse({'ok': True, 'objeto': clave, 'usado_ahora': usado_ahora,
                          'usado': fila.usado})
+
+
+# --------------------------------------------------------------------------- #
+# API de la biblioteca
+# --------------------------------------------------------------------------- #
+
+@login_requerido_api
+@require_POST
+@never_cache
+def descubrir_en_biblioteca(request):
+    """El juego avisa de que el jugador acaba de descubrir una ficha.
+
+    Sólo se usa con las fichas que tienen clave, las que se desbloquean en una
+    escena concreta (ver descubrir en script.rpy). Es idempotente: el juego
+    vuelve a avisar cada vez que pasa por la escena, y eso no debe dar error.
+    La respuesta dice con "nueva" si se ha apuntado ahora.
+
+    En una repetición libre no se llama: lo corta sync_partida.js, igual que
+    hace con el resto del progreso.
+    """
+    try:
+        cuerpo = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return _error('Cuerpo de la petición no válido.')
+
+    if not isinstance(cuerpo, dict):
+        return _error('El cuerpo debe ser un objeto JSON.')
+
+    # Misma defensa que en el inventario: una pestaña abierta con la sesión
+    # anterior no debe apuntarle descubrimientos a la cuenta de ahora.
+    if not _cuenta_correcta(request, cuerpo):
+        return _error('Esta partida es de otra cuenta. Recarga la página.',
+                      codigo='cuenta_distinta', status=409)
+
+    clave = cuerpo.get('clave')
+    if not isinstance(clave, str) or not clave:
+        return _error('Falta la clave de la ficha.')
+
+    entrada, nueva = descubrir_entrada(request.user, clave)
+    if entrada is None:
+        return _error('No hay ninguna ficha publicada con esa clave.',
+                      codigo='ficha_desconocida', status=404)
+
+    return JsonResponse({'ok': True, 'clave': clave, 'nueva': nueva})
 
 
 # --------------------------------------------------------------------------- #

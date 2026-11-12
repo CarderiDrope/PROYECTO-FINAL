@@ -31,7 +31,8 @@
                         </span>
                     </div>
                     <p class="ficha-descripcion">
-                        {{ entrada.descripcion|linebreaksbr }}
+                        {# Ya viene escapada y con las negritas puestas: ver _descripcion_en_html en biblioteca.py. #}
+                        {{ entrada.descripcion_html }}
                     </p>
                 </article>
             {% endfor %}

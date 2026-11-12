@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from .models import (Capitulo, CapituloCompletado, EntradaBiblioteca,
+                     EntradaDescubierta, EtapaDescubierta, EtapaEntrada,
                      Noticia, Objeto, ObjetoDeUsuario, PaquetePA,
                      PartidaLibre, PartidaUsuario, PerfilUsuario,
                      PuntosAccion, RedSocial)
@@ -81,13 +82,38 @@ class PerfilUsuarioAdmin(admin.ModelAdmin):
         )
 
 
+class EtapaEntradaInline(admin.StackedInline):
+    """Las actualizaciones de una ficha, dentro de la propia ficha."""
+    model = EtapaEntrada
+    extra = 0
+    fields = ('clave', 'capitulo', 'orden', 'nombre', 'descripcion')
+
+
 @admin.register(EntradaBiblioteca)
 class EntradaBibliotecaAdmin(admin.ModelAdmin):
-    list_display = ('nombre', 'categoria', 'capitulo', 'orden', 'publicada')
+    inlines = (EtapaEntradaInline,)
+    list_display = ('nombre', 'categoria', 'capitulo', 'clave', 'orden',
+                    'publicada')
     list_editable = ('orden', 'publicada')
     list_filter = ('categoria', 'capitulo', 'publicada')
-    search_fields = ('nombre', 'descripcion')
+    search_fields = ('nombre', 'clave', 'descripcion')
     ordering = ('categoria', 'orden', 'nombre')
+
+
+@admin.register(EntradaDescubierta)
+class EntradaDescubiertaAdmin(admin.ModelAdmin):
+    list_display = ('usuario', 'entrada', 'descubierta_en')
+    list_filter = ('entrada__categoria', 'entrada')
+    search_fields = ('usuario__username', 'entrada__nombre')
+    readonly_fields = ('descubierta_en',)
+
+
+@admin.register(EtapaDescubierta)
+class EtapaDescubiertaAdmin(admin.ModelAdmin):
+    list_display = ('usuario', 'etapa', 'descubierta_en')
+    list_filter = ('etapa__capitulo',)
+    search_fields = ('usuario__username', 'etapa__clave', 'etapa__entrada__nombre')
+    readonly_fields = ('descubierta_en',)
 
 
 @admin.register(Objeto)

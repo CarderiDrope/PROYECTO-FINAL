@@ -50,7 +50,7 @@ label capitulo_2:
 
     $ jugador = nombre_del_jugador()
 
-    "CAPÍTULO 2: El ayudante"
+    "CAPÍTULO 2: El compañero"
     call capi_2
 
     $ terminar_capitulo(2)

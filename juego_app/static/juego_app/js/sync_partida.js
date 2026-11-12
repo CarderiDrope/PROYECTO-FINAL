@@ -57,6 +57,11 @@
         urlBonificacionRehacer: personalizada.urlBonificacionRehacer
             || '/api/pa/bonificacion-rehacer/',
 
+        // Fichas de la biblioteca que se descubren en una escena concreta
+        // (las que tienen clave). El juego avisa al pasar por la escena.
+        urlDescubrir: personalizada.urlDescubrir
+            || '/api/biblioteca/descubrir/',
+
         // Version que tiene ahora mismo cada capitulo. Con esto la web sabe
         // cuales han cambiado desde que el jugador los termino.
         urlFirmasCapitulos: personalizada.urlFirmasCapitulos
@@ -1063,6 +1068,46 @@
         }).catch(function (error) {
             log('No se ha podido marcar el capitulo', numero, error.message);
         }).then(irALaSeccion);
+    };
+
+    /**
+     * La llama Ren'Py cuando el jugador pasa por una escena que desbloquea una
+     * ficha de la biblioteca (ver descubrir en script.rpy).
+     *
+     * Es inofensivo llamarla de más: el servidor sólo la apunta una vez, y el
+     * juego la vuelve a llamar cada vez que repite la escena. Si falla no pasa
+     * nada grave: al terminar el capítulo, sus fichas cuentan como
+     * descubiertas de todos modos (ver biblioteca.py).
+     */
+    window.descubrirEnBiblioteca = function (clave) {
+        if (!sesionValida || !usuarioSesion) {
+            log('Sin sesión válida: no se apunta la ficha', clave);
+            return;
+        }
+
+        if (ES_LIBRE) {
+            // Una repetición libre no es canon: lo que se vea en ella no
+            // cuenta, igual que no cuenta terminarla.
+            log('Repetición libre: no se apunta la ficha', clave);
+            return;
+        }
+
+        fetch(CONFIG.urlDescubrir, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': obtenerCookie('csrftoken') || '',
+            },
+            body: JSON.stringify({
+                usuario_id: usuarioSesion,
+                clave: clave,
+            }),
+        }).then(function (respuesta) {
+            log('Ficha', clave, 'descubierta ->', respuesta.status);
+        }).catch(function (error) {
+            log('No se ha podido apuntar la ficha', clave, error.message);
+        });
     };
 
     /**

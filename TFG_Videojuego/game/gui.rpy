@@ -102,7 +102,36 @@ define gui.game_menu_background = "gui/game_menu.png"
 ## línea cada vez.
 
 ## Altura de la caja de texto que contiene el diálogo.
+##
+## Ya no la usa la pantalla de diálogo, que se adapta al texto (ver las
+## variables de abajo y screen say en screens.rpy). Se deja porque la
+## plantilla de Ren'Py la consulta en otros sitios.
 define gui.textbox_height = 278
+
+## La caja de diálogo se adapta al texto.
+##
+## gui/textbox.png (1920x218) se estira en vertical cuando el texto no cabe:
+## con 1, 2 o 3 líneas la caja mide lo de siempre, y una frase de 4 líneas la
+## hace un poco más alta por arriba. El texto va centrado en vertical dentro.
+##
+## Altura mínima de la caja: la de la imagen. Bájala si prefieres que las
+## frases cortas tengan una caja más baja (con 130, por ejemplo, una frase de
+## una línea dejaría la caja bastante más estrecha).
+define gui.textbox_minimum_height = 218
+
+## Aire por encima y por debajo del texto, dentro de la caja. Contando los 8
+## píxels transparentes del borde de la imagen, quedan unos 28 de margen
+## visible, los mismos que tenía el texto antes.
+define gui.textbox_ypadding = 36
+
+## Lo que Ren'Py no estira al cambiar el tamaño de la caja: las esquinas
+## redondeadas y el marco ondulado de la imagen caben en 40 píxels.
+define gui.textbox_borders = Borders(40, 40, 40, 40)
+
+## Cuánto monta la pestaña del nombre sobre la caja. La pestaña mide 79 de
+## alto y la imagen de la caja empieza con 7 píxels transparentes, así que
+## con 19 quedan unos 12 de pestaña escondidos detrás del borde.
+define gui.namebox_overlap = 19
 
 ## Colocación vertical de la caja de texto en la pantalla. 0.0 para la parte
 ## superior, 0.5 para el centro y 1.0 para la parte inferior.
@@ -171,10 +200,14 @@ define gui.namebox_tile = False
 ## El ypos se mide desde arriba del hueco de 278, no desde la imagen. La caja
 ## dibujada (textbox.png, 1920x218) va pegada abajo, así que empieza en el 60
 ## y su parte visible va del 67 al 269. Con 75 el texto quedaba pegado al
-## borde de arriba; con 95 deja unos 28 píxels de aire, y el párrafo más
-## largo del guion (4 líneas, unos 160 píxels) sigue cabiendo hasta el 255.
+## borde de arriba.
+##
+## gui.dialogue_ypos YA NO SE USA: desde que la caja se adapta al texto, el
+## texto va centrado en vertical dentro de ella, y el aire de arriba y abajo
+## lo da gui.textbox_ypadding. gui.dialogue_xpos sí se sigue usando, como
+## margen izquierdo del texto dentro de la caja.
 define gui.dialogue_xpos = 200
-define gui.dialogue_ypos = 95
+define gui.dialogue_ypos = 105
 
 ## La anchura máxima del texto del diálogo, en píxels.
 define gui.dialogue_width = 1520
@@ -520,6 +553,7 @@ init python:
 
         ## Ajusta la colocación de la caja de texto.
         gui.textbox_height = 360
+        gui.textbox_minimum_height = 360
         gui.name_xpos = 120
         gui.dialogue_xpos = 135
         gui.dialogue_width = 1650
