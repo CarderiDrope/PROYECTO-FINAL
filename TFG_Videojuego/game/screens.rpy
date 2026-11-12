@@ -267,9 +267,26 @@ style choice_vbox:
 
 style choice_button is default:
     properties gui.button_properties("choice_button")
+    # PARCHE TFG: la caja de las respuestas es gui/cajaRespuesta.png, no las
+    # choice_*_background.png de la plantilla. Imágenes, marco y alto mínimo
+    # se definen en gui.rpy.
+    background Frame(gui.choice_button_image, gui.choice_button_borders, tile=gui.choice_button_tile)
+    hover_background Frame(gui.choice_button_hover_image, gui.choice_button_borders, tile=gui.choice_button_tile)
+    yminimum gui.choice_button_minimum_height
 
 style choice_button_text is default:
     properties gui.text_properties("choice_button")
+    # Centrado en vertical: el botón puede ser más alto que el texto.
+    yalign 0.5
+    # Con el ratón encima, las letras siguen blancas y brillan en cian muy
+    # claro. Ren'Py dibuja los contornos en el orden de la lista, el primero
+    # al fondo: primero el halo cian, ancho y difuminado en dos capas, y
+    # encima un borde fino azul muy oscuro pegado a las letras. Ese borde
+    # separa el blanco del halo claro; sin él las letras se emborronarían.
+    hover_outlines [(8, "#e0fbff30", 0, 0), (5, "#e0fbff70", 0, 0), (2, "#0b0640", 0, 0)]
+    # El mismo hueco, invisible, sin el ratón encima: así el texto ocupa lo
+    # mismo en los dos estados y no da un saltito al pasar el ratón.
+    idle_outlines [(8, "#00000000", 0, 0)]
 
 
 ## Pantalla de menú rápido #####################################################

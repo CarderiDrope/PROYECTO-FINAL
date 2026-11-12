@@ -260,22 +260,34 @@ define gui.choice_button_width = 1700
 define gui.choice_button_height = None
 define gui.choice_button_tile = False
 
-## Los cuatro primeros números son los del marco: la imagen del botón
-## (gui/button/choice_idle_background.png) mide 1185x52 y se difumina a lo
-## largo de 150 píxels en cada extremo, así que esos 150 se dejan intactos y
-## Ren'Py estira sólo el centro liso. Si se bajaran, el degradado se
-## comprimiría y el botón cambiaría de aspecto.
+## La caja de las respuestas es gui/cajaRespuesta.png, de 1700x88: mide
+## justo lo que el botón, así que de ancho no se estira nada. Con el ratón
+## encima se usa la misma imagen un 15 % más clara, para que se note cuál se
+## va a elegir sin tener que dibujar una segunda versión.
+define gui.choice_button_image = "gui/cajaRespuesta.png"
+define gui.choice_button_hover_image = Transform("gui/cajaRespuesta.png", matrixcolor=BrightnessMatrix(0.15))
+
+## Ninguna respuesta es más baja que la imagen: así las de una línea la
+## muestran tal cual, sin aplastarla. Las de dos líneas crecen un poco.
+define gui.choice_button_minimum_height = 88
+
+## Los cuatro primeros números son los del marco: las esquinas redondeadas y
+## el borde ondulado de la imagen caben en 20 píxels, que Ren'Py no estira, y
+## así no se deforman cuando una respuesta larga hace el botón más alto.
 ##
-## Los dos negativos del final son relleno, que Ren'Py permite restar: el
-## marco sigue respetando sus 150, pero al texto se le deja empezar a los 90.
-## Así el texto dispone de 1700 - 90 - 90 = 1520 píxels, exactamente los
-## mismos que el diálogo, sin tocar el dibujo.
-define gui.choice_button_borders = Borders(150, 8, 150, 8, -60, 0, -60, 0)
+## Los cuatro últimos son relleno extra: 70 a los lados, para que el texto
+## empiece a los 90 y disponga de 1700 - 90 - 90 = 1520 píxels, los mismos que
+## el diálogo; y -8 arriba y abajo, para que una respuesta de dos líneas no
+## haga el botón mucho más alto que la imagen.
+define gui.choice_button_borders = Borders(20, 20, 20, 20, 70, -8, 70, -8)
 define gui.choice_button_text_font = gui.text_font
 define gui.choice_button_text_size = gui.text_size
 define gui.choice_button_text_xalign = 0.5
-define gui.choice_button_text_idle_color = '#888888'
-define gui.choice_button_text_hover_color = "#ffffff"
+## Texto de las respuestas: blanco en reposo para que se lea sobre el azul
+## oscuro de cajaRespuesta.png. Con el ratón encima siguen en blanco: el
+## brillo cian lo pone el halo de screens.rpy (style choice_button_text).
+define gui.choice_button_text_idle_color = '#ffffff'
+define gui.choice_button_text_hover_color = '#ffffff'
 define gui.choice_button_text_insensitive_color = '#8888887f'
 
 
