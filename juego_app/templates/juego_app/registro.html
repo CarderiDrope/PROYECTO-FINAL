@@ -1,43 +1,163 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title> Registro </title>
-    <style>
-        body { background-color: #2b2b2b; color: white; font-family: Arial, sans-serif; text-align: center; margin-top: 50px;}
-        form { display: inline-block; text-align: left; background: #3b3b3b; padding: 20px; border-radius: 8px;}
-        input { margin-bottom: 10px; padding: 5px; width: 100%;}
-        button { background-color: #ff69b4; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; width: 100%;}
-    
-        form p { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; color: #ff69b4; }
-        input { padding: 8px; width: 100%; box-sizing: border-box; border: 1px solid #555; border-radius: 4px; background: #222; color: white; }
-        .helptext { font-size: 11px; color: #ccc; display: block; margin-top: 4px; }
-        ul.errorlist { color: #ff6b6b; font-size: 12px; padding-left: 15px; }
-        button { background-color: #ff69b4; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 10px; }
-        button:hover { background-color: #ff1493; }
-        a { color: #ff69b4; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-    </style>
+    <!-- Fondo, zona blanca y formulario: compartidos con login.html. -->
+    <link rel="stylesheet" href="{% static 'juego_app/css/acceso.css' %}">
 </head>
 
-<body>
-    <h1>Crea tu cuenta de Jugador</h1>
-    <form method="post">
-        {% csrf_token %}
-        {% for field in form %}
-            <p>
-                <label> {{ field.label }} </label>
-                {{ field }}
-                {% if field.help_text %}
-                    <span class="helptext">{{ field.help_text }}</span>
-                {% endif %}
-                {{ field.errors }}
-            </p>
-        {% endfor %}
-        
-        <button type="submit">Registrarse</button>
-    </form>
-    <p style="margin-top: 20px;"><a href="{% url 'login' %}" style="color: #ff69b4;">¿Ya tienes cuenta? Inicia sesión aquí</a></p>
+<body class="acceso">
+    <div class="panel-acceso">
+        <div class="contenido-acceso">
+            <img class="logo-acceso" src="{% static 'juego_app/img/logo.png' %}"
+                 alt="La Botica">
+            <h1 class="titulo-acceso">Crear una cuenta</h1>
+            <a class="otra-pagina" href="{% url 'login' %}">Iniciar sesión</a>
+
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                    <p>
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.name == 'password1' %}
+                            <!-- Los requisitos de la contraseña, uno por regla, que se
+                                 marcan en verde o en rojo mientras se escribe (ver el
+                                 guion de abajo). Sustituyen a la ayuda de Django, que
+                                 dice lo mismo pero sin marcar nada. -->
+                            <ul class="requisitos" id="{{ field.auto_id }}_helptext" aria-live="polite">
+                                {% for requisito in requisitos %}
+                                    <li class="requisito">
+                                        <span class="requisito-icono" aria-hidden="true">•</span>
+                                        <span class="requisito-texto">{{ requisito }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% elif field.help_text %}
+                            <span class="helptext">{{ field.help_text }}</span>
+                        {% endif %}
+                        {{ field.errors }}
+                    </p>
+                {% endfor %}
+
+                <button type="submit">Registrarse</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    /*
+     * Requisitos de la contraseña, marcados mientras se escribe.
+     *
+     * Cada vez que se deja de teclear un momento, se le pregunta al servidor
+     * qué reglas cumple la contraseña (views.comprobar_contrasena). Lo hace él
+     * y no este guion porque dos de las reglas (contraseñas comunes y parecido
+     * con el nombre de usuario) sólo las sabe aplicar Django. Así, lo que sale
+     * en verde es exactamente lo que se aceptará al enviar el formulario.
+     *
+     * También se vuelve a preguntar al cambiar el nombre de usuario, porque
+     * una de las reglas depende de él.
+     */
+    (function () {
+        'use strict';
+
+        var campoUsuario = document.getElementById('id_username');
+        var campoContrasena = document.getElementById('id_password1');
+        // La lista lleva el id de la ayuda del campo, que es al que apunta su
+        // aria-describedby: así los lectores de pantalla la leen con él.
+        var lista = document.getElementById('id_password1_helptext');
+        if (!campoContrasena || !lista) {
+            return;
+        }
+
+        var elementos = lista.querySelectorAll('.requisito');
+        var token = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
+        var URL = '{% url "comprobar_contrasena" %}';
+        var ESPERA_MS = 250;
+
+        var temporizador = null;
+        // Si llegan respuestas desordenadas, sólo vale la de la última
+        // pregunta: si no, una respuesta vieja podría pintar lo que ya no es.
+        var ultimaPregunta = 0;
+
+        function pintar(cumple) {
+            Array.prototype.forEach.call(elementos, function (elemento, i) {
+                var icono = elemento.querySelector('.requisito-icono');
+                elemento.classList.remove('cumple', 'falla');
+
+                if (cumple === null) {
+                    icono.textContent = '•';
+                } else if (cumple[i]) {
+                    elemento.classList.add('cumple');
+                    icono.textContent = '✓';
+                } else {
+                    elemento.classList.add('falla');
+                    icono.textContent = '✗';
+                }
+            });
+        }
+
+        function comprobar() {
+            var contrasena = campoContrasena.value;
+
+            // Sin nada escrito, todo en gris: aún no hay nada que suspender.
+            if (!contrasena) {
+                ultimaPregunta++;
+                pintar(null);
+                return;
+            }
+
+            var pregunta = ++ultimaPregunta;
+
+            fetch(URL, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': token,
+                },
+                body: JSON.stringify({
+                    usuario: campoUsuario ? campoUsuario.value : '',
+                    contrasena: contrasena,
+                }),
+            })
+                .then(function (respuesta) {
+                    return respuesta.ok ? respuesta.json() : null;
+                })
+                .then(function (datos) {
+                    if (pregunta !== ultimaPregunta) {
+                        return;
+                    }
+                    // Si algo falla, se deja como estaba: el formulario
+                    // seguirá validando igual al enviarlo.
+                    if (datos && Array.isArray(datos.cumple)) {
+                        pintar(datos.cumple);
+                    }
+                })
+                .catch(function () {
+                    /* Sin conexión: se deja como estaba. */
+                });
+        }
+
+        function programar() {
+            clearTimeout(temporizador);
+            temporizador = setTimeout(comprobar, ESPERA_MS);
+        }
+
+        campoContrasena.addEventListener('input', programar);
+        if (campoUsuario) {
+            campoUsuario.addEventListener('input', programar);
+        }
+
+        // Si la página vuelve con la contraseña ya escrita (por ejemplo, el
+        // navegador la recuerda), se comprueba de entrada.
+        if (campoContrasena.value) {
+            comprobar();
+        }
+    })();
+    </script>
 </body>
 </html>

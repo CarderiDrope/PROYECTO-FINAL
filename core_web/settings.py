@@ -194,8 +194,11 @@ LOGGING = {
     },
 }
 
-LOGIN_REDIRECT_URL = '/'  # Redirige al juego después del inicio de sesión
-LOGOUT_REDIRECT_URL = '/accounts/login/'  # Redirige a la página de inicio de sesión después del cierre de sesión
+# Por nombre de ruta y no por dirección: las páginas cuelgan de /la-botica/
+# (ver juego_app/urls.py), y así no hay que repetir aquí sus direcciones.
+LOGIN_URL = 'login'  # A dónde manda login_required a quien no ha entrado
+LOGIN_REDIRECT_URL = 'portada'  # Después de iniciar sesión
+LOGOUT_REDIRECT_URL = 'login'  # Después de cerrar sesión
 
 
 # --------------------------------------------------------------------------- #

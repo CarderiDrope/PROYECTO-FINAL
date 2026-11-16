@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+  <!--
+    La bruma que rodea la parte sólida en las páginas de acceso (ver
+    css/acceso.css): la misma silueta de guitarra que curva_acceso.svg, algo
+    más hacia fuera. El CSS la desenfoca y la deja semitransparente, y eso es
+    lo que hace que el borde no se vea como un corte.
+  -->
+  <defs>
+    <linearGradient id="relleno" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fdf5d2"/>
+      <stop offset="0.5" stop-color="#fffdf5"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#relleno)"
+        d="M100,0 L17,0
+           C13,6 12,12 13,19
+           C14,29 21,37 21,49
+           C21,61 9,69 7,81
+           C6,90 8,96 10,100
+           L100,100 Z"/>
+</svg>

@@ -8,7 +8,10 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
-from django.core.exceptions import RequestDataTooBig
+from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import \
+    get_default_password_validators
+from django.core.exceptions import RequestDataTooBig, ValidationError
 from django.core.files.base import ContentFile
 from django.db import OperationalError, transaction
 from django.http import Http404, JsonResponse, UnreadablePostError
@@ -335,7 +338,72 @@ def registro_usuario(request):
     else:
         form = UserCreationForm()
 
-    return render(request, 'juego_app/registro.html', {'form': form})
+    # Los requisitos de la contraseña, uno por regla de
+    # AUTH_PASSWORD_VALIDATORS y en el mismo orden. La plantilla los pinta
+    # como una lista que se va marcando en verde o en rojo mientras se
+    # escribe (ver comprobar_contrasena).
+    requisitos = [validador.get_help_text()
+                  for validador in get_default_password_validators()]
+
+    return render(request, 'juego_app/registro.html', {
+        'form': form,
+        'requisitos': requisitos,
+    })
+
+
+# Más que de sobra para cualquier contraseña real. Sólo evita que alguien
+# mande un texto enorme para tener al servidor comparándolo.
+MAX_CONTRASENA = 256
+
+
+@require_POST
+@never_cache
+def comprobar_contrasena(request):
+    """Qué requisitos cumple una contraseña, mientras se escribe en el registro.
+
+    Recibe {"usuario": ..., "contrasena": ...} y devuelve {"cumple": [...]},
+    un sí o un no por cada regla de AUTH_PASSWORD_VALIDATORS, en el mismo
+    orden en que registro.html pinta la lista.
+
+    Se comprueba aquí, y no en el navegador, porque dos de las reglas no se
+    pueden hacer allí: la de contraseñas comunes usa una lista de 20.000 que
+    tiene Django, y la de parecerse al nombre de usuario usa su propio cálculo
+    de similitud. Así, lo que sale en verde es exactamente lo que el
+    formulario aceptará al enviarlo.
+
+    No necesita sesión (es para crear la cuenta), no guarda nada y no deja
+    rastro de la contraseña. La protección CSRF de siempre impide que la use
+    otra web.
+    """
+    try:
+        cuerpo = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return _error('Cuerpo de la petición no válido.')
+
+    if not isinstance(cuerpo, dict):
+        return _error('El cuerpo debe ser un objeto JSON.')
+
+    usuario = cuerpo.get('usuario') or ''
+    contrasena = cuerpo.get('contrasena') or ''
+    if not isinstance(usuario, str) or not isinstance(contrasena, str):
+        return _error('El usuario y la contraseña deben ser texto.')
+    if len(contrasena) > MAX_CONTRASENA:
+        return _error('La contraseña es demasiado larga.')
+
+    # Un usuario sin guardar, sólo para que la regla de similitud tenga con
+    # qué comparar. No toca la base de datos.
+    candidato = User(username=usuario[:150])
+
+    cumple = []
+    for validador in get_default_password_validators():
+        try:
+            validador.validate(contrasena, candidato)
+        except ValidationError:
+            cumple.append(False)
+        else:
+            cumple.append(True)
+
+    return JsonResponse({'cumple': cumple})
 
 
 # --------------------------------------------------------------------------- #

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 220" width="1600" height="220">
+  <!--
+    Borde superior ondulado de la zona del formulario en las páginas de
+    acceso, en ventanas más altas que anchas (ver css/acceso.css). Encima
+    de la onda se ve la ilustración; debajo empieza la zona blanca.
+
+    Generado por un script: la curva es una onda senoidal de 30 px de
+    amplitud y 1000 px entre crestas.
+
+    Tamaño FIJO (1600x220 px): el CSS lo pinta así, centrado, sin
+    estirarlo. Una ventana estrecha ve sólo el centro y una ancha ve más,
+    pero la onda es siempre la misma.
+
+    La bruma imita la de la curva lateral (bruma_acceso.svg y css/acceso.css):
+    el mismo amarillo muy claro, al 60 % y muy desenfocado, asomando sólo por
+    el lado de la ilustración. Por el otro lado la tapa el blanco.
+  -->
+  <defs>
+    <linearGradient id="relleno" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbea"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+    <filter id="desenfoque" x="-10%" y="-60%" width="120%" height="220%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <path fill="#fdf5d2" fill-opacity="0.6" filter="url(#desenfoque)"
+        d="M-80,220 L-80,146.0 L0,146.0 L20,149.8 L40,153.5 L60,157.0 L80,160.5 L100,163.6 L120,166.5 L140,169.1 L160,171.3 L180,173.1 L200,174.5 L220,175.5 L240,175.9 L260,175.9 L280,175.5 L300,174.5 L320,173.1 L340,171.3 L360,169.1 L380,166.5 L400,163.6 L420,160.5 L440,157.0 L460,153.5 L480,149.8 L500,146.0 L520,142.2 L540,138.5 L560,135.0 L580,131.5 L600,128.4 L620,125.5 L640,122.9 L660,120.69999999999999 L680,118.9 L700,117.5 L720,116.5 L740,116.1 L760,116.1 L780,116.5 L800,117.5 L820,118.9 L840,120.69999999999999 L860,122.9 L880,125.5 L900,128.4 L920,131.5 L940,135.0 L960,138.5 L980,142.2 L1000,146.0 L1020,149.8 L1040,153.5 L1060,157.0 L1080,160.5 L1100,163.6 L1120,166.5 L1140,169.1 L1160,171.3 L1180,173.1 L1200,174.5 L1220,175.5 L1240,175.9 L1260,175.9 L1280,175.5 L1300,174.5 L1320,173.1 L1340,171.3 L1360,169.1 L1380,166.5 L1400,163.6 L1420,160.5 L1440,157.0 L1460,153.5 L1480,149.8 L1500,146.0 L1520,142.2 L1540,138.5 L1560,135.0 L1580,131.5 L1600,128.4 L1680,128.4 L1680,220 Z"/>
+  <path fill="url(#relleno)"
+        d="M0,220 L0,160.0 L20,163.8 L40,167.5 L60,171.0 L80,174.5 L100,177.6 L120,180.5 L140,183.1 L160,185.3 L180,187.1 L200,188.5 L220,189.5 L240,189.9 L260,189.9 L280,189.5 L300,188.5 L320,187.1 L340,185.3 L360,183.1 L380,180.5 L400,177.6 L420,174.5 L440,171.0 L460,167.5 L480,163.8 L500,160.0 L520,156.2 L540,152.5 L560,149.0 L580,145.5 L600,142.4 L620,139.5 L640,136.9 L660,134.7 L680,132.9 L700,131.5 L720,130.5 L740,130.1 L760,130.1 L780,130.5 L800,131.5 L820,132.9 L840,134.7 L860,136.9 L880,139.5 L900,142.4 L920,145.5 L940,149.0 L960,152.5 L980,156.2 L1000,160.0 L1020,163.8 L1040,167.5 L1060,171.0 L1080,174.5 L1100,177.6 L1120,180.5 L1140,183.1 L1160,185.3 L1180,187.1 L1200,188.5 L1220,189.5 L1240,189.9 L1260,189.9 L1280,189.5 L1300,188.5 L1320,187.1 L1340,185.3 L1360,183.1 L1380,180.5 L1400,177.6 L1420,174.5 L1440,171.0 L1460,167.5 L1480,163.8 L1500,160.0 L1520,156.2 L1540,152.5 L1560,149.0 L1580,145.5 L1600,142.4 L1600,220 Z"/>
+</svg>

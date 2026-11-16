@@ -600,7 +600,7 @@ class CapitulosTests(TestCase):
         respuesta = self.client.get(reverse('capitulos'))
 
         self.assertEqual(respuesta.status_code, 302)
-        self.assertIn('/accounts/login/', respuesta.url)
+        self.assertIn('/la-botica/login/', respuesta.url)
 
     def test_la_seccion_muestra_los_capitulos(self):
         self.client.force_login(self.ana)
@@ -625,6 +625,61 @@ class CapitulosTests(TestCase):
         self.assertEqual(html.count('tarjeta-capitulo jugado'), 1)
 
 
+class RequisitosContrasenaTests(TestCase):
+    """La lista de requisitos de la contraseña que se marca en el registro.
+
+    El orden de las respuestas es el de AUTH_PASSWORD_VALIDATORS: parecido al
+    usuario, longitud mínima, contraseña común y sólo números.
+    """
+
+    def comprobar(self, contrasena, usuario='ana'):
+        respuesta = self.client.post(
+            reverse('comprobar_contrasena'),
+            data=json.dumps({'usuario': usuario, 'contrasena': contrasena}),
+            content_type='application/json')
+        self.assertEqual(respuesta.status_code, 200)
+        return respuesta.json()['cumple']
+
+    def test_la_pagina_pinta_un_requisito_por_regla(self):
+        respuesta = self.client.get(reverse('registro'))
+
+        self.assertContains(respuesta, 'class="requisito"', count=4)
+        self.assertContains(respuesta, 'al menos 8 caracteres')
+
+    def test_una_buena_contrasena_lo_cumple_todo(self):
+        self.assertEqual(self.comprobar('Lavanda-y-Salvia-7'),
+                         [True, True, True, True])
+
+    def test_demasiado_corta(self):
+        parecido, largo, comun, numerica = self.comprobar('Gl3n!')
+        self.assertFalse(largo)
+        self.assertTrue(numerica)
+
+    def test_solo_numeros(self):
+        self.assertFalse(self.comprobar('8203946175')[3])
+
+    def test_contrasena_comun(self):
+        self.assertFalse(self.comprobar('password123')[2])
+
+    def test_parecida_al_nombre_de_usuario(self):
+        self.assertFalse(self.comprobar('cintamaga', usuario='cintamaga')[0])
+
+    def test_sin_sesion_y_sin_guardar_nada(self):
+        cuentas = User.objects.count()
+
+        self.comprobar('Lavanda-y-Salvia-7', usuario='nueva')
+
+        self.assertEqual(User.objects.count(), cuentas)
+
+    def test_rechaza_contrasenas_enormes(self):
+        respuesta = self.client.post(
+            reverse('comprobar_contrasena'),
+            data=json.dumps({'usuario': 'ana', 'contrasena': 'x' * 10000}),
+            content_type='application/json')
+
+        self.assertEqual(respuesta.status_code, 400)
+
+
 class PortadaTests(TestCase):
     """La portada hace las veces de menú principal."""
 
@@ -636,15 +691,24 @@ class PortadaTests(TestCase):
         self.ana = User.objects.create_user('ana', password='clave-de-prueba')
         self.url = reverse('portada')
 
-    def test_la_portada_es_la_raiz_y_el_juego_se_ha_mudado(self):
-        self.assertEqual(self.url, '/')
-        self.assertEqual(reverse('inicio_juego'), '/jugar/')
+    def test_las_paginas_cuelgan_de_la_botica(self):
+        self.assertEqual(self.url, '/la-botica/inicio/')
+        self.assertEqual(reverse('inicio_juego'), '/la-botica/jugar/')
+        self.assertEqual(reverse('login'), '/la-botica/login/')
+        self.assertEqual(reverse('registro'), '/la-botica/registro/')
+
+    def test_la_raiz_lleva_a_la_portada(self):
+        """Para que no fallen los enlaces de cuando la portada era la raíz."""
+        for vieja in ('/', '/la-botica/'):
+            respuesta = self.client.get(vieja)
+            self.assertEqual(respuesta.status_code, 302)
+            self.assertEqual(respuesta.url, self.url)
 
     def test_pide_iniciar_sesion(self):
         respuesta = self.client.get(self.url)
 
         self.assertEqual(respuesta.status_code, 302)
-        self.assertIn('/accounts/login/', respuesta.url)
+        self.assertIn('/la-botica/login/', respuesta.url)
 
     def test_muestra_solo_las_noticias_publicadas(self):
         Noticia.objects.create(titulo='NOTICIA-VISIBLE', cuerpo='Se ve.')

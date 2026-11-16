@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+  <!--
+    La parte sólida de la zona del formulario en las páginas de acceso
+    (ver css/acceso.css). Se estira a todo el alto de la ventana.
+
+    El borde izquierdo sigue el perfil de una guitarra: sale hacia la imagen
+    arriba, se mete hacia dentro en la cintura y vuelve a salir, más todavía,
+    abajo. El relleno va de amarillo muy claro junto al borde a blanco puro.
+  -->
+  <defs>
+    <linearGradient id="relleno" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fffbea"/>
+      <stop offset="0.45" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#relleno)"
+        d="M100,0 L26,0
+           C22,6 21,12 22,19
+           C23,29 30,37 30,49
+           C30,61 18,69 16,81
+           C15,90 17,96 19,100
+           L100,100 Z"/>
+</svg>

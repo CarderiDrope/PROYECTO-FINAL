@@ -1,0 +1,455 @@
+/*
+ * Páginas de acceso: inicio de sesión (login.html) y registro (registro.html).
+ *
+ * La ilustración (img/fondo_acceso.jpg) ocupa toda la ventana, y hay una gran
+ * zona blanca donde va el formulario, separada de la ilustración por una onda
+ * con bruma amarilla, como en la pantalla de acceso de Eldarya:
+ *
+ *   - En ventanas anchas, la zona va a la derecha y la onda es vertical
+ *     (img/onda_lateral_acceso.svg).
+ *   - En ventanas más altas que anchas, la zona es una franja en medio, con
+ *     una onda arriba y otra abajo (img/onda_arriba_acceso.svg y
+ *     img/onda_abajo_acceso.svg). Ver el final del fichero.
+ *
+ * Las tres ondas son la misma, generadas por script, y se pintan siempre a su
+ * tamaño exacto, sin estirarlas: así no se deforman nunca, ni con zoom ni al
+ * cambiar el tamaño de la ventana.
+ */
+
+html {
+    min-height: 100%;
+}
+
+/*
+ * Medidas de las ventanas anchas, en proporción al alto de la ventana: son
+ * las que tienen en una de 1920x945 al 100 % de zoom, donde se ajustó el
+ * diseño. Así la zona del formulario y su onda ocupan siempre la misma parte
+ * de la pantalla y se ven igual con cualquier zoom.
+ *
+ *   --ancho-panel  la zona del formulario: 580 px a 945 de alto. Pero
+ *                  como mucho el 34 % del ancho, para que en ventanas no
+ *                  tan anchas no se coma la ilustración, y nunca menos de
+ *                  420 px, que es lo que necesita el formulario.
+ *   --px-onda      cuánto mide 1 px del dibujo de la onda lateral. A 945 de
+ *                  alto, 1 px; con otro alto (u otro zoom), en proporción.
+ *                  Se multiplica por el ancho y por el alto del dibujo a la
+ *                  vez, así que la onda crece o encoge sin deformarse.
+ */
+:root {
+    --ancho-panel: max(420px, min(calc(100vh * 580 / 945), 34vw));
+    --px-onda: calc(100vh / 945);
+}
+
+body.acceso {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    /*
+     * "cover": la imagen llena siempre la ventana entera, sin franjas.
+     *
+     * fondo_acceso.jpg ya va recortada: el original de la carpeta Arte trae
+     * un marco naranja (13 px arriba y a los lados, 40 abajo) que aquí no
+     * se quiere ver nunca. Se recortó del fichero en vez de ampliarla con
+     * CSS porque así no depende del tamaño de la ventana.
+     */
+    background: #2b2b2b url('../img/fondo_acceso.jpg') center / cover no-repeat fixed;
+    font-family: Arial, sans-serif;
+    color: #4a4a4a;
+}
+
+/* -- La zona del formulario ---------------------------------------------- */
+
+.panel-acceso {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    width: var(--ancho-panel);
+    background-color: #ffffff;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /*
+     * A la derecha, todo el sitio que sobre después de los 40 px de la
+     * izquierda y de la columna del formulario (360 px): así la columna queda
+     * hacia la izquierda de la zona, a unos 180 px del borde de la ventana en
+     * una de 1920, como en la pantalla de acceso de Eldarya. En zonas más
+     * estrechas ese hueco encoge solo, hasta 40 px, sin quitarle ancho al
+     * formulario.
+     */
+    padding: 32px max(40px, calc(var(--ancho-panel) - 400px)) 32px 40px;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+/*
+ * Las dos capas decorativas. En ventanas anchas sólo se usa ::after (la onda
+ * lateral); en las estrechas, las dos (las ondas de arriba y de abajo, ver
+ * el final del fichero).
+ */
+.panel-acceso::before,
+.panel-acceso::after {
+    content: '';
+    z-index: -1;
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+.panel-acceso::before {
+    display: none;
+}
+
+/*
+ * La onda lateral: el borde izquierdo de la zona, pegado a ella por fuera.
+ *
+ * img/onda_lateral_acceso.svg es la misma onda que las horizontales, de pie:
+ * mide 300x2000 px y se repite hacia abajo. Se pinta con su misma
+ * proporción, escalada con --px-onda: nunca se estira por un lado más que por
+ * el otro, y con cualquier zoom se ve igual que al 100 %. (Pintándola a
+ * 300x2000 px exactos, con menos zoom se veía diminuta y llena de ondas.)
+ * Lleva dentro su propia bruma amarilla, y su parte blanca empalma con el
+ * blanco de la zona.
+ *
+ * (Antes este borde era una curva en forma de guitarra: img/curva_acceso.svg
+ * con img/bruma_acceso.svg detrás. Siguen en la carpeta, sin usar.)
+ */
+.panel-acceso::after {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    /* 1 px por dentro de la zona, para que no quede una raya al redondear. */
+    right: calc(var(--ancho-panel) - 1px);
+    width: calc(var(--px-onda) * 300);
+    background-image: url('../img/onda_lateral_acceso.svg');
+    background-size: calc(var(--px-onda) * 300) calc(var(--px-onda) * 2000);
+    background-repeat: repeat-y;
+    background-position: right center;
+}
+
+.contenido-acceso {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+}
+
+/*
+ * Inicio de sesión: el bloque arriba, no centrado.
+ *
+ * Su formulario es corto (dos campos), y centrado dejaba mucho blanco encima
+ * del logo y debajo del botón. Aquí empieza a una distancia fija del borde de
+ * arriba, en proporción al alto de la ventana. El registro, más largo, sigue
+ * centrado porque ya llena la zona.
+ */
+body.acceso-login .panel-acceso {
+    align-items: flex-start;
+    padding-top: 7vh;
+}
+
+/*
+ * Y su logo, como el de Eldarya: grande, ocupando todo el ancho de la
+ * columna del formulario, y alineado a la izquierda con el título y los
+ * campos (asomando un poco por ese lado), en vez de centrado y pequeño.
+ */
+body.acceso-login .logo-acceso {
+    max-width: 360px;
+    margin: 0 0 18px -16px;
+}
+
+/* -- Logo ---------------------------------------------------------------- */
+
+/*
+ * El logo de "La Botica", centrado encima del título. img/logo.png es
+ * Arte/Logo.png sin los márgenes transparentes y reducido a 720 px de ancho:
+ * el doble de lo que se enseña, para que se vea nítido en pantallas de alta
+ * densidad.
+ */
+.logo-acceso {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    margin: 0 auto 22px auto;
+}
+
+/* -- Encabezado: la página actual en grande, la otra debajo ------------- */
+
+.titulo-acceso {
+    margin: 0;
+    font-size: 30px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    color: #4a4a4a;
+}
+
+.otra-pagina {
+    display: inline-block;
+    margin: 6px 0 32px 0;
+    font-size: 17px;
+    font-weight: bold;
+    color: #a0a0a0;
+    text-decoration: none;
+}
+
+.otra-pagina:hover {
+    color: #ff69b4;
+}
+
+/* -- Formulario ---------------------------------------------------------- */
+
+.contenido-acceso form p {
+    margin: 0 0 26px 0;
+}
+
+.contenido-acceso label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #5a5a5a;
+}
+
+/* Campos sólo con una línea debajo, como en la referencia. */
+.contenido-acceso input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 10px;
+    padding: 6px 2px;
+    font-size: 16px;
+    color: #333333;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid #c8c8c8;
+    border-radius: 0;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.contenido-acceso input:focus {
+    border-bottom-color: #ff69b4;
+}
+
+.contenido-acceso .helptext,
+.contenido-acceso .helptext ul {
+    display: block;
+    margin-top: 6px;
+    padding-left: 0;
+    list-style: none;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: #8a8a8a;
+}
+
+/*
+ * Requisitos de la contraseña en el registro: gris mientras no se ha escrito
+ * nada, y luego verde con ✓ o rojo con ✗ según se cumplan (ver el guion de
+ * registro.html).
+ */
+.requisitos {
+    margin: 8px 0 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.requisito {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 3px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: #8a8a8a;
+    transition: color 0.15s ease;
+}
+
+.requisito-icono {
+    flex-shrink: 0;
+    width: 12px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.requisito.cumple {
+    color: #2e9d4f;
+}
+
+.requisito.falla {
+    color: #d6336c;
+}
+
+.contenido-acceso ul.errorlist {
+    margin: 6px 0 0 0;
+    padding-left: 0;
+    list-style: none;
+    font-size: 12.5px;
+    color: #d6336c;
+}
+
+.contenido-acceso button {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 14px 20px;
+    font-size: 17px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #ffffff;
+    background-color: #ff69b4;
+    border: none;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(255, 105, 180, 0.35);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.contenido-acceso button:hover {
+    background-color: #ff1493;
+}
+
+/* -- Ventanas más altas que anchas ---------------------------------------- */
+
+/*
+ * Cuando la ventana es más alta que ancha (un móvil, una tableta en vertical,
+ * Chrome estrechado) la ilustración ya no cabe al lado del formulario.
+ * (Se probó a pasar a este formato antes, por debajo de 5:4, y resultaba
+ * demasiado pronto: con ventanas casi cuadradas se ve mejor el lateral.) En vez de dejarlo todo en blanco, la zona del formulario pasa a
+ * ser una franja horizontal en medio, y la ilustración se ve por encima y por
+ * debajo. Los bordes de la franja son ondas (img/onda_arriba_acceso.svg y
+ * img/onda_abajo_acceso.svg) con la misma bruma amarilla que la curva lateral.
+ *
+ * También entra aquí una ventana muy baja (por ejemplo un móvil apaisado, o
+ * mucho zoom): ahí la zona lateral, que se mide por el alto, quedaría
+ * demasiado estrecha para el formulario.
+ *
+ * Las dos capas curvas de la vista ancha se reaprovechan como las dos ondas:
+ * ::before la de arriba y ::after la de abajo.
+ */
+@media (max-aspect-ratio: 1/1), (max-height: 420px) {
+    :root {
+        /*
+         * Alto de cada onda. Sus SVG miden 1600x220 px y se pintan a tamaño
+         * real, para que la onda conserve siempre su forma, pero sólo se
+         * enseñan los 140 px del lado de la franja: ahí están la curva y su
+         * bruma enteras, y lo que se recorta es parte de la ilustración que
+         * quedaba entre la curva y el borde. Con los 220 completos, las dos
+         * ondas y el formulario no cabían en la ventana y había que bajar
+         * con la rueda. (Escalarlas a la mitad también ahorraba sitio, pero
+         * juntaba las crestas y cambiaba la forma de la onda.)
+         */
+        --alto-onda: 140px;
+        /* Cuánta ilustración se ve, además, más allá de cada onda. */
+        --margen-imagen: max(10px, 2vh);
+    }
+
+    body.acceso {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: calc(var(--alto-onda) + var(--margen-imagen)) 0;
+        box-sizing: border-box;
+    }
+
+    /* Entre las ondas la franja ya mide lo que su contenido: nada que subir. */
+    body.acceso-login .panel-acceso {
+        padding-top: 12px;
+    }
+
+    /* El logo, centrado y grande, pero sin pasar del 85 % del ancho en
+       pantallas muy estrechas. También el del inicio de sesión, que en el
+       formato ancho va a la izquierda. */
+    .logo-acceso,
+    body.acceso-login .logo-acceso {
+        width: auto;
+        max-width: min(340px, 85vw);
+        /* Y nunca más del 22 % del alto: en ventanas bajas encoge solo, para
+           que todo quepa sin tener que bajar. */
+        max-height: 22vh;
+        margin: 0 auto 8px auto;
+    }
+
+    /*
+     * El formulario, más compacto que en el formato ancho, para que el logo
+     * grande no haga crecer la franja: entre todo esto se recuperan los unos
+     * 65 px de alto que ocupa de más el logo.
+     */
+    .titulo-acceso {
+        font-size: 24px;
+    }
+
+    .otra-pagina {
+        margin: 4px 0 18px 0;
+        font-size: 15px;
+    }
+
+    .contenido-acceso form p {
+        margin-bottom: 16px;
+    }
+
+    .contenido-acceso input {
+        margin-top: 6px;
+    }
+
+    .contenido-acceso button {
+        padding: 11px 20px;
+    }
+
+    .panel-acceso {
+        position: relative;
+        top: auto;
+        right: auto;
+        bottom: auto;
+        width: 100%;
+        padding: 12px 28px;
+        background-color: #ffffff;
+        overflow: visible;
+    }
+
+    /*
+     * Las ondas, a tamaño FIJO y centradas: el dibujo mide 1600x220 px y se
+     * pinta así, sin estirarlo, dentro de una caja de --alto-onda que deja
+     * fuera el trozo de ilustración más alejado de la franja. Una ventana
+     * estrecha ve el centro y una ancha ve más, pero la ondulación es
+     * siempre la misma. (Estirándolas al ancho
+     * de la ventana cambiaban de tamaño, o de curvatura, al redimensionarla.)
+     *
+     * La bruma va dentro de los propios SVG, sólo por el lado curvo y con los
+     * mismos colores que la curva lateral. Antes era una sombra de toda la
+     * forma (drop-shadow), y su borde recto, el que toca la franja, dejaba una
+     * raya amarilla horizontal.
+     */
+    .panel-acceso::before,
+    .panel-acceso::after {
+        position: absolute;
+        left: 0;
+        right: 0;
+        width: auto;
+        height: var(--alto-onda);
+        display: block;
+        background-size: 1600px 220px;
+        background-repeat: no-repeat;
+        filter: none;
+        opacity: 1;
+    }
+
+    /* La onda de arriba. Monta 1 px sobre la franja para que no quede una
+       raya entre las dos al redondear. */
+    .panel-acceso::before {
+        top: auto;
+        bottom: calc(100% - 1px);
+        background-image: url('../img/onda_arriba_acceso.svg');
+        background-position: center bottom;
+    }
+
+    /* La de abajo, igual pero hacia abajo. */
+    .panel-acceso::after {
+        top: calc(100% - 1px);
+        bottom: auto;
+        background-image: url('../img/onda_abajo_acceso.svg');
+        background-position: center top;
+    }
+}

@@ -43,7 +43,7 @@
 
         // Sección de capítulos: a dónde se vuelve al terminar uno, y a dónde
         // se avisa de que ha quedado completado.
-        urlCapitulos: personalizada.urlCapitulos || '/capitulos/',
+        urlCapitulos: personalizada.urlCapitulos || '/la-botica/capitulos/',
         urlCompletarCapitulo: personalizada.urlCompletarCapitulo
             || '/api/capitulos/completar/',
 

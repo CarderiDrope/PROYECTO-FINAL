@@ -1,24 +1,60 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
+from django.views.generic import RedirectView
 
 from . import views
 
+# Todas las páginas que ve el jugador cuelgan de /la-botica/: /la-botica/inicio/,
+# /la-botica/login/, /la-botica/registro/... Las rutas de /api/ no, porque el
+# jugador no las ve nunca y están escritas a mano en los guiones del juego
+# (sync_partida.js, puntos_accion.js y el index.html de la build).
+#
+# En el resto del código las páginas se nombran siempre por su name
+# ({% url 'perfil' %}, reverse('capitulos')...), así que cambiar aquí una
+# dirección basta para que todo la siga. La única excepción es urlCapitulos
+# en sync_partida.js, que lleva la de capítulos escrita.
+WEB = 'la-botica/'
+
 urlpatterns = [
 
+    # La raíz y /la-botica/ a secas llevan a la portada, para que no fallen
+    # los enlaces y marcadores de cuando la portada estaba en la raíz.
+    path('', RedirectView.as_view(pattern_name='portada')),
+    path(WEB, RedirectView.as_view(pattern_name='portada')),
+
+    # Y las direcciones de antes de /la-botica/, a su página nueva, por si
+    # alguien las tiene en marcadores o el navegador las autocompleta.
+    *[path(vieja, RedirectView.as_view(pattern_name=nombre, query_string=True))
+      for vieja, nombre in [
+          ('accounts/login/', 'login'),
+          ('accounts/logout/', 'logout'),
+          ('registro/', 'registro'),
+          ('jugar/', 'inicio_juego'),
+          ('capitulos/', 'capitulos'),
+          ('perfil/', 'perfil'),
+          ('ayuda/', 'ayuda'),
+          ('tienda/', 'tienda'),
+          ('biblioteca/', 'biblioteca'),
+          ('inventario/', 'inventario'),
+      ]],
+
     # Portada: hace las veces de menú principal.
-    path('', views.portada, name='portada'),
+    path(WEB + 'inicio/', views.portada, name='portada'),
 
     # Ruta protegida de nuestro juego
-    path('jugar/', views.inicio_juego, name='inicio_juego'),
+    path(WEB + 'jugar/', views.inicio_juego, name='inicio_juego'),
 
     # Rutas de login y logout
-    path('accounts/login/',
+    path(WEB + 'login/',
          auth_views.LoginView.as_view(template_name='juego_app/login.html'),
          name='login'),
-    path('accounts/logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path(WEB + 'logout/', auth_views.LogoutView.as_view(), name='logout'),
 
     # Ruta de registro
-    path('registro/', views.registro_usuario, name='registro'),
+    path(WEB + 'registro/', views.registro_usuario, name='registro'),
+    # Los requisitos de la contraseña, comprobados mientras se escribe.
+    path('api/registro/comprobar-contrasena/', views.comprobar_contrasena,
+         name='comprobar_contrasena'),
 
     # API de sincronización de la partida con la cuenta del usuario
     path('api/partida/estado/', views.estado_partida, name='estado_partida'),
@@ -28,17 +64,17 @@ urlpatterns = [
          name='reiniciar_partida'),
 
     # Perfil del jugador
-    path('perfil/', views.perfil, name='perfil'),
+    path(WEB + 'perfil/', views.perfil, name='perfil'),
 
     # Ayuda: preguntas frecuentes sobre la web
-    path('ayuda/', views.ayuda, name='ayuda'),
+    path(WEB + 'ayuda/', views.ayuda, name='ayuda'),
 
     # Tienda de PA (maqueta: no se compra nada de verdad)
-    path('tienda/', views.tienda, name='tienda'),
+    path(WEB + 'tienda/', views.tienda, name='tienda'),
 
     # Biblioteca: lugares, personajes y archivos descubiertos
-    path('biblioteca/', views.biblioteca, name='biblioteca'),
-    path('biblioteca/<slug:slug>/', views.biblioteca_categoria,
+    path(WEB + 'biblioteca/', views.biblioteca, name='biblioteca'),
+    path(WEB + 'biblioteca/<slug:slug>/', views.biblioteca_categoria,
          name='biblioteca_categoria'),
 
     # PA (Puntos de Acción)
@@ -63,7 +99,7 @@ urlpatterns = [
          name='descubrir_en_biblioteca'),
 
     # Inventario del jugador
-    path('inventario/', views.inventario, name='inventario'),
+    path(WEB + 'inventario/', views.inventario, name='inventario'),
     path('api/inventario/coger/', views.coger_objeto, name='coger_objeto'),
     path('api/inventario/gastar/', views.gastar_objeto,
          name='gastar_objeto'),
@@ -71,11 +107,11 @@ urlpatterns = [
     # Repetición libre: releer un capítulo sin tocar la partida real
     path('api/partida/libre/terminar/', views.terminar_repeticion_libre,
          name='terminar_repeticion_libre'),
-    path('capitulos/libre/descartar/', views.descartar_repeticion_libre,
+    path(WEB + 'capitulos/libre/descartar/', views.descartar_repeticion_libre,
          name='descartar_repeticion_libre'),
 
     # Sección de capítulos
-    path('capitulos/', views.lista_capitulos, name='capitulos'),
+    path(WEB + 'capitulos/', views.lista_capitulos, name='capitulos'),
     path('api/capitulos/completar/', views.completar_capitulo,
          name='completar_capitulo'),
 ]
