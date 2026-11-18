@@ -1,4 +1,5 @@
 {% extends 'juego_app/base.html' %}
+{% load static %}
 
 {% block title %}Inicio - La Botica{% endblock %}
 
@@ -6,29 +7,14 @@
 
     <div class="portada">
 
-        <!-- Panel de noticias. El contenido se escribe desde el admin. -->
-        <section class="panel-noticias">
-            <h2 class="titulo-panel">Novedades</h2>
-
-            {% for noticia in noticias %}
-                <article class="noticia {% if noticia.destacada %}destacada{% endif %}">
-                    <div class="noticia-cabecera">
-                        <span class="noticia-titulo">{{ noticia.titulo }}</span>
-                        <span class="noticia-fecha">{{ noticia.fecha|date:"d/m/Y" }}</span>
-                    </div>
-                    <p class="noticia-cuerpo">{{ noticia.cuerpo|linebreaksbr }}</p>
-                </article>
-            {% empty %}
-                <p class="sin-noticias">
-                    Todavía no hay novedades que contar. Vuelve otro día.
-                </p>
-            {% endfor %}
-        </section>
-
-        <!-- Zona de accesos. El fondo son dos rectángulos apilados que
-             dibujan .zona::before y .zona::after; no hay ninguna imagen de
-             por medio. -->
+        <!-- Zona de accesos. Va a la derecha de la pantalla, sobre una
+             zona blanca con la onda del inicio de sesión que dibujan
+             .zona::before y .zona::after. -->
         <div class="zona">
+            <!-- Dos capas más de onda, por detrás de la principal y más
+                 transparentes: dan profundidad (ver .onda-capa). -->
+            <span class="onda-capa onda-capa-1" aria-hidden="true"></span>
+            <span class="onda-capa onda-capa-2" aria-hidden="true"></span>
 
             <!-- Banner de capítulos, con flechas para pasar de uno a otro sin
                  salir de la portada. -->
@@ -122,14 +108,10 @@
         .portada {
             display: flex;
             align-items: flex-start;
-            /* Las dos columnas CRECEN con la pantalla; no son anchos fijos.
-               Antes la fila estaba topada en 1050 px, así que en un monitor
-               ancho quedaba una caja pequeña en el centro con medio metro de
-               vacío a cada lado. Ahora ocupa hasta 1660 px, y el reparto lo
-               hacen los flex-grow de cada columna (ver más abajo): la zona de
-               botones se lleva casi el doble que las noticias, que es la
-               proporción de Eldarya. */
-            gap: 64px;
+            /* Ya no hay panel de novedades: sólo queda la zona de botones,
+               que se empuja a la derecha (ver .zona), y a su izquierda se ve
+               el bosque. */
+            justify-content: flex-end;
             max-width: 1660px;
             /* Aire entre el menú de la cabecera y las dos columnas. Se suma a
                los 20 px que ya pone .content-container, así que quedan unos
@@ -139,116 +121,166 @@
             text-align: left;
         }
 
-        /* --- Noticias ------------------------------------------------ */
-        .panel-noticias {
-            /* Crece, pero la mitad de rápido que la zona de botones: así se
-               reparte el ancho sobrante sin que el panel se coma la pantalla.
-               El 360 px es sólo el punto de partida del reparto. */
-            flex: 1 1 360px;
-            min-width: 0;
-            background-color: #3b3b3b;
-            border-radius: 10px;
-            padding: 22px 26px;
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
-        }
-        .titulo-panel {
-            margin: 0 0 18px 0;
-            font-size: 22px;
-            color: #ff69b4;
-            border-bottom: 1px solid #4f4f4f;
-            padding-bottom: 12px;
-        }
-        .noticia {
-            padding: 14px 0 16px 0;
-            border-bottom: 1px solid #4a4a4a;
-        }
-        .noticia:last-child { border-bottom: none; padding-bottom: 0; }
-        .noticia.destacada {
-            border-left: 3px solid #ff69b4;
-            padding-left: 14px;
-            background-color: #424242;
-            border-radius: 0 6px 6px 0;
-            margin-bottom: 4px;
-        }
-        .noticia-cabecera {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 12px;
-            margin-bottom: 6px;
-        }
-        .noticia-titulo { font-size: 17px; font-weight: bold; color: #ffffff; }
-        .noticia-fecha { font-size: 12px; color: #9e9e9e; white-space: nowrap; }
-        .noticia-cuerpo {
-            margin: 0;
-            font-size: 14px;
-            line-height: 1.6;
-            color: #d6d6d6;
-        }
-        .sin-noticias { color: #9e9e9e; font-size: 14px; }
-
         /* --- El fondo de la zona de botones -------------------------- */
         .zona {
             position: relative;
-            /* Crece al doble de ritmo que las noticias: es la columna que
-               manda, como en Eldarya. El 620 px es el punto de partida, no un
-               tope. */
-            flex: 2 1 620px;
+            /* El mismo ancho que tenía cuando compartía la fila con las
+               novedades (unos 800 px en una pantalla ancha): encoge si la
+               ventana es más estrecha, pero no crece más. */
+            flex: 0 1 800px;
             min-width: 0;
             padding: 30px 28px 32px 32px;
         }
         /*
-         * Dos rectángulos apilados que separan los botones de las novedades.
+         * El fondo de la zona de botones: una zona blanca pegada al borde
+         * DERECHO de la ventana, con la misma onda vertical que el inicio de
+         * sesión en su borde izquierdo (img/onda_lateral_acceso.svg, tal
+         * cual). Sustituye a los dos rectángulos morados de antes.
          *
-         * El de delante (::after) es sólido y va justo debajo del contenido.
-         * El de detrás (::before) asoma a media opacidad por la izquierda y
-         * por abajo, como una sombra: es el que marca el corte con la columna
-         * de noticias.
+         *   ::after   el blanco. Se alarga hacia la derecha hasta salir de la
+         *             ventana, y un poco hacia arriba y hacia abajo para que
+         *             la zona respire. Lo que se sale por la derecha lo recorta
+         *             .content-container (overflow-x: clip, más abajo): si no,
+         *             aparecería una barra de desplazamiento horizontal.
+         *   ::before  la onda, pegada a su borde izquierdo, con su bruma
+         *             amarilla y a la misma escala que en el inicio de sesión
+         *             (--px-onda), así que se ve igual con cualquier zoom.
          *
-         * El orden importa y es automático: un ::before se pinta antes que un
-         * ::after, así que el sólido tapa al translúcido sin necesidad de
-         * tocar el z-index de ninguno de los dos.
-         *
-         * Los dos se quedan DENTRO de la zona por arriba y por abajo (top y
-         * bottom nunca negativos): así no pueden meterse por debajo del menú
-         * de la cabecera. Y lo único que sobresale es la tira izquierda del
-         * trasero, que cabe de sobra en el hueco que deja el gap de .portada,
-         * de modo que tampoco llega a tapar las novedades.
+         * La onda asoma unos 250 px a la izquierda de la zona, así que el
+         * hueco con las novedades (.portada, gap) es lo bastante ancho para
+         * que no las tape.
          */
+        .zona {
+            --px-onda: calc(100vh / 945);
+            /* Se estira hasta el final de la página (ver "La portada llega
+               hasta abajo", más abajo), y con ella el blanco. */
+            align-self: stretch;
+        }
         .zona::before,
         .zona::after {
             content: '';
             position: absolute;
             z-index: 0;
-            border-radius: 12px;
+            /*
+             * Arriba sube por detrás de la barra de navegación, que es
+             * semitransparente: así el blanco se ve a través de ella. La barra
+             * y la cabecera quedan por delante (ver más abajo).
+             *
+             * Abajo llega justo al final de la página: la zona acaba 20 px
+             * antes, en el relleno de .content-container.
+             */
+            top: -110px;
+            bottom: -20px;
         }
         /*
-         * El trasero va desplazado hacia abajo y hacia la izquierda respecto
-         * al sólido, y además es un poco más largo. Así asoma por esos dos
-         * lados y se lee como una sombra que sale por debajo, en vez de como
-         * un segundo rectángulo centrado.
-         *
-         * El top sigue siendo positivo: hacia arriba no puede sobresalir, que
-         * es lo que lo mantiene lejos del menú de la cabecera.
+         * La onda y el blanco van en UNA sola pieza (::after), como dos fondos
+         * del mismo elemento: la onda pegada a su borde izquierdo y, a su
+         * derecha, el blanco hasta salir de la ventana. Así la opacidad del
+         * 70 % se aplica a todo a la vez. Con dos piezas por separado, en la
+         * línea donde se tocan se sumarían las dos y se vería una raya más
+         * blanca.
          */
         .zona::before {
-            top: 20px;
-            bottom: -30px;
-            left: -26px;
-            right: 20px;
-            background-color: #4a3352;
-            opacity: 0.5;
+            display: none;
         }
         .zona::after {
-            top: 0;
-            right: 0;
-            bottom: 0;
-            left: 0;
-            background-color: #453050;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+            left: calc(var(--px-onda) * -300);
+            right: -100vw;
+            background-image:
+                url("{% static 'juego_app/img/onda_lateral_acceso.svg' %}"),
+                linear-gradient(#ffffff, #ffffff);
+            background-size:
+                calc(var(--px-onda) * 300) calc(var(--px-onda) * 2000),
+                calc(100% - var(--px-onda) * 300 + 1px) 100%;
+            background-repeat: repeat-y, no-repeat;
+            background-position: left center, right top;
+            /* No es blanco del todo: deja ver el bosque al 30 %. */
+            opacity: 0.7;
+        }
+        /* Recorta el blanco que se sale por la derecha (ver arriba). clip, y
+           no hidden, para que no se convierta en una caja con su propio
+           desplazamiento; y sólo en horizontal. */
+        .content-container {
+            overflow-x: clip;
+        }
+
+        /*
+         * La portada llega hasta abajo.
+         *
+         * La página ocupa al menos el alto de la ventana, y el contenido se
+         * estira para llenarla: así la zona blanca termina siempre en el
+         * final de la web, sea la portada corta o larga. Sólo en esta página
+         * (body:has(.portada)): las demás siguen midiendo lo que su
+         * contenido.
+         */
+        body:has(.portada) {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        body:has(.portada) .content-container {
+            flex: 1 0 auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .portada {
+            flex: 1 0 auto;
+            width: 100%;
+        }
+
+        /*
+         * La cabecera y la barra de navegación, por delante del blanco: la
+         * barra es semitransparente, así que el blanco se ve a través de ella
+         * en vez de taparla.
+         */
+        body:has(.portada) .main-header,
+        body:has(.portada) .game-nav {
+            position: relative;
+            z-index: 2;
         }
         /* Todo lo de dentro va por delante de los dos rectángulos. */
         .zona > * { position: relative; z-index: 1; }
+
+        /*
+         * Dos capas más de onda por detrás de la principal, como en Eldarya:
+         * la misma onda con su blanco, pero más transparentes, desplazadas
+         * hacia la izquierda para que asomen, con la onda en otra altura para
+         * que sus curvas no coincidan, e inclinadas cada una hacia un lado.
+         *
+         * La inclinación es un skewX y no un rotate: tuerce la onda pero deja
+         * rectos los bordes de arriba y de abajo, así que no abre huecos en
+         * las esquinas ni hace la página más alta.
+         *
+         * Van por detrás de la principal sin tocar ningún z-index: están en
+         * el mismo nivel (0) y ::after se pinta después que los hijos.
+         */
+        .zona > .onda-capa {
+            position: absolute;
+            z-index: 0;
+            top: -110px;
+            bottom: -20px;
+            right: -100vw;
+            background-image:
+                url("{% static 'juego_app/img/onda_lateral_acceso.svg' %}"),
+                linear-gradient(#ffffff, #ffffff);
+            background-size:
+                calc(var(--px-onda) * 300) calc(var(--px-onda) * 2000),
+                calc(100% - var(--px-onda) * 300 + 1px) 100%;
+            background-repeat: repeat-y, no-repeat;
+            pointer-events: none;
+        }
+        .zona > .onda-capa-1 {
+            left: calc(var(--px-onda) * -380);
+            background-position: left calc(var(--px-onda) * -380), right top;
+            transform: skewX(3deg);
+            opacity: 0.45;
+        }
+        .zona > .onda-capa-2 {
+            left: calc(var(--px-onda) * -430);
+            background-position: left calc(var(--px-onda) * -820), right top;
+            transform: skewX(-4deg);
+            opacity: 0.25;
+        }
 
         /* --- Banner de capítulos ------------------------------------- */
         .banner {
@@ -407,7 +439,7 @@
 
         /* --- Pantallas estrechas ------------------------------------- */
         @media (max-width: 1040px) {
-            .portada { flex-direction: column; gap: 26px; }
+            .portada { flex-direction: column; }
             /*
              * Apiladas ya no hay dos columnas que repartir, así que las dos
              * ocupan todo el ancho.
@@ -418,7 +450,6 @@
              * altura mínima absurda. Con "0 0 auto" cada bloque vuelve a medir
              * lo que ocupa su contenido.
              */
-            .panel-noticias,
             .zona {
                 flex: 0 0 auto;
                 width: 100%;

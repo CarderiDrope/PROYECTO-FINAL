@@ -76,6 +76,9 @@ urlpatterns = [
     # Ayuda: preguntas frecuentes sobre la web
     path(WEB + 'ayuda/', views.ayuda, name='ayuda'),
 
+    # Créditos (provisional: el contenido se hará más adelante)
+    path(WEB + 'creditos/', views.creditos, name='creditos'),
+
     # Tienda de PA (maqueta: no se compra nada de verdad)
     path(WEB + 'tienda/', views.tienda, name='tienda'),
 

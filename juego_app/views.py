@@ -38,7 +38,7 @@ from .puntos_accion import estado as estado_pa
 from .puntos_accion import gastar as gastar_pa
 from .tienda import catalogo
 from .models import (AvisoCapituloCambiado, BonificacionRehacer, Capitulo,
-                     CapituloCompletado, FirmaCapitulo, Noticia, PartidaLibre,
+                     CapituloCompletado, FirmaCapitulo, PartidaLibre,
                      PartidaUsuario, PerfilUsuario)
 from .zodiaco import SIGNOS
 
@@ -153,13 +153,13 @@ def _estado(partida):
 def portada(request):
     """Pantalla principal: hace las veces de menú principal del juego.
 
-    Reúne las novedades para el jugador, el banner de capítulos y el mosaico
-    de accesos, al estilo de la pantalla de inicio de Eldarya.
+    Reúne el banner de capítulos y el mosaico de accesos, al estilo de la
+    pantalla de inicio de Eldarya. (El panel de novedades se quitó; las
+    noticias siguen en el modelo Noticia y en el admin, pero no se muestran.)
     """
     capitulos = estado_de_capitulos(request.user)
 
     return render(request, 'juego_app/portada.html', {
-        'noticias': Noticia.objects.filter(publicada=True)[:6],
         'capitulos': capitulos,
         # El banner arranca en el capítulo que le toca al jugador, no en el
         # primero: así no tiene que buscarlo con las flechas.
@@ -1177,6 +1177,21 @@ def ayuda(request):
         'secciones': sesiones_de_ayuda(),
         'total_preguntas': total_de_preguntas(),
     })
+
+
+# --------------------------------------------------------------------------- #
+# Créditos
+# --------------------------------------------------------------------------- #
+
+@login_required
+@require_GET
+def creditos(request):
+    """Créditos del juego y de la web.
+
+    De momento es una página provisional: el contenido se desarrollará más
+    adelante.
+    """
+    return render(request, 'juego_app/creditos.html')
 
 
 @login_requerido_api

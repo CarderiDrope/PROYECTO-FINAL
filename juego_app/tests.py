@@ -710,27 +710,14 @@ class PortadaTests(TestCase):
         self.assertEqual(respuesta.status_code, 302)
         self.assertIn('/la-botica/login/', respuesta.url)
 
-    def test_muestra_solo_las_noticias_publicadas(self):
+    def test_no_hay_panel_de_novedades(self):
         Noticia.objects.create(titulo='NOTICIA-VISIBLE', cuerpo='Se ve.')
-        Noticia.objects.create(titulo='NOTICIA-OCULTA', cuerpo='Borrador.',
-                               publicada=False)
         self.client.force_login(self.ana)
 
         respuesta = self.client.get(self.url)
 
-        self.assertContains(respuesta, 'NOTICIA-VISIBLE')
-        self.assertNotContains(respuesta, 'NOTICIA-OCULTA')
-
-    def test_las_destacadas_salen_primero(self):
-        Noticia.objects.create(titulo='NOTICIA-NORMAL', cuerpo='x')
-        Noticia.objects.create(titulo='NOTICIA-ARRIBA', cuerpo='y',
-                               destacada=True)
-        self.client.force_login(self.ana)
-
-        html = self.client.get(self.url).content.decode('utf-8')
-
-        self.assertLess(html.index('NOTICIA-ARRIBA'),
-                        html.index('NOTICIA-NORMAL'))
+        self.assertNotContains(respuesta, 'NOTICIA-VISIBLE')
+        self.assertNotContains(respuesta, 'Novedades')
 
     def test_lleva_al_juego_y_a_los_capitulos(self):
         self.client.force_login(self.ana)
@@ -739,12 +726,6 @@ class PortadaTests(TestCase):
 
         self.assertContains(respuesta, 'href="%s"' % reverse('inicio_juego'))
         self.assertContains(respuesta, 'href="%s"' % reverse('capitulos'))
-
-    def test_si_no_hay_noticias_lo_dice(self):
-        self.client.force_login(self.ana)
-
-        self.assertContains(self.client.get(self.url), 'no hay novedades')
-
 
 class InventarioYBibliotecaTests(TestCase):
     """Qué pasa con lo coleccionado al jugar y al repetir un capítulo.
@@ -2206,3 +2187,21 @@ class TresCasosDeCapituloCambiadoTests(TestCase):
         completado = CapituloCompletado.objects.get(
             usuario=self.ana, capitulo=self.cap1)
         self.assertEqual(completado.firma, 'v-buena')
+
+
+class CreditosTests(TestCase):
+    """La página de créditos (provisional) y su botón en la barra."""
+
+    def setUp(self):
+        self.usuario = User.objects.create_user('lector', password='clave-segura-123')
+
+    def test_pide_iniciar_sesion(self):
+        respuesta = self.client.get(reverse('creditos'))
+        self.assertEqual(respuesta.status_code, 302)
+
+    def test_se_ve_y_la_barra_la_enlaza(self):
+        self.client.login(username='lector', password='clave-segura-123')
+        respuesta = self.client.get(reverse('creditos'))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(reverse('creditos'), '/la-botica/creditos/')
+        self.assertContains(respuesta, f'href="{reverse("creditos")}"')

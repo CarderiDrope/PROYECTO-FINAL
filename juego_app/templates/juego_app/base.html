@@ -12,7 +12,26 @@
     <link rel="apple-touch-icon" href="{% static 'juego_app/img/favicon/apple-touch-icon.png' %}?v=2">
     <style>
         body {
+            /*
+             * Fondo: el bosque de Arte/artificial-dimension-poster-02.jpg,
+             * copiado en img/fondo_web.jpg sin su marco naranja, ya
+             * desenfocado y reducido (al estar borroso no pierde nada, y pesa
+             * 54 KB en vez de casi 800).
+             *
+             * Encima lleva un velo oscuro al 35 % (el degradado de la primera
+             * capa): casi todo el texto de la web es blanco, y sobre las zonas
+             * luminosas del bosque costaría leerlo. Para quitarlo, basta con
+             * borrar esa primera capa.
+             *
+             * "fixed": el fondo se queda quieto al desplazar la página.
+             */
             background-color: #2b2b2b;
+            background-image:
+                linear-gradient(rgba(15, 20, 30, 0.35), rgba(15, 20, 30, 0.35)),
+                url("{% static 'juego_app/img/fondo_web.jpg' %}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
             color: white;
             font-family: Arial, sans-serif;
             margin: 0;
@@ -37,7 +56,7 @@
              * Degradado azul de arriba abajo: azul profundo arriba, celeste en
              * el centro y otro azul oscuro abajo. El de abajo se alcanza ya al
              * 82 % y se mantiene hasta el final, para que se vea asomar como
-             * una franja sobre la línea rosa.
+             * una franja sobre la línea lila rosada.
              *
              * El celeste cae justo detrás del texto, así que el saludo y el
              * botón de ayuda llevan una sombra oscura (.user-info, más abajo)
@@ -46,7 +65,7 @@
              */
             background: linear-gradient(180deg, #0d1f4a 0%, #153b63 45%, #112c5c 82%);
             padding: 10px 30px;
-            border-bottom: 2px solid #ff69b4;
+            border-bottom: 2px solid #b23cff;
 
             /*
              * Tres columnas: el frasco a la izquierda, el texto "La Botica" en
@@ -101,6 +120,18 @@
             height: 34px;
             width: auto;
             margin-top: -5.5px;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        /* Al pasar el ratón (o al llegar con el tabulador): crece un poco y
+           emite luz blanca alrededor de su silueta. drop-shadow sigue la
+           forma de la imagen, no su rectángulo. Crece desde el centro y no
+           mueve nada de la banda, porque transform no ocupa sitio. */
+        .texto-cabecera:hover img,
+        .texto-cabecera:focus-visible img {
+            transform: scale(1.1);
+            filter:
+                drop-shadow(0 0 3px rgba(255, 255, 255, 0.55))
+                drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
         }
         /* Sombra para el texto de la banda: va sobre el celeste del centro
            del degradado, y sin ella el blanco y el rosa apenas se leen. */
@@ -238,31 +269,91 @@
         }
         /* Barra de Navegación inferior (Estilo juego) */
         .game-nav {
-            background-color: #3b3b3b;
+            /* El gris de la barra al 50 %: deja ver el fondo del bosque.
+               Va en el color, y no con opacity, para que los textos de los
+               botones sigan opacos. */
+            background-color: rgba(59, 59, 59, 0.5);
             display: flex;
             justify-content: center;
             gap: 15px;
-            padding: 10px 0;
+            /* Barra baja: unos 28 px de alto, la mitad de los 52 de antes. */
+            padding: 3px 0;
             box-shadow: 0 4px 6px rgba(0,0,0,0.3);
         }
+        /* Sólo texto blanco, sin la pastilla rosa de fondo. Conserva el mismo
+           relleno, para que el sitio que se puede pulsar no encoja, y al
+           pasar el ratón el texto se vuelve lila rosado: así se sigue notando que es
+           un enlace. */
         .nav-btn {
-            background-color: #ff69b4;
+            background: none;
             color: white;
             text-decoration: none;
-            padding: 8px 18px;
-            border-radius: 20px;
+            padding: 3px 18px;
             font-weight: bold;
             font-size: 14px;
-            transition: background 0.2s;
+            transition: color 0.2s, text-shadow 0.2s;
         }
+        /* Al pasar el ratón: el texto en lila rosado intenso, con un contorno
+           blanco de 1 px alrededor de cada letra y, por detrás, un brillo
+           blanco que lo hace destacar sobre la barra semitransparente.
+           El contorno son ocho sombras de 1 px, una en cada dirección: dan
+           un borde nítido sin adelgazar las letras, que es lo que pasaría
+           con -webkit-text-stroke. */
         .nav-btn:hover {
-            background-color: #ff1493;
+            color: #b23cff;
+            text-shadow:
+                -1px -1px 0 #ffffff,
+                 0   -1px 0 #ffffff,
+                 1px -1px 0 #ffffff,
+                -1px  0   0 #ffffff,
+                 1px  0   0 #ffffff,
+                -1px  1px 0 #ffffff,
+                 0    1px 0 #ffffff,
+                 1px  1px 0 #ffffff,
+                0 0 6px rgba(255, 255, 255, 0.95),
+                0 0 14px rgba(255, 255, 255, 0.7);
         }
 
         /* Contenedor principal donde se cargará el juego u otras páginas */
         .content-container {
             padding: 20px;
             text-align: center;
+        }
+
+        /* --- Marco luminoso de la ventana --------------------------- */
+
+        /*
+         * Un marco lavanda claro alrededor de toda la ventana, como el
+         * turquesa de Eldarya: una línea fina y, hacia dentro, un brillo
+         * semitransparente que se desvanece.
+         *
+         * Es una capa fija que cubre la ventana entera y sólo pinta sombras
+         * interiores (inset), así que el centro queda transparente.
+         *
+         * Va POR DETRÁS de todo (z-index: -1), justo encima del bosque del
+         * fondo: la cabecera azul, los paneles blancos y el juego la tapan, y
+         * sólo se ve donde asoma el bosque. Funciona porque el fondo de body
+         * lo pinta el lienzo de la página, que queda siempre por debajo de
+         * un z-index negativo. Ojo: si algún día body lleva position + z-index
+         * o un opacity/transform, el marco dejaría de verse por detrás.
+         * pointer-events: none, por si acaso, para que nunca robe un clic.
+         *
+         * Para cambiar el color, tocar los tres rgba (214, 196, 255); para
+         * que brille más o menos, sus opacidades.
+         */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            /* Todo el marco (línea y brillos) al 75 %: deja ver un poco el
+               bosque a través. */
+            opacity: 0.75;
+            box-shadow:
+                inset 0 0 0 2px rgba(214, 196, 255, 0.9),
+                inset 0 0 10px 2px rgba(214, 196, 255, 0.55),
+                inset 0 0 28px 6px rgba(214, 196, 255, 0.25);
         }
 
         /* --- Cartel de la compensacion ------------------------------- */
@@ -499,6 +590,7 @@
         <a href="{% url 'inventario' %}" class="nav-btn"> Inventario</a>
         <a href="{% url 'perfil' %}" class="nav-btn"> Perfil</a>
         <a href="{% url 'tienda' %}" class="nav-btn"> Tienda</a>
+        <a href="{% url 'creditos' %}" class="nav-btn"> Créditos</a>
     </nav>
 
     <!-- Bloque dinámico donde irá el contenido de cada pantalla -->
