@@ -1,4 +1,5 @@
 from django.contrib.auth import views as auth_views
+from django.templatetags.static import static
 from django.urls import path
 from django.views.generic import RedirectView
 
@@ -21,6 +22,12 @@ urlpatterns = [
     # los enlaces y marcadores de cuando la portada estaba en la raíz.
     path('', RedirectView.as_view(pattern_name='portada')),
     path(WEB, RedirectView.as_view(pattern_name='portada')),
+
+    # Los navegadores piden /favicon.ico por su cuenta en las páginas que no
+    # dicen cuál es su icono (por ejemplo el panel de administración). Sin
+    # esto, esa petición daba 404 en la consola.
+    path('favicon.ico', RedirectView.as_view(
+        url=static('juego_app/img/favicon/favicon.ico'), permanent=True)),
 
     # Y las direcciones de antes de /la-botica/, a su página nueva, por si
     # alguien las tiene en marcadores o el navegador las autocompleta.
