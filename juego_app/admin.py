@@ -29,7 +29,8 @@ class PartidaUsuarioAdmin(admin.ModelAdmin):
 
 @admin.register(Capitulo)
 class CapituloAdmin(admin.ModelAdmin):
-    list_display = ('numero', 'titulo', 'etiqueta_renpy', 'publicado')
+    list_display = ('numero', 'titulo', 'descripcion', 'etiqueta_renpy',
+                    'publicado')
     list_editable = ('publicado',)
     ordering = ('numero',)
 

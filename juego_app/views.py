@@ -9,6 +9,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from django.contrib.staticfiles import finders
 from django.contrib.auth.password_validation import \
     get_default_password_validators
 from django.core.exceptions import RequestDataTooBig, ValidationError
@@ -17,6 +18,7 @@ from django.db import OperationalError, transaction
 from django.http import Http404, JsonResponse, UnreadablePostError
 from django.http.multipartparser import MultiPartParserError
 from django.shortcuts import redirect, render
+from django.templatetags.static import static
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
@@ -159,12 +161,27 @@ def portada(request):
     """
     capitulos = estado_de_capitulos(request.user)
 
+    # El cartel de cada capítulo en el banner: img/carteles/cartelN.jpg. El
+    # capítulo que aún no tenga el suyo sale con el fondo liso de siempre.
+    for fila in capitulos:
+        fila['cartel'] = _cartel_del_capitulo(fila['numero'])
+
     return render(request, 'juego_app/portada.html', {
         'capitulos': capitulos,
         # El banner arranca en el capítulo que le toca al jugador, no en el
         # primero: así no tiene que buscarlo con las flechas.
         'capitulo_inicial': indice_del_capitulo_actual(capitulos),
     })
+
+
+def _cartel_del_capitulo(numero):
+    """Dirección de la imagen del capítulo para el banner, o '' si no hay.
+
+    Para ponerle cartel a un capítulo nuevo basta con dejar la imagen en
+    static/juego_app/img/carteles/ con el nombre cartelN.jpg.
+    """
+    ruta = 'juego_app/img/carteles/cartel%d.jpg' % numero
+    return static(ruta) if finders.find(ruta) else ''
 
 
 def _compensar_si_rejuega_capitulo_cambiado(usuario, capitulo):

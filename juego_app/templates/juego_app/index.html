@@ -94,6 +94,19 @@
 
     <style>
         /*
+         * En la página del juego, otro fondo: la playa de
+         * Arte/umeshu-lovers-fsd4h79xwaueq0e.jpg, copiada en
+         * img/fondo_jugar.jpg ya desenfocada y reducida igual que el bosque
+         * del resto de la web (fondo_web.jpg). Sólo cambia la imagen: el
+         * velo oscuro, el "cover" y el "fixed" son los de base.html.
+         */
+        body {
+            background-image:
+                linear-gradient(rgba(15, 20, 30, 0.35), rgba(15, 20, 30, 0.35)),
+                url("{% static 'juego_app/img/fondo_jugar.jpg' %}");
+        }
+
+        /*
          * Ancho del juego, compartido por el marco y por las dos barras de
          * texto, para que los tres queden alineados.
          *

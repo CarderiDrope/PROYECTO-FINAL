@@ -120,8 +120,12 @@ def estado_de_capitulos(usuario):
             'etiqueta_renpy': capitulo.etiqueta_renpy,
             'estado': estado,
             'texto_boton': TEXTO_BOTON[estado],
+            # La descripción del capítulo, si la tiene. El aviso de que está
+            # cerrado por una repetición a medias va siempre por delante:
+            # sin él, el jugador no sabría por qué no puede abrirlo.
             'texto_banner': (TEXTO_BANNER_REPETICION if por_repeticion
-                             else TEXTO_BANNER[estado]),
+                             else capitulo.descripcion
+                             or TEXTO_BANNER[estado]),
             # Para que la tarjeta pueda decir por qué está cerrado.
             'bloqueado_por_repeticion': por_repeticion,
             # ¿Se puede releer sin tocar la partida?

@@ -190,6 +190,10 @@ class Capitulo(models.Model):
     etiqueta_renpy = models.CharField(max_length=60)
     # A False sale como "Próximamente": permite dejarlo preparado sin abrirlo.
     publicado = models.BooleanField(default=False)
+    # Lo que se lee debajo del título en el banner de la portada. Vacía, el
+    # banner dice en qué punto está el jugador ("Es por donde te toca
+    # seguir"...), como antes de que hubiera descripciones.
+    descripcion = models.CharField('descripción', max_length=200, blank=True)
 
     class Meta:
         ordering = ['numero']

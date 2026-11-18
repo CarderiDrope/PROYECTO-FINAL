@@ -1,4 +1,5 @@
 {% extends 'juego_app/base.html' %}
+{% load static %}
 
 {% block title %}Capítulos - La Botica{% endblock %}
 
@@ -125,6 +126,14 @@
     </div>
 
     <style>
+        /* El mismo fondo que la página del juego (ver index.html): la playa
+           desenfocada, con el velo oscuro de siempre. */
+        body {
+            background-image:
+                linear-gradient(rgba(15, 20, 30, 0.35), rgba(15, 20, 30, 0.35)),
+                url("{% static 'juego_app/img/fondo_jugar.jpg' %}");
+        }
+
         .intro-capitulos {
             color: #bdbdbd;
             font-size: 14px;

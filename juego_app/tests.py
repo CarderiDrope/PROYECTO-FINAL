@@ -719,6 +719,24 @@ class PortadaTests(TestCase):
         self.assertNotContains(respuesta, 'NOTICIA-VISIBLE')
         self.assertNotContains(respuesta, 'Novedades')
 
+    def test_cada_capitulo_lleva_su_cartel_en_el_banner(self):
+        self.client.force_login(self.ana)
+
+        html = self.client.get(self.url).content.decode('utf-8')
+
+        for numero in (1, 2, 3):
+            self.assertIn('img/carteles/cartel%d.jpg' % numero, html)
+
+    def test_el_banner_cuenta_de_que_va_cada_capitulo(self):
+        self.client.force_login(self.ana)
+
+        respuesta = self.client.get(self.url)
+
+        self.assertContains(
+            respuesta, 'Llegas a la ciudad por primera vez. ¿Qué secretos habrá?')
+        self.assertContains(
+            respuesta, '¿Quién es ese extraño chico? ¿Y qué es lo que querrá?')
+
     def test_lleva_al_juego_y_a_los_capitulos(self):
         self.client.force_login(self.ana)
 

@@ -25,7 +25,8 @@
 
                     <div class="banner-vista">
                         {% for capitulo in capitulos %}
-                            <article class="diapositiva" data-diapositiva hidden>
+                            <article class="diapositiva" data-diapositiva hidden
+                                     data-cartel="{{ capitulo.cartel }}">
                                 <span class="diapositiva-numero">
                                     Capítulo {{ capitulo.numero }}
                                 </span>
@@ -61,44 +62,54 @@
                 </div>
             {% endif %}
 
-            <!-- Mosaico de accesos: dos baldosas grandes para lo que más se
-                 usa y cuatro pequeñas para el resto. -->
+            <!-- Mosaico de accesos: tres baldosas grandes para lo que más se
+                 usa y cuatro pequeñas para el resto, cada grupo en su fila. -->
             <nav class="mosaico">
-                <a class="baldosa grande" href="{% url 'inicio_juego' %}"
-                   data-simbolo="▶" style="--tono-a:#c2185b; --tono-b:#7b1f52;">
+              <div class="fila-baldosas">
+                <a class="baldosa grande con-imagen" href="{% url 'inicio_juego' %}"
+                   data-simbolo="▶" style="--tono-a:#c2185b; --tono-b:#7b1f52; --fondo:url('{% static 'juego_app/img/tarjetas/tarjeta_jugar.jpg' %}');">
                     <span class="baldosa-titulo">Jugar</span>
                     <span class="baldosa-pie">Sigue tu historia donde la dejaste</span>
                 </a>
 
-                <a class="baldosa grande" href="{% url 'capitulos' %}"
-                   data-simbolo="📖" style="--tono-a:#5c3f8f; --tono-b:#3a2a63;">
+                <a class="baldosa grande con-imagen" href="{% url 'capitulos' %}"
+                   data-simbolo="📖" style="--tono-a:#5c3f8f; --tono-b:#3a2a63; --fondo:url('{% static 'juego_app/img/tarjetas/tarjeta_capitulos.jpg' %}');">
                     <span class="baldosa-titulo">Capítulos</span>
                     <span class="baldosa-pie">Elige por dónde quieres jugar</span>
                 </a>
 
-                <a class="baldosa grande" href="{% url 'biblioteca' %}"
-                   data-simbolo="📚" style="--tono-a:#2e7d52; --tono-b:#1e5638;">
+                <a class="baldosa grande con-imagen" href="{% url 'biblioteca' %}"
+                   data-simbolo="📚" style="--tono-a:#2e7d52; --tono-b:#1e5638; --fondo:url('{% static 'juego_app/img/tarjetas/tarjeta_biblioteca.jpg' %}');">
                     <span class="baldosa-titulo">Biblioteca</span>
                     <span class="baldosa-pie">Lugares, personajes y archivos que has descubierto</span>
                 </a>
+              </div>
+              <div class="fila-baldosas pequenas">
 
-                <a class="baldosa" href="{% url 'perfil' %}"
-                   data-simbolo="👤" style="--tono-a:#2f6d7a; --tono-b:#1f4c56;">
+                <a class="baldosa con-imagen" href="{% url 'perfil' %}"
+                   data-simbolo="👤" style="--tono-a:#2f6d7a; --tono-b:#1f4c56; --fondo:url('{% static 'juego_app/img/tarjetas/tarjeta_perfil.jpg' %}');">
                     <span class="baldosa-titulo">Perfil</span>
                     <span class="baldosa-pie">Tu nombre y tu signo</span>
                 </a>
 
-                <a class="baldosa" href="{% url 'inventario' %}"
-                   data-simbolo="🎒" style="--tono-a:#8a5a2b; --tono-b:#5e3c1c;">
+                <a class="baldosa con-imagen" href="{% url 'inventario' %}"
+                   data-simbolo="🎒" style="--tono-a:#8a5a2b; --tono-b:#5e3c1c; --fondo:url('{% static 'juego_app/img/tarjetas/tarjeta_inventario.jpg' %}');">
                     <span class="baldosa-titulo">Inventario</span>
                     <span class="baldosa-pie">Lo que llevas encima</span>
                 </a>
 
-                <a class="baldosa" href="{% url 'tienda' %}"
-                   data-simbolo="🛒" style="--tono-a:#6b6b2f; --tono-b:#494a1f;">
+                <a class="baldosa con-imagen" href="{% url 'tienda' %}"
+                   data-simbolo="🛒" style="--tono-a:#6b6b2f; --tono-b:#494a1f; --fondo:url('{% static 'juego_app/img/tarjetas/tarjeta_tienda.jpg' %}');">
                     <span class="baldosa-titulo">Tienda</span>
                     <span class="baldosa-pie">Paquetes de PA (maqueta)</span>
                 </a>
+
+                <a class="baldosa con-imagen" href="{% url 'creditos' %}"
+                   data-simbolo="✨" style="--tono-a:#7a3f8f; --tono-b:#4f2a63; --fondo:url('{% static 'juego_app/img/tarjetas/tarjeta_creditos.jpg' %}');">
+                    <span class="baldosa-titulo">Créditos</span>
+                    <span class="baldosa-pie">Quién ha hecho La Botica</span>
+                </a>
+              </div>
             </nav>
 
         </div>
@@ -129,7 +140,10 @@
                ventana es más estrecha, pero no crece más. */
             flex: 0 1 800px;
             min-width: 0;
-            padding: 30px 28px 32px 32px;
+            /* Arriba, 55 px: el banner empieza unos 100 px por debajo de la
+               barra de navegación, como en Eldarya. Ese hueco queda libre
+               para poner encima los PA y lo demás. */
+            padding: 55px 28px 32px 32px;
         }
         /*
          * El fondo de la zona de botones: una zona blanca pegada al borde
@@ -287,16 +301,56 @@
             display: flex;
             align-items: stretch;
             gap: 10px;
+            /* Sin cartel, este degradado liso (el cartel va en ::before). */
+            position: relative;
             background: linear-gradient(120deg, #241d2b, #322640);
+            overflow: hidden;
             border: 1px solid #56425f;
             border-radius: 14px;
             padding: 8px;
             box-shadow: 0 5px 18px rgba(0, 0, 0, 0.45);
         }
+        /*
+         * De fondo, el cartel del capítulo que se está viendo (el JS lo pone
+         * en --cartel al pasar de uno a otro). Los carteles tienen la
+         * izquierda en negro y el personaje a la derecha, así que el texto va
+         * a la izquierda y la imagen se ancla a la derecha: si el banner es
+         * más alto o más estrecho que la imagen, se recorta el negro y no la
+         * cara.
+         *
+         * Va en una capa aparte (::before), y no de fondo del propio banner,
+         * para poder fundirla: un fondo no se puede desvanecer, una capa sí.
+         */
+        .banner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--cartel, none) right center / cover no-repeat;
+            pointer-events: none;
+        }
+        /* Las flechas y el texto, por delante del cartel. */
+        .banner > * {
+            position: relative;
+            z-index: 1;
+        }
+        /*
+         * Fundido al cambiar de capítulo: el cartel y el texto se desvanecen,
+         * se cambian, y vuelven a aparecer (ver mostrar() en el JS, que usa
+         * la misma duración). Las flechas no se funden: siguen ahí.
+         */
+        .banner::before,
+        .banner-vista {
+            transition: opacity 0.35s ease;
+        }
+        .banner.fundido::before,
+        .banner.fundido .banner-vista {
+            opacity: 0;
+        }
         .banner-vista {
             flex: 1;
             min-width: 0;
-            padding: 14px 10px;
+            /* Banner bajo: unos 125 px de alto, unos dos tercios de antes. */
+            padding: 10px 14px;
         }
         .flecha {
             flex-shrink: 0;
@@ -315,7 +369,14 @@
         .flecha:disabled { color: #6a6a6a; cursor: default; }
         .flecha:disabled:hover { background-color: rgba(255, 255, 255, 0.06); }
 
+        /*
+         * Todo a la izquierda, sobre la parte negra del cartel, y el botón
+         * debajo del texto: a la derecha del banner está la cara del
+         * personaje, y no hay que taparla.
+         */
         .diapositiva { display: block; }
+        .diapositiva > * { max-width: 55%; }
+        .diapositiva-boton { margin-top: 8px; }
         /* El atributo hidden oculta con display:none desde la hoja del
            navegador, y el display:block de arriba le ganaría. */
         .diapositiva[hidden] { display: none; }
@@ -329,20 +390,20 @@
             color: #ff9ed2;
         }
         .diapositiva-titulo {
-            margin: 4px 0 8px 0;
-            font-size: 26px;
+            margin: 3px 0 6px 0;
+            font-size: 20px;
             color: #ffffff;
         }
         .diapositiva-texto {
-            margin: 0 0 16px 0;
-            font-size: 14px;
-            line-height: 1.6;
+            margin: 0;
+            font-size: 10.5px;
+            line-height: 1.45;
             color: #c9bed3;
-            min-height: 44px;
             max-width: 62ch;
         }
         .diapositiva-boton {
             display: inline-block;
+            white-space: nowrap;
             background-color: #ff69b4;
             color: #ffffff;
             text-decoration: none;
@@ -362,7 +423,9 @@
             display: flex;
             justify-content: center;
             gap: 7px;
-            margin: 12px 0 18px 0;
+            /* Entre el banner y las baldosas quedan unos 23 px, como en
+               Eldarya. */
+            margin: 6px 0 8px 0;
         }
         .punto {
             width: 9px;
@@ -378,32 +441,72 @@
 
         /* --- Mosaico ------------------------------------------------- */
         /*
-         * Tres baldosas grandes arriba y tres pequeñas abajo, como el mosaico
-         * de Eldarya. Con cuatro columnas y baldosas que ocupaban dos, las
-         * grandes salían larguísimas y bajas en cuanto la zona se ensanchaba;
-         * con tres columnas cada una mantiene una proporción de tarjeta.
+         * Tres baldosas grandes arriba y cuatro pequeñas abajo, con las
+         * medidas del mosaico de Eldarya (tomadas de una captura):
+         *
+         *   grandes   3 por fila, 30 px entre ellas, 212 de ancho por 250 de
+         *             alto (aspect-ratio 212 / 250)
+         *   pequeñas  4 por fila, 16 px entre ellas, 163 de ancho por 225 de
+         *             alto (aspect-ratio 163 / 225)
+         *   filas     14 px entre una y otra
+         *
+         * El ancho de cada baldosa lo reparte la fila (flex: 1) y el alto sale
+         * de su proporción, así que se ven igual con cualquier ancho de zona.
          */
-        .mosaico {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
+        /*
+         * El tamaño, el de Eldarya: con una ventana de 945 px de alto útil
+         * (la de una pantalla de 1080 con el navegador), el mosaico mide
+         * 700 px de ancho, como el suyo. Y crece y encoge con el alto de la
+         * ventana (100vh / 945), igual que las ondas: el alto de las baldosas
+         * sale de su ancho, así que en una ventana más baja todo baja a la
+         * vez y la portada sigue cabiendo sin tener que bajar con la rueda.
+         *
+         * Entre 480 px (con una ventana bajísima es mejor desplazarse que ver
+         * baldosas diminutas) y 800 px (lo que cabe en la zona).
+         *
+         * El banner y los puntos van al mismo ancho que el mosaico, y los
+         * tres pegados a la derecha de la zona, como en Eldarya.
+         */
+        .zona {
+            --ancho-mosaico: clamp(480px, calc(100vh * 700 / 945), 800px);
         }
+        .mosaico,
+        .banner,
+        .puntos {
+            max-width: var(--ancho-mosaico);
+            box-sizing: border-box;
+            margin-left: auto;
+            margin-right: 0;
+        }
+        .mosaico {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .fila-baldosas {
+            display: flex;
+            gap: 30px;
+        }
+        .fila-baldosas.pequenas { gap: 16px; }
+        .fila-baldosas > .baldosa {
+            flex: 1 1 0;
+            min-width: 0;
+            box-sizing: border-box;
+            aspect-ratio: 212 / 250;
+        }
+        .fila-baldosas.pequenas > .baldosa { aspect-ratio: 163 / 225; }
         .baldosa {
             position: relative;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
-            min-height: 132px;
             padding: 16px 16px 14px 16px;
             border-radius: 12px;
             text-decoration: none;
             background: linear-gradient(150deg, var(--tono-a), var(--tono-b));
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
             transition: transform 0.15s, box-shadow 0.15s;
-        }
-        .baldosa.grande {
-            min-height: 218px;
         }
         .baldosa:hover {
             transform: translateY(-3px);
@@ -421,6 +524,22 @@
             pointer-events: none;
         }
         .baldosa.grande::after { font-size: 104px; bottom: -26px; }
+
+        /*
+         * Baldosas con ilustración (img/tarjetas/tarjeta_*.jpg, en --fondo):
+         * la imagen cubre la baldosa entera, centrada y recortada si hace
+         * falta, y encima lleva un velo oscuro que se desvanece hacia abajo,
+         * para que el título y el texto blancos se lean sobre cualquier
+         * dibujo. El símbolo translúcido sobra: ya hay ilustración.
+         */
+        .baldosa.con-imagen {
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%,
+                                rgba(0, 0, 0, 0.25) 35%, rgba(0, 0, 0, 0) 60%),
+                var(--fondo) center / cover no-repeat,
+                linear-gradient(150deg, var(--tono-a), var(--tono-b));
+        }
+        .baldosa.con-imagen::after { display: none; }
         .baldosa-titulo {
             font-size: 16px;
             font-weight: bold;
@@ -467,8 +586,14 @@
             }
         }
         @media (max-width: 620px) {
-            .mosaico { grid-template-columns: repeat(2, 1fr); }
-            .baldosa.grande { min-height: 160px; }
+            /* Las baldosas, de dos en dos, y sin proporción fija: a este
+               ancho saldrían demasiado altas. */
+            .fila-baldosas { flex-wrap: wrap; gap: 14px; }
+            .fila-baldosas > .baldosa {
+                flex: 1 1 calc(50% - 7px);
+                aspect-ratio: auto;
+                min-height: 150px;
+            }
         }
     </style>
 
@@ -491,12 +616,54 @@
             actual = 0;
         }
 
-        function mostrar(indice) {
-            actual = indice;
+        // Lo que dura cada mitad del fundido; igual que la transición del CSS
+        // (.banner.fundido).
+        var DURACION_FUNDIDO = 350;
+        var cambioPendiente = null;
 
+        // Los carteles se descargan ya, para que al fundirse a uno nuevo no
+        // aparezca el banner vacío mientras llega la imagen.
+        Array.prototype.forEach.call(diapositivas, function (hoja) {
+            var cartel = hoja.getAttribute('data-cartel');
+            if (cartel) { (new Image()).src = cartel; }
+        });
+
+        // Cambia de verdad lo que se ve: el texto y el cartel.
+        function pintar(indice) {
             Array.prototype.forEach.call(diapositivas, function (hoja, i) {
                 hoja.hidden = (i !== indice);
             });
+
+            // El cartel del capítulo, de fondo del banner (ver .banner).
+            var cartel = diapositivas[indice].getAttribute('data-cartel');
+            if (cartel) {
+                banner.style.setProperty('--cartel', 'url("' + cartel + '")');
+            } else {
+                banner.style.removeProperty('--cartel');
+            }
+        }
+
+        // sin_fundido: true sólo al cargar la página, que no hay nada de
+        // lo que fundirse.
+        function mostrar(indice, sin_fundido) {
+            var cambia = (indice !== actual);
+            actual = indice;
+
+            clearTimeout(cambioPendiente);
+            if (sin_fundido || !cambia) {
+                pintar(indice);
+                banner.classList.remove('fundido');
+            } else {
+                // Se desvanece, cambia a mitad y vuelve a aparecer. Si llega
+                // otro cambio mientras tanto (dos clics seguidos), éste se
+                // anula y gana el último.
+                banner.classList.add('fundido');
+                cambioPendiente = setTimeout(function () {
+                    pintar(actual);
+                    banner.classList.remove('fundido');
+                }, DURACION_FUNDIDO);
+            }
+
             Array.prototype.forEach.call(puntos, function (punto, i) {
                 punto.classList.toggle('activo', i === indice);
             });
@@ -549,7 +716,57 @@
             });
         });
 
-        mostrar(actual);
+        mostrar(actual, true);
+
+        /*
+         * Pase automático: cada 7 segundos el banner avanza un capítulo,
+         * como si se pulsara la flecha. Va de ida y vuelta: 1, 2, 3, 2, 1,
+         * 2... Al llegar a un extremo da la vuelta, en vez de saltar del
+         * último al primero.
+         *
+         * - Si el jugador lo mueve a mano (flechas, puntos o teclado), la
+         *   cuenta vuelve a empezar: no le cambia el capítulo que acaba de
+         *   elegir al momento.
+         * - Con el ratón encima no pasa: está leyendo o va a pulsar el botón.
+         * - Con un solo capítulo no hay nada que pasar.
+         */
+        var ESPERA_PASE = 7000;
+        var sentido = 1;   // 1 hacia la derecha, -1 hacia la izquierda.
+        var temporizador = null;
+
+        function pasarSolo() {
+            if (actual + sentido > diapositivas.length - 1 ||
+                    actual + sentido < 0) {
+                sentido = -sentido;
+            }
+            mostrar(actual + sentido);
+        }
+
+        function reiniciarPase() {
+            clearInterval(temporizador);
+            temporizador = null;
+            if (diapositivas.length > 1 && !banner.matches(':hover')) {
+                temporizador = setInterval(pasarSolo, ESPERA_PASE);
+            }
+        }
+
+        banner.addEventListener('mouseenter', function () {
+            clearInterval(temporizador);
+            temporizador = null;
+        });
+        banner.addEventListener('mouseleave', reiniciarPase);
+
+        // Cualquier cambio a mano reinicia la cuenta. Los puntos están fuera
+        // del banner, así que se escuchan aparte.
+        banner.addEventListener('click', function (evento) {
+            if (evento.target.closest('.flecha')) { reiniciarPase(); }
+        });
+        banner.addEventListener('keydown', reiniciarPase);
+        Array.prototype.forEach.call(puntos, function (punto) {
+            punto.addEventListener('click', reiniciarPase);
+        });
+
+        reiniciarPase();
     })();
     </script>
 
