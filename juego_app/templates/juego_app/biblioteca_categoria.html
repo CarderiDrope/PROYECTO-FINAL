@@ -2,13 +2,29 @@
 
 {% block title %}{{ apartado.nombre }} - Biblioteca - La Botica{% endblock %}
 
+{% load static %}
+{% block fondo_pagina %}
+    <style>
+        /* Fondo propio de esta sección: el paisaje_ext1 del juego, desenfocada y reducida como
+           el bosque del resto de la web. El velo oscuro, el "cover" y el
+           "fixed" son los de base.html. */
+        body {
+            background-image:
+                linear-gradient(rgba(15, 20, 30, 0.35), rgba(15, 20, 30, 0.35)),
+                url("{% static 'juego_app/img/fondo_biblioteca.jpg' %}");
+        }
+    </style>
+{% endblock %}
+
+{% block clase_barra_pa %} bajo-menu{% endblock %}
+
 {% block content %}
 
     <p class="migas">
         <a href="{% url 'biblioteca' %}">&larr; Biblioteca</a>
     </p>
 
-    <h2>{{ apartado.icono }} {{ apartado.nombre }}</h2>
+    <h2 class="titulo-pagina">{{ apartado.nombre }}</h2>
 
     {% if entradas %}
         <p class="intro-apartado">

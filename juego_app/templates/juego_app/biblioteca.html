@@ -2,9 +2,25 @@
 
 {% block title %}Biblioteca - La Botica{% endblock %}
 
+{% load static %}
+{% block fondo_pagina %}
+    <style>
+        /* Fondo propio de esta sección: el paisaje_ext1 del juego, desenfocada y reducida como
+           el bosque del resto de la web. El velo oscuro, el "cover" y el
+           "fixed" son los de base.html. */
+        body {
+            background-image:
+                linear-gradient(rgba(15, 20, 30, 0.35), rgba(15, 20, 30, 0.35)),
+                url("{% static 'juego_app/img/fondo_biblioteca.jpg' %}");
+        }
+    </style>
+{% endblock %}
+
+{% block clase_barra_pa %} bajo-menu{% endblock %}
+
 {% block content %}
 
-    <h2>Biblioteca</h2>
+    <h2 class="titulo-pagina">Biblioteca</h2>
     <p class="intro-biblioteca">
         Todo lo que vas descubriendo en la historia se guarda aquí. Entra en
         cualquiera de los tres apartados para consultarlo.

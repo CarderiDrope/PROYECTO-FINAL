@@ -3,12 +3,6 @@
 
 {% block title %}Inicio - La Botica{% endblock %}
 
-{% comment %}
-En la portada el contador de PA no va en la cabecera, sino en grande en el
-hueco de encima del banner (.barra-pa).
-{% endcomment %}
-{% block contador_pa_cabecera %}{% endblock %}
-
 {% block content %}
 
     <div class="portada">
@@ -22,10 +16,8 @@ hueco de encima del banner (.barra-pa).
             <span class="onda-capa onda-capa-1" aria-hidden="true"></span>
             <span class="onda-capa onda-capa-2" aria-hidden="true"></span>
 
-            <!-- Los PA, en el hueco de encima del banner. -->
-            <div class="barra-pa">
-                {% include 'juego_app/_contador_pa.html' %}
-            </div>
+            <!-- Los PA van en el hueco de encima del banner, pero los pinta
+                 base.html (.barra-pa), igual en todas las páginas. -->
 
             <!-- Banner de capítulos, con flechas para pasar de uno a otro sin
                  salir de la portada. -->
@@ -264,42 +256,6 @@ hueco de encima del banner (.barra-pa).
         /* Todo lo de dentro va por delante de los dos rectángulos. */
         .zona > * { position: relative; z-index: 1; }
 
-        /*
-         * Los PA, encima del banner, como en Eldarya: su borde de abajo queda
-         * 34 px por encima del banner (de ahí el translateY(-100%), que lo
-         * cuelga de esa línea), y su borde derecho, 30 px hacia dentro del
-         * del banner. Algo más grandes que en la cabecera de las demás
-         * páginas.
-         */
-        .zona > .barra-pa {
-            position: absolute;
-            top: calc(var(--hueco) - 34px);
-            right: calc(28px + 30px);
-            transform: translateY(-100%);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .barra-pa .pa-caja {
-            gap: 8px;
-            padding: 3px 20px 3px 8px;
-            border-width: 2px;
-            border-radius: 20px;
-            font-size: 17px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
-        }
-        .barra-pa .pa-icono { width: 26px; height: 26px; }
-        .barra-pa .pa-etiqueta { font-size: 15px; }
-        .barra-pa .pa-regalo img { width: 56px; }
-        /* El aviso del regalo recogido: aquí va sobre blanco, así que verde
-           oscuro y sin la sombra que lleva en la cabecera azul. */
-        .barra-pa .pa-recarga {
-            order: -1;
-            font-size: 14px;
-            font-weight: bold;
-            color: #2e8b57;
-            text-shadow: none;
-        }
 
         /*
          * Dos capas más de onda por detrás de la principal, como en Eldarya:

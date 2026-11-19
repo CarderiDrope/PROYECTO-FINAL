@@ -2,9 +2,25 @@
 
 {% block title %}Tienda - La Botica{% endblock %}
 
+{% load static %}
+{% block fondo_pagina %}
+    <style>
+        /* Fondo propio de esta sección: la cueva del tesoro de Arte/alibaba_..., desenfocada y reducida como
+           el bosque del resto de la web. El velo oscuro, el "cover" y el
+           "fixed" son los de base.html. */
+        body {
+            background-image:
+                linear-gradient(rgba(15, 20, 30, 0.35), rgba(15, 20, 30, 0.35)),
+                url("{% static 'juego_app/img/fondo_tienda.jpg' %}");
+        }
+    </style>
+{% endblock %}
+
+{% block clase_barra_pa %} bajo-menu{% endblock %}
+
 {% block content %}
 
-    <h2>🛒 Tienda</h2>
+    <h2 class="titulo-pagina">Tienda</h2>
 
     <!-- Aviso permanente y bien visible. La tienda se ve real a propósito,
          así que hay que dejar clarísimo que no lo es antes de que nadie se
@@ -17,14 +33,14 @@
                 No se puede comprar nada: no hay pasarela de pago ni forma de
                 que estos paquetes sumen PA a tu cuenta. Está aquí para enseñar
                 cómo quedaría la sección. Los PA se siguen consiguiendo gratis,
-                conectándote cada día.
+                con el regalo de cada día.
             </p>
         </div>
     </div>
 
     <p class="intro-tienda">
-        Tienes <b>{{ pa.saldo }} PA</b>. Cada día que te conectas recibes
-        {{ pa.pa_diarios }} más, sin pagar nada.
+        Tienes <b>{{ pa.saldo }} PA</b>. Cada día te espera un regalo de
+        {{ pa.pa_diarios }} más junto al contador, sin pagar nada.
     </p>
 
     <div class="rejilla-paquetes">

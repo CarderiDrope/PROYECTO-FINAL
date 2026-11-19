@@ -375,8 +375,109 @@
 
         /* Contenedor principal donde se cargará el juego u otras páginas */
         .content-container {
+            /* Referencia de .barra-pa. */
+            position: relative;
             padding: 20px;
             text-align: center;
+        }
+
+        /*
+         * Los PA, en el sitio que tienen en la portada: encima del banner, con
+         * su borde derecho 30 px hacia dentro del del banner. Se calcula igual
+         * que allí para que en todas las páginas caiga en el mismo punto:
+         *
+         * - Derecha: la portada mide como mucho 1660 px y va centrada dentro
+         *   de los 20 px de relleno; su zona de botones va pegada a la
+         *   derecha con 28 px de relleno, y la pastilla, 30 más adentro.
+         * - Abajo: 20 px de relleno + 24 de margen de la portada + el hueco
+         *   de encima del banner (100vh * 57/945) - 29 px. (En la portada
+         *   eran 34, pero 5 px se perdían por el camino: con 29 cae justo
+         *   donde caía allí.)
+         *   El translateY(-100%) lo cuelga de esa línea por su borde de abajo.
+         */
+        .barra-pa {
+            position: absolute;
+            z-index: 3;
+            right: calc(20px + 28px + 30px + max(0px, (100% - 1700px) / 2));
+            top: calc(20px + 24px + 100vh * 57 / 945 - 29px);
+            transform: translateY(-100%);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        /*
+         * Variante para las secciones (capítulos, biblioteca, inventario,
+         * perfil, tienda y créditos): la pastilla, centrada debajo del hueco
+         * entre "Tienda" y "Créditos" del menú. Ese hueco cae unos 300 px a
+         * la derecha del centro (el menú va centrado), y la pastilla mide
+         * unos 134 px: su borde derecho, 67 más allá. El regalo queda a su
+         * izquierda.
+         */
+        .barra-pa.bajo-menu {
+            right: calc(50% - 300px - 67px);
+        }
+        /*
+         * El título de cada sección (Capítulos, Inventario, Tienda...): más
+         * grande, en el lila de la "t" y la "i" del rótulo La Botica, y con
+         * un borde blanco. El
+         * borde son ocho sombras duras de 2 px, una por dirección, que siguen
+         * la letra; la última, suave y oscura, lo despega del fondo del
+         * bosque.
+         *
+         * A la altura de los PA: su centro cae donde el de la pastilla, que
+         * está a (hueco - 3 px) de lo alto de .content-container (ver
+         * .barra-pa). El título empieza tras los 20 px de relleno y mide 40
+         * de alto, así que le sobran 20 + 20 = 40 px: el margen de arriba es
+         * el hueco menos 43, y 5 menos todavía, los mismos que .barra-pa
+         * corrige en su top (medido en Chrome: así los centros coinciden).
+         */
+        .titulo-pagina {
+            margin: max(0px, calc(100vh * 57 / 945 - 48px)) 0 20px 0;
+            line-height: 40px;
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            color: #6a00e6;
+            text-shadow:
+                 2px  0   0 #fff,
+                -2px  0   0 #fff,
+                 0    2px 0 #fff,
+                 0   -2px 0 #fff,
+                 1.5px  1.5px 0 #fff,
+                -1.5px  1.5px 0 #fff,
+                 1.5px -1.5px 0 #fff,
+                -1.5px -1.5px 0 #fff,
+                 0 3px 8px rgba(20, 10, 50, 0.6);
+        }
+        /* El texto de debajo del título (Capítulos, Biblioteca, Perfil...),
+           en blanco, con una sombra suave para leerse sobre el fondo. Gana a
+           los colores grises de cada página por ser un selector más
+           concreto. Los apartados de la Biblioteca llevan el enlace de
+           volver entre medias, así que el suyo se nombra aparte. */
+        .titulo-pagina + p,
+        .content-container .intro-apartado {
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(10, 10, 30, 0.75);
+        }
+        .barra-pa .pa-caja {
+            gap: 8px;
+            padding: 3px 20px 3px 8px;
+            border-width: 2px;
+            border-radius: 20px;
+            font-size: 17px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+        }
+        .barra-pa .pa-icono { width: 26px; height: 26px; }
+        .barra-pa .pa-etiqueta { font-size: 15px; }
+        .barra-pa .pa-regalo img { width: 56px; }
+        /* El aviso del regalo recogido, a la izquierda de todo: verde oscuro
+           y sin sombra, que en la portada va sobre blanco. */
+        .barra-pa .pa-recarga {
+            order: -1;
+            font-size: 14px;
+            font-weight: bold;
+            color: #2e8b57;
+            text-shadow: none;
         }
 
         /* --- Marco luminoso de la ventana --------------------------- */
@@ -552,6 +653,8 @@
             color: #ffd54f;
         }
     </style>
+    {# Para que una sección cambie el fondo de la web (ver biblioteca.html). #}
+    {% block fondo_pagina %}{% endblock %}
     {% if pa %}
     <script>
         // El saldo de PA, disponible desde el primer instante y sin consultas.
@@ -573,10 +676,7 @@
     <header class="main-header">
         <!-- A la izquierda, el contador de PA (donde antes iba el logo). -->
         <div class="zona-pa">
-            {# La portada lo saca de aquí y lo pone sobre el banner. #}
-            {% block contador_pa_cabecera %}
-                {% include 'juego_app/_contador_pa.html' %}
-            {% endblock %}
+            {# Vacía: los PA van debajo, en .barra-pa (ver .content-container). #}
         </div>
         <!-- El texto "La Botica" en el centro de la banda. Lleva a la
              portada. -->
@@ -638,6 +738,19 @@
 
     <!-- Bloque dinámico donde irá el contenido de cada pantalla -->
     <div class="content-container">
+        {% comment %}
+        Los PA y el regalo, en el mismo sitio y al mismo tamaño en todas las
+        páginas: el hueco de encima del banner de la portada. Una página que
+        los quiera en otra parte vacía este bloque y los pinta ella (la del
+        juego lo hace).
+        {% endcomment %}
+        {% block contador_pa %}
+            {% if pa %}
+                <div class="barra-pa{% block clase_barra_pa %}{% endblock %}">
+                    {% include 'juego_app/_contador_pa.html' %}
+                </div>
+            {% endif %}
+        {% endblock %}
         {% block content %}
         {% endblock %}
     </div>

@@ -2,9 +2,25 @@
 
 {% block title %}Inventario - La Botica{% endblock %}
 
+{% load static %}
+{% block fondo_pagina %}
+    <style>
+        /* Fondo propio de esta sección: la misma playa que la página del juego, desenfocada y reducida como
+           el bosque del resto de la web. El velo oscuro, el "cover" y el
+           "fixed" son los de base.html. */
+        body {
+            background-image:
+                linear-gradient(rgba(15, 20, 30, 0.35), rgba(15, 20, 30, 0.35)),
+                url("{% static 'juego_app/img/fondo_jugar.jpg' %}");
+        }
+    </style>
+{% endblock %}
+
+{% block clase_barra_pa %} bajo-menu{% endblock %}
+
 {% block content %}
 
-    <h2 class="titulo-inventario">🎒 Inventario</h2>
+    <h2 class="titulo-pagina">Inventario</h2>
 
     {% if objetos %}
 
@@ -85,11 +101,6 @@
     {% endif %}
 
     <style>
-        .titulo-inventario {
-            margin: 0 0 16px 0;
-            font-size: 24px;
-        }
-
         /* --- Pestañas ------------------------------------------------ */
         .pestanas {
             display: flex;
