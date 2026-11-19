@@ -3,6 +3,12 @@
 
 {% block title %}Juego - La Botica{% endblock %}
 
+{% comment %}
+En esta página los PA no van en la cabecera, sino a la derecha de la barra
+del guardado, encima del juego (ver .fila-partida).
+{% endcomment %}
+{% block contador_pa_cabecera %}{% endblock %}
+
 {% block content %}
 
     {% if modo == 'libre' %}
@@ -42,10 +48,16 @@
 
     <!-- Indicador del guardado automático. Es sólo informativo: el jugador no
          tiene que hacer nada para que su progreso se guarde. -->
-    <div class="barra-partida">
-        <span id="estado-partida" class="estado estado-cargando">
-            Cargando tu partida...
-        </span>
+    <!-- Y a su derecha, en la misma línea, los PA y el regalo del día. -->
+    <div class="fila-partida">
+        <div class="barra-partida">
+            <span id="estado-partida" class="estado estado-cargando">
+                Cargando tu partida...
+            </span>
+        </div>
+        <div class="pa-partida">
+            {% include 'juego_app/_contador_pa.html' %}
+        </div>
     </div>
 
     <!-- Contenedor del juego de Ren'Py en el iframe -->
@@ -167,12 +179,43 @@
             margin: 0 0 10px 0;
             font-size: 20px;
         }
-        .barra-partida {
+        /* La barra del guardado y los PA, en una fila del ancho del juego:
+           la barra mide lo que su texto, y los PA se van al extremo
+           derecho. */
+        .fila-partida {
+            display: flex;
+            align-items: center;
+            gap: 14px;
             width: var(--ancho-juego);
             margin: 0 auto 8px auto;
-            padding: 6px 12px;
-            background-color: #3b3b3b;
-            border-radius: 8px;
+        }
+        .pa-partida {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: none;
+        }
+        /* La pastilla, al mismo tamaño que en la portada (.barra-pa). */
+        .pa-partida .pa-caja {
+            gap: 8px;
+            padding: 3px 20px 3px 8px;
+            border-width: 2px;
+            border-radius: 20px;
+            font-size: 17px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+        }
+        .pa-partida .pa-icono { width: 26px; height: 26px; }
+        .pa-partida .pa-etiqueta { font-size: 15px; }
+        .barra-partida {
+            flex: 0 1 auto;
+            min-width: 0;
+            padding: 6px 14px;
+            /* Blanca con el borde rosa de la pastilla de los PA. */
+            background-color: #ffffff;
+            border: 2px solid #ff69b4;
+            border-radius: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
             font-size: 13px;
             text-align: left;
         }
@@ -298,10 +341,11 @@
             vertical-align: middle;
             background-color: currentColor;
         }
-        .estado-cargando  { color: #bdbdbd; }
-        .estado-guardando { color: #ffc107; }
-        .estado-guardado  { color: #4caf50; }
-        .estado-error     { color: #e74c3c; }
+        /* Más oscuros que antes: ahora van sobre blanco. */
+        .estado-cargando  { color: #7a7a7a; }
+        .estado-guardando { color: #b26a00; }
+        .estado-guardado  { color: #2e8b57; }
+        .estado-error     { color: #c62828; }
         .marco-juego {
             /* Exactamente del ancho del juego y centrado: así su borde
                izquierdo ES el del juego, y la pestaña de ajustes se cuelga de

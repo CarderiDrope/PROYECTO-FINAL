@@ -186,8 +186,14 @@
             height: 22px;
         }
         /* El número, en el mismo rosa que los botones de la navegación. */
+        /* El número y "PA" van dentro de .pa-cifra como texto normal y no
+           como piezas sueltas del flex: así se alinean por la línea base de
+           las letras. Con align-items: center se centraban sus cajas, y al
+           ser de tamaños distintos "PA" quedaba más bajo que la cifra. */
+        .pa-cifra { white-space: nowrap; line-height: 1; }
         .pa-saldo { font-weight: bold; color: #ff69b4; }
         .pa-etiqueta {
+            margin-left: 3px;
             font-size: 13px;
             font-weight: bold;
             /* Lavanda oscuro, a juego con el logo. */
@@ -220,9 +226,62 @@
         .pa-caja.editable:hover { background-color: #fde7f1; }
         .pa-recarga {
             text-shadow: 0 1px 3px rgba(10, 30, 70, 0.85);
-            font-size: 11px;
+            font-size: 13px;
+            font-weight: bold;
             color: #6ddf8f;
             white-space: nowrap;
+            /* Sale al recoger el regalo y se desvanece solo. Es una animación
+               y no un setTimeout por lo mismo que el destello del contador. */
+            animation: aviso-regalo 2.6s ease-out forwards;
+        }
+        .pa-recarga[hidden] { display: none; }
+        @keyframes aviso-regalo {
+            0%   { opacity: 0; transform: translateY(4px); }
+            12%  { opacity: 1; transform: translateY(0); }
+            75%  { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /*
+         * El regalo del día, junto al contador. Se menea cada pocos segundos
+         * para que se vea que está ahí esperando a que lo pulsen.
+         */
+        .pa-regalo {
+            display: block;
+            margin: -6px 0;
+            padding: 0;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            line-height: 0;
+            animation: meneo-regalo 3.5s ease-in-out infinite;
+            transform-origin: 50% 85%;
+        }
+        .pa-regalo[hidden] { display: none; }
+        .pa-regalo img {
+            display: block;
+            width: 38px;
+            height: auto;
+            /* Contorno blanco: cuatro sombras duras de 2 px, una por lado,
+               que siguen la silueta del paquete (un border sería cuadrado).
+               La última es la sombra suave de debajo. */
+            filter:
+                drop-shadow(2px 0 0 #fff)
+                drop-shadow(-2px 0 0 #fff)
+                drop-shadow(0 2px 0 #fff)
+                drop-shadow(0 -2px 0 #fff)
+                drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+            transition: transform 0.15s;
+        }
+        .pa-regalo:hover img,
+        .pa-regalo:focus-visible img { transform: scale(1.15); }
+        .pa-regalo:disabled { cursor: progress; opacity: 0.6; }
+        @keyframes meneo-regalo {
+            0%, 70%, 100% { transform: rotate(0); }
+            76% { transform: rotate(-12deg); }
+            82% { transform: rotate(10deg); }
+            88% { transform: rotate(-6deg); }
+            94% { transform: rotate(3deg); }
         }
         /*
          * Ayuda y cerrar sesión: dos iconos blancos, sin texto (un "?" en un
@@ -514,26 +573,10 @@
     <header class="main-header">
         <!-- A la izquierda, el contador de PA (donde antes iba el logo). -->
         <div class="zona-pa">
-            {% if pa %}
-                <!-- Saldo de PA. El title cambia según se pueda pulsar o no,
-                     para que se entienda qué hace al hacer clic. -->
-                <div id="pa-caja"
-                     class="pa-caja{% if pa.sin_puntos %} agotado{% endif %}{% if pa_editable %} editable{% endif %}"
-                     {% if pa_editable %}
-                        title="Pulsa para cambiar el saldo (modo de pruebas)"
-                        role="button" tabindex="0"
-                     {% else %}
-                        title="Puntos de Acción: cada paso de la historia cuesta 1"
-                     {% endif %}>
-                    <img class="pa-icono" alt=""
-                         src="{% static 'juego_app/img/favicon/icono-192.png' %}?v=2">
-                    <span class="pa-saldo" id="pa-saldo">{{ pa.saldo }}</span>
-                    <span class="pa-etiqueta">PA</span>
-                </div>
-                {% if pa_recargado_ahora %}
-                    <span class="pa-recarga">+{{ pa.pa_diarios }} de hoy</span>
-                {% endif %}
-            {% endif %}
+            {# La portada lo saca de aquí y lo pone sobre el banner. #}
+            {% block contador_pa_cabecera %}
+                {% include 'juego_app/_contador_pa.html' %}
+            {% endblock %}
         </div>
         <!-- El texto "La Botica" en el centro de la banda. Lleva a la
              portada. -->
@@ -834,11 +877,16 @@
         }
 
         var EDITABLE = {% if pa_editable %}true{% else %}false{% endif %};
+        var regalo = document.getElementById('pa-regalo');
+        var avisoRegalo = document.getElementById('pa-recarga');
 
         var ultimoPintado = null;
 
         function pintar(datos) {
             var nuevo = datos.saldo;
+            if (regalo && typeof datos.regalo_disponible === 'boolean') {
+                regalo.hidden = !datos.regalo_disponible;
+            }
             if (nuevo === ultimoPintado) {
                 return;   // Nada que repintar: evita destellos falsos.
             }
@@ -934,6 +982,55 @@
                     /* Sin conexión: se deja la cifra como está. */
                 });
             }, 2000);
+        }
+
+        // El regalo del día: los PA diarios entran al pulsarlo, no solos.
+        //
+        // El servidor es quien decide si toca (una vez por día natural), así
+        // que un doble clic o dos pestañas no ingresan dos veces. El testigo
+        // CSRF va escrito por la plantilla porque esta página no siempre
+        // tiene la cookie.
+        function avisarAlJuego(nuevoSaldo) {
+            // El juego del iframe tiene su propia copia del saldo: si estaba
+            // parado a cero, así vuelve a avanzar sin recargar la página.
+            var marco = document.getElementById('game_frame');
+            if (marco && marco.contentWindow) {
+                marco.contentWindow.postMessage({
+                    fuente: 'tfg-pa-cambiado', saldo: nuevoSaldo
+                }, window.location.origin);
+            }
+        }
+
+        if (regalo) {
+            regalo.addEventListener('click', function () {
+                regalo.disabled = true;
+                fetch('/api/pa/regalo/', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    }
+                })
+                .then(function (r) { return r.json(); })
+                .then(function (datos) {
+                    if (!datos.ok) {
+                        return;
+                    }
+                    pintar(datos);
+                    avisarAlJuego(datos.saldo);
+                    if (datos.recogido && avisoRegalo) {
+                        avisoRegalo.textContent = '+' + datos.ingresados + ' PA';
+                        avisoRegalo.hidden = false;
+                    }
+                })
+                .catch(function () {
+                    /* Sin conexión: el regalo sigue ahí para otro intento. */
+                })
+                .then(function () {
+                    regalo.disabled = false;
+                });
+            });
         }
 
         if (!EDITABLE) {

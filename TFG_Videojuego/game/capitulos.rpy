@@ -24,7 +24,9 @@
 
 label capitulo_1:
 
-    scene bg black
+    # Fondo de la bienvenida y el tutorial. Se queda hasta que capi_1 pone
+    # el primer escenario de la historia.
+    scene bg fondo_negro
 
     # Se lee al empezar el capítulo, no una sola vez al arrancar el juego: así
     # basta con volver a entrar para que un cambio en el Perfil se note.

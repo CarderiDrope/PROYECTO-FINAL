@@ -90,6 +90,8 @@ urlpatterns = [
     # PA (Puntos de Acción)
     path('api/pa/estado/', views.estado_puntos, name='estado_puntos'),
     path('api/pa/gastar/', views.gastar_puntos, name='gastar_puntos'),
+    # El regalo de cada día: los PA diarios entran al pulsarlo.
+    path('api/pa/regalo/', views.recoger_regalo, name='recoger_regalo'),
     path('api/pa/establecer/', views.establecer_puntos,
          name='establecer_puntos'),
     # Compensación por tener que rehacer un capítulo que hemos tocado.

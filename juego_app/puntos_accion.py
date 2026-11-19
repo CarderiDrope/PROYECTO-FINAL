@@ -5,8 +5,9 @@ recibe un usuario y devuelve datos, sin tocar peticiones ni plantillas.
 
 Tres reglas, y las tres se cumplen aquí y no en el navegador:
 
-- Se ingresan PA_DIARIOS una vez por día natural, la primera vez que la cuenta
-  se conecta ese día. Recargar la página el mismo día no ingresa nada más.
+- Se pueden recoger PA_DIARIOS una vez por día natural, pulsando el regalo que
+  sale junto al contador. No llegan solos: hasta que no se pulsa, el regalo
+  sigue ahí esperando. Pulsarlo otra vez el mismo día no ingresa nada más.
 - Cada paso de la historia cuesta 1 PA.
 - Con el saldo a cero no se avanza.
 
@@ -22,7 +23,7 @@ from django.utils import timezone
 
 from .models import PuntosAccion
 
-# Cuántos PA se ingresan en cada conexión de un día nuevo.
+# Cuántos PA trae el regalo de cada día.
 PA_DIARIOS = getattr(settings, 'PA_DIARIOS', 1000)
 
 
@@ -42,14 +43,18 @@ def cartera_de(usuario):
     return cartera
 
 
-def asegurar_recarga_diaria(usuario):
-    """Ingresa los PA del día si todavía no se han ingresado. Devuelve (cartera, recargado).
+def regalo_disponible(cartera):
+    """Si hoy todavía no se ha recogido el regalo de PA."""
+    return cartera.ultima_recarga != _dia_de_hoy()
 
-    Es idempotente dentro del mismo día: lo que decide es la fecha guardada en
-    ultima_recarga, no cuántas veces se llame. Por eso se puede llamar en cada
-    página sin miedo, que es justo lo que hace que valga tanto para quien
-    inicia sesión como para quien deja la pestaña abierta y cruza la
-    medianoche.
+
+def recoger_regalo_diario(usuario):
+    """Ingresa los PA del regalo del día, si no se han recogido ya. Devuelve (cartera, recogido).
+
+    Lo llama sólo la ruta del regalo, al pulsarlo. Es idempotente dentro del
+    mismo día: lo que decide es la fecha guardada en ultima_recarga, no
+    cuántas veces se pulse. Un doble clic, o dos pestañas pulsándolo a la vez,
+    ingresan los PA una sola vez.
 
     Los PA se SUMAN a lo que quedara, no sustituyen el saldo: quien termina el
     día con 300 sin gastar amanece con 1300. Si prefieres que cada día empiece
@@ -58,16 +63,15 @@ def asegurar_recarga_diaria(usuario):
     """
     hoy = _dia_de_hoy()
 
-    # Primero se mira sin bloquear nada, que es el caso de casi todas las
-    # visitas: ya se ha recargado hoy y no hay nada que escribir.
+    # Primero se mira sin bloquear nada: si ya se ha recogido hoy, no hay
+    # nada que escribir.
     cartera = cartera_de(usuario)
     if cartera.ultima_recarga == hoy:
         return cartera, False
 
-    # Toca recargar. Se repite la comprobación dentro de la transacción y con
-    # la fila bloqueada: si el jugador abre dos pestañas a la vez, las dos
-    # llegan hasta aquí, pero sólo la primera encuentra la fecha sin poner y
-    # sólo ella ingresa los PA.
+    # Toca ingresar. Se repite la comprobación dentro de la transacción y con
+    # la fila bloqueada: si llegan dos clics a la vez, los dos pasan de aquí,
+    # pero sólo el primero encuentra la fecha sin poner y sólo él ingresa.
     with transaction.atomic():
         cartera = (PuntosAccion.objects
                    .select_for_update()
@@ -159,6 +163,9 @@ def estado(cartera):
         # Con esto, el guion del juego sabe si debe pintar el chivato de
         # diagnóstico en una esquina. Ver PA_EDITABLE en settings.py.
         'editable': getattr(settings, 'PA_EDITABLE', False),
+        # Si el regalo de hoy sigue sin recoger: la cabecera lo enseña o lo
+        # esconde con esto.
+        'regalo_disponible': regalo_disponible(cartera),
         'ultima_recarga': (cartera.ultima_recarga.isoformat()
                            if cartera.ultima_recarga else None),
     }
@@ -171,12 +178,12 @@ def bonificar(usuario, cantidad):
     """Ingresa PA de regalo. Devuelve (cartera, ingresados).
 
     Se usa para compensar al jugador cuando un cambio en el juego le obliga a
-    rehacer un capítulo. Va por la misma puerta que la recarga diaria, con la
+    rehacer un capítulo. Va por la misma puerta que el regalo diario, con la
     fila bloqueada y sumando con F(), para que dos peticiones cruzadas no se
     pisen el saldo.
 
-    No toca ultima_recarga: un regalo no es la recarga del día, y confundirlos
-    dejaría a alguien sin sus PA diarios.
+    No toca ultima_recarga: una compensación no es el regalo del día, y
+    confundirlos dejaría a alguien sin sus PA diarios.
     """
     try:
         cantidad = int(cantidad)

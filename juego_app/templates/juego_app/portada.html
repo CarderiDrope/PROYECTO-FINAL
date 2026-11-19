@@ -3,6 +3,12 @@
 
 {% block title %}Inicio - La Botica{% endblock %}
 
+{% comment %}
+En la portada el contador de PA no va en la cabecera, sino en grande en el
+hueco de encima del banner (.barra-pa).
+{% endcomment %}
+{% block contador_pa_cabecera %}{% endblock %}
+
 {% block content %}
 
     <div class="portada">
@@ -15,6 +21,11 @@
                  transparentes: dan profundidad (ver .onda-capa). -->
             <span class="onda-capa onda-capa-1" aria-hidden="true"></span>
             <span class="onda-capa onda-capa-2" aria-hidden="true"></span>
+
+            <!-- Los PA, en el hueco de encima del banner. -->
+            <div class="barra-pa">
+                {% include 'juego_app/_contador_pa.html' %}
+            </div>
 
             <!-- Banner de capítulos, con flechas para pasar de uno a otro sin
                  salir de la portada. -->
@@ -52,14 +63,9 @@
                             aria-label="Capítulo siguiente">›</button>
                 </div>
 
-                <!-- Un punto por capítulo, para saber cuántos hay y dónde
-                     estás sin tener que recorrerlos. -->
-                <div class="puntos" id="puntos">
-                    {% for capitulo in capitulos %}
-                        <button type="button" class="punto" data-punto
-                                aria-label="Ir al capítulo {{ capitulo.numero }}"></button>
-                    {% endfor %}
-                </div>
+                <!-- Aquí iban los puntos de cada capítulo. Se quitaron, pero
+                     se deja su hueco vacío para que el mosaico no suba. -->
+                <div class="puntos" aria-hidden="true"></div>
             {% endif %}
 
             <!-- Mosaico de accesos: tres baldosas grandes para lo que más se
@@ -140,10 +146,13 @@
                ventana es más estrecha, pero no crece más. */
             flex: 0 1 800px;
             min-width: 0;
-            /* Arriba, 55 px: el banner empieza unos 100 px por debajo de la
-               barra de navegación, como en Eldarya. Ese hueco queda libre
-               para poner encima los PA y lo demás. */
-            padding: 55px 28px 32px 32px;
+            /* Arriba, el hueco de los PA (--hueco): unos 57 px con una
+               ventana de 945 de alto, y en proporción con otras, como el
+               mosaico, para que siga cabiendo sin desplazarse. Así el banner
+               empieza unos 100 px por debajo de la barra de navegación, como
+               en Eldarya. */
+            --hueco: calc(100vh * 57 / 945);
+            padding: var(--hueco) 28px 32px 32px;
         }
         /*
          * El fondo de la zona de botones: una zona blanca pegada al borde
@@ -256,6 +265,43 @@
         .zona > * { position: relative; z-index: 1; }
 
         /*
+         * Los PA, encima del banner, como en Eldarya: su borde de abajo queda
+         * 34 px por encima del banner (de ahí el translateY(-100%), que lo
+         * cuelga de esa línea), y su borde derecho, 30 px hacia dentro del
+         * del banner. Algo más grandes que en la cabecera de las demás
+         * páginas.
+         */
+        .zona > .barra-pa {
+            position: absolute;
+            top: calc(var(--hueco) - 34px);
+            right: calc(28px + 30px);
+            transform: translateY(-100%);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .barra-pa .pa-caja {
+            gap: 8px;
+            padding: 3px 20px 3px 8px;
+            border-width: 2px;
+            border-radius: 20px;
+            font-size: 17px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+        }
+        .barra-pa .pa-icono { width: 26px; height: 26px; }
+        .barra-pa .pa-etiqueta { font-size: 15px; }
+        .barra-pa .pa-regalo img { width: 56px; }
+        /* El aviso del regalo recogido: aquí va sobre blanco, así que verde
+           oscuro y sin la sombra que lleva en la cabecera azul. */
+        .barra-pa .pa-recarga {
+            order: -1;
+            font-size: 14px;
+            font-weight: bold;
+            color: #2e8b57;
+            text-shadow: none;
+        }
+
+        /*
          * Dos capas más de onda por detrás de la principal, como en Eldarya:
          * la misma onda con su blanco, pero más transparentes, desplazadas
          * hacia la izquierda para que asomen, con la onda en otra altura para
@@ -350,7 +396,7 @@
             flex: 1;
             min-width: 0;
             /* Banner bajo: unos 125 px de alto, unos dos tercios de antes. */
-            padding: 10px 14px;
+            padding: 6px 14px;
         }
         .flecha {
             flex-shrink: 0;
@@ -390,7 +436,7 @@
             color: #ff9ed2;
         }
         .diapositiva-titulo {
-            margin: 3px 0 6px 0;
+            margin: 2px 0 4px 0;
             font-size: 20px;
             color: #ffffff;
         }
@@ -419,25 +465,13 @@
             cursor: default;
         }
 
+        /* Hueco vacío donde iban los puntos: lo que medían (9 px) más sus
+           márgenes, para que entre el banner y las baldosas sigan quedando
+           unos 16 px, como en Eldarya. */
         .puntos {
-            display: flex;
-            justify-content: center;
-            gap: 7px;
-            /* Entre el banner y las baldosas quedan unos 23 px, como en
-               Eldarya. */
-            margin: 6px 0 8px 0;
-        }
-        .punto {
-            width: 9px;
             height: 9px;
-            padding: 0;
-            border: none;
-            border-radius: 50%;
-            background-color: rgba(255, 255, 255, 0.28);
-            cursor: pointer;
+            margin: 3px 0 4px 0;
         }
-        .punto.activo { background-color: #ff69b4; }
-        .punto:hover { background-color: #ff9ed2; }
 
         /* --- Mosaico ------------------------------------------------- */
         /*
@@ -466,9 +500,19 @@
          *
          * El banner y los puntos van al mismo ancho que el mosaico, y los
          * tres pegados a la derecha de la zona, como en Eldarya.
+         *
+         * El segundo tope del min() es el que asegura que quepa: el banner
+         * mide siempre lo mismo (unos 125 px) aunque la ventana sea más
+         * baja, así que con ventanas bajas el mosaico tiene que encoger algo
+         * más que en proporción. Sale de: cabecera, barra, márgenes y banner
+         * (unos 320 px, más los 20 px de hueco entre filas) + el hueco de
+         * arriba (0,06 x alto) + el mosaico (0,7 x su ancho) <= alto de la
+         * ventana.
          */
         .zona {
-            --ancho-mosaico: clamp(480px, calc(100vh * 700 / 945), 800px);
+            --ancho-mosaico: clamp(480px,
+                min(calc(100vh * 700 / 945), calc((100vh * 0.94 - 340px) / 0.7)),
+                800px);
         }
         .mosaico,
         .banner,
@@ -481,7 +525,7 @@
         .mosaico {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 34px;   /* 20 px más que antes, para que el mosaico baje más. */
         }
         .fila-baldosas {
             display: flex;
@@ -607,7 +651,6 @@
         }
 
         var diapositivas = banner.querySelectorAll('[data-diapositiva]');
-        var puntos = document.querySelectorAll('[data-punto]');
         var anterior = document.getElementById('flecha-anterior');
         var siguiente = document.getElementById('flecha-siguiente');
 
@@ -664,10 +707,6 @@
                 }, DURACION_FUNDIDO);
             }
 
-            Array.prototype.forEach.call(puntos, function (punto, i) {
-                punto.classList.toggle('activo', i === indice);
-            });
-
             // Las flechas se apagan en los extremos en vez de dar la vuelta:
             // con pocos capítulos, volver del último al primero desorienta más
             // de lo que ayuda.
@@ -680,10 +719,6 @@
         });
         siguiente.addEventListener('click', function () {
             if (actual < diapositivas.length - 1) { mostrar(actual + 1); }
-        });
-
-        Array.prototype.forEach.call(puntos, function (punto, i) {
-            punto.addEventListener('click', function () { mostrar(i); });
         });
 
         // Flechas del teclado, mientras el foco esté dentro del banner.
@@ -724,7 +759,7 @@
          * 2... Al llegar a un extremo da la vuelta, en vez de saltar del
          * último al primero.
          *
-         * - Si el jugador lo mueve a mano (flechas, puntos o teclado), la
+         * - Si el jugador lo mueve a mano (flechas o teclado), la
          *   cuenta vuelve a empezar: no le cambia el capítulo que acaba de
          *   elegir al momento.
          * - Con el ratón encima no pasa: está leyendo o va a pulsar el botón.
@@ -756,15 +791,11 @@
         });
         banner.addEventListener('mouseleave', reiniciarPase);
 
-        // Cualquier cambio a mano reinicia la cuenta. Los puntos están fuera
-        // del banner, así que se escuchan aparte.
+        // Cualquier cambio a mano reinicia la cuenta.
         banner.addEventListener('click', function (evento) {
             if (evento.target.closest('.flecha')) { reiniciarPase(); }
         });
         banner.addEventListener('keydown', reiniciarPase);
-        Array.prototype.forEach.call(puntos, function (punto) {
-            punto.addEventListener('click', reiniciarPase);
-        });
 
         reiniciarPase();
     })();

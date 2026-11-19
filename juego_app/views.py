@@ -33,7 +33,8 @@ from .forms import MAX_REDES, PerfilForm, RedesFormSet
 from .inventario import (entregar_objeto, inventario_en_rejilla,
                          usar_objeto)
 from .inventario import olvidar_desde_capitulo as rebobinar_inventario
-from .puntos_accion import PA_BONIFICACION_REHACER, asegurar_recarga_diaria
+from .puntos_accion import (PA_BONIFICACION_REHACER, PA_DIARIOS, cartera_de,
+                            recoger_regalo_diario)
 from .puntos_accion import bonificar as bonificar_pa
 from .puntos_accion import establecer as establecer_pa
 from .puntos_accion import estado as estado_pa
@@ -1065,8 +1066,7 @@ def _cuenta_correcta(request, cuerpo):
 @never_cache
 def estado_puntos(request):
     """Saldo actual. El juego lo pide al arrancar, antes del primer clic."""
-    cartera, _ = asegurar_recarga_diaria(request.user)
-    return JsonResponse(estado_pa(cartera))
+    return JsonResponse(estado_pa(cartera_de(request.user)))
 
 
 @login_requerido_api
@@ -1109,16 +1109,26 @@ def gastar_puntos(request):
     # conseguir es no pagar por un capítulo que ya se pagó.
     if (_modo_pedido(cuerpo.get('modo')) == MODO_LIBRE
             and PartidaLibre.objects.filter(usuario=request.user).exists()):
-        cartera, _ = asegurar_recarga_diaria(request.user)
+        cartera = cartera_de(request.user)
         return JsonResponse({**estado_pa(cartera), 'gastados': 0,
                              'modo': MODO_LIBRE})
 
-    # Por si la pestaña ha cruzado la medianoche con el juego abierto: así los
-    # PA del día nuevo entran sin tener que recargar la página.
-    asegurar_recarga_diaria(request.user)
-
     cartera, gastados = gastar_pa(request.user, cuerpo.get('cantidad', 1))
     return JsonResponse({**estado_pa(cartera), 'gastados': gastados})
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def recoger_regalo(request):
+    """Ingresa los PA del día al pulsar el regalo de junto al contador.
+
+    Sólo una vez por día natural: si ya se recogió, contesta con el saldo de
+    siempre y recogido=False, sin error, porque un doble clic no es un fallo.
+    """
+    cartera, recogido = recoger_regalo_diario(request.user)
+    return JsonResponse({**estado_pa(cartera), 'recogido': recogido,
+                         'ingresados': PA_DIARIOS if recogido else 0})
 
 
 @login_requerido_api
@@ -1277,7 +1287,7 @@ def bonificacion_rehacer(request):
         # Ya se pagó en su momento. No es un error: el juego pide la
         # compensación cada vez que arranca sin poder continuar, y eso puede
         # pasar varias veces seguidas mientras el jugador rehace el capítulo.
-        cartera, _ = asegurar_recarga_diaria(request.user)
+        cartera = cartera_de(request.user)
         return JsonResponse({**estado_pa(cartera),
                              'concedida': False, 'puntos': 0})
 

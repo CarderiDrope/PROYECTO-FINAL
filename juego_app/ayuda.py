@@ -30,10 +30,11 @@ SECCIONES = [
             {
                 'pregunta': '¿Cómo consigo PA?',
                 'respuesta':
-                    'Gratis, por conectarte. La primera vez que entras en la '
-                    'web cada día se te ingresan 1000 PA de golpe.\n\n'
-                    'Sólo cuenta la primera visita del día: recargar la '
-                    'página no da más. Y lo que no gastes no se pierde, se '
+                    'Gratis, cada día. Junto al contador de PA aparece un '
+                    'regalo: púlsalo y se te ingresan 1000 PA de golpe.\n\n'
+                    'Sólo hay un regalo por día: después de recogerlo '
+                    'desaparece hasta el día siguiente. Si no lo pulsas, te '
+                    'sigue esperando. Y lo que no gastes no se pierde, se '
                     'suma a lo del día siguiente.',
             },
             {
@@ -54,8 +55,8 @@ SECCIONES = [
                     'El juego deja de responder y aparece un aviso '
                     'explicándolo. No pierdes nada: tu partida queda guardada '
                     'donde estabas.\n\n'
-                    'Vuelve mañana y con la primera conexión recibirás tus PA '
-                    'del día.',
+                    'Vuelve mañana y recoge el regalo de PA del día, junto al '
+                    'contador.',
             },
             {
                 'pregunta': '¿Por qué me han aparecido 500 PA de golpe?',

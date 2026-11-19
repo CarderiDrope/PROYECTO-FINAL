@@ -6,7 +6,7 @@ from django.conf import settings
 from django.contrib.staticfiles import finders
 
 from .models import PerfilUsuario
-from .puntos_accion import asegurar_recarga_diaria, estado
+from .puntos_accion import cartera_de, estado
 
 # Ficheros del juego a los que se les pone ?v= para que el navegador no sirva
 # una copia vieja. Son los cuatro que cambian al trabajar:
@@ -83,24 +83,17 @@ def _version():
 def puntos_accion(request):
     """Mete el saldo de PA en el contexto de cualquier página.
 
-    Aquí es también donde se hace la recarga diaria, y no en una señal de
-    inicio de sesión, por un motivo práctico: la sesión de Django dura días,
-    así que quien no cierra sesión no vuelve a "iniciarla" nunca y no le
-    tocarían PA jamás. Conectarse a la web es abrir una página, y eso es
-    exactamente lo que pasa por aquí.
-
-    Es barato: una consulta por página, y escribe como mucho una vez al día.
+    Sólo lo enseña: los PA del día ya no entran solos al abrir una página,
+    sino al pulsar el regalo que sale junto al contador (ver la vista
+    recoger_regalo). Aquí sólo se mira si ese regalo sigue pendiente.
     """
     if not request.user.is_authenticated:
         return {'version_estaticos': _version()}
 
-    cartera, recargado = asegurar_recarga_diaria(request.user)
+    cartera = cartera_de(request.user)
 
     return {
         'pa': estado(cartera),
-        # "recargado" sólo es cierto en la primera página del día: es lo que
-        # usa la cabecera para enseñar el aviso de los PA recién ingresados.
-        'pa_recargado_ahora': recargado,
         'pa_editable': getattr(settings, 'PA_EDITABLE', False),
         'version_estaticos': _version(),
     }
@@ -114,8 +107,7 @@ def perfil_jugador(request):
     a su dueño le apetece, y es el que debe verse por la web.
 
     Va en su propio context processor, y no metido en el de los PA, porque son
-    dos cosas sin relación: el de los PA además ingresa la recarga diaria, y
-    mezclar ahí una consulta de perfiles sólo haría más difícil de entender qué
+    dos cosas sin relación, y mezclar ahí una consulta de perfiles sólo haría más difícil de entender qué
     hace cada uno.
 
     Se consulta sólo la columna que hace falta, y no se crea la ficha si no

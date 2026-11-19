@@ -94,6 +94,9 @@ image bg paisaje_ext2 = "paisaje_ext2.jpg"
 image bg ciudad = "city.jpg"
 image bg tienda_interior = "tienda_interior.jpg"
 image bg dormitorio = "bedroom.jpg"
+# El fondo del principio del capítulo 1: la bienvenida y el tutorial (o la
+# pregunta de si saltarlo), hasta que empieza la historia en capi_1.
+image bg fondo_negro = "fondoNegro.png"
 
 #personajes:
 # Cochero.png mide 1000x1400 y la pantalla 1080 de alto: sin reducirla se

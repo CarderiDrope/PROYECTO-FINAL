@@ -1547,6 +1547,7 @@ class RepeticionLibreTests(TestCase):
 
     def test_la_partida_normal_sigue_pagando(self):
         """Lo de al lado no cambia: fuera de la relectura se cobra igual."""
+        self.client.post(reverse('recoger_regalo'))
         antes = self.saldo()
 
         self.gastar_pa(3)
@@ -1561,6 +1562,7 @@ class RepeticionLibreTests(TestCase):
         entonces lo único que se consigue es no pagar dos veces por lo mismo.
         """
         self.assertFalse(PartidaLibre.objects.filter(usuario=self.ana).exists())
+        self.client.post(reverse('recoger_regalo'))
         antes = self.saldo()
 
         self.gastar_pa(10, modo='libre')
@@ -1569,11 +1571,6 @@ class RepeticionLibreTests(TestCase):
 
     def test_releer_con_cero_pa_sigue_siendo_posible(self):
         """Quedarse sin PA no puede impedir releer algo ya pagado."""
-        # Primero se consulta, para que entre la recarga del dia: poner el
-        # saldo a mano no marca el dia como recargado, asi que si se hiciera
-        # al reves la siguiente consulta ingresaria los PA de hoy y el saldo
-        # dejaria de ser cero.
-        self.saldo()
         self.client.post(reverse('establecer_puntos'),
                          data=json.dumps({'saldo': 0}),
                          content_type='application/json')
@@ -1593,12 +1590,12 @@ class RepeticionLibreTests(TestCase):
         self.assertIn('no gasta PA', html)
 
 
-class RecargaDiariaTests(TestCase):
-    """Los PA que se ingresan al conectarse cada dia.
+class RegaloDiarioTests(TestCase):
+    """Los PA de cada dia, que se recogen pulsando el regalo del contador.
 
-    La regla tiene tres partes y las tres importan: se ingresan la PRIMERA vez
-    que la cuenta se conecta cada dia, no se vuelven a ingresar ese mismo dia
-    por mucho que se recargue la pagina, y lo que no se gasta se acumula.
+    La regla: abrir la web no ingresa nada; pulsar el regalo ingresa
+    PA_DIARIOS una vez por dia natural, por mucho que se pulse; al dia
+    siguiente vuelve a aparecer, y lo que no se gasta se acumula.
     """
 
     def setUp(self):
@@ -1609,67 +1606,106 @@ class RecargaDiariaTests(TestCase):
         return PuntosAccion.objects.get(usuario=self.ana)
 
     def visitar(self):
-        """Abrir cualquier pagina de la web, que es lo que dispara la recarga."""
         return self.client.get(reverse('portada'))
 
+    def recoger(self):
+        return self.client.post(reverse('recoger_regalo'))
+
     def retrasar_un_dia(self):
-        """Deja la cuenta como si la ultima conexion hubiera sido ayer."""
+        """Deja la cuenta como si el ultimo regalo se hubiera recogido ayer."""
         ayer = timezone.localdate() - datetime.timedelta(days=1)
         PuntosAccion.objects.filter(usuario=self.ana).update(ultima_recarga=ayer)
 
-    # -- el ingreso ------------------------------------------------------ #
+    # -- el regalo ------------------------------------------------------- #
 
-    def test_la_primera_visita_del_dia_ingresa_los_pa(self):
-        self.assertFalse(PuntosAccion.objects.filter(usuario=self.ana).exists())
-
+    def test_entrar_en_la_web_no_ingresa_nada(self):
         self.visitar()
+        self.client.get(reverse('inventario'))
 
+        self.assertEqual(self.cartera().saldo, 0)
+        self.assertIsNone(self.cartera().ultima_recarga)
+
+    def test_el_regalo_sale_mientras_no_se_recoge(self):
+        for _ in range(2):
+            html = self.visitar().content.decode('utf-8')
+            self.assertIn('id="pa-regalo"', html)
+            self.assertNotRegex(html, r'id="pa-regalo"[^>]*hidden')
+
+    def test_pulsar_el_regalo_ingresa_los_pa(self):
+        datos = self.recoger().json()
+
+        self.assertTrue(datos['recogido'])
+        self.assertEqual(datos['ingresados'], PA_DIARIOS)
+        self.assertEqual(datos['saldo'], PA_DIARIOS)
+        self.assertFalse(datos['regalo_disponible'])
         cartera = self.cartera()
         self.assertEqual(cartera.saldo, PA_DIARIOS)
         self.assertEqual(cartera.ultima_recarga, timezone.localdate())
 
-    def test_recargar_la_pagina_no_ingresa_mas(self):
-        self.visitar()
+    def test_pulsarlo_otra_vez_no_ingresa_mas(self):
+        self.recoger()
 
-        for _ in range(5):
-            self.visitar()
+        for _ in range(3):
+            datos = self.recoger().json()
+            self.assertFalse(datos['recogido'])
+            self.assertEqual(datos['ingresados'], 0)
 
         self.assertEqual(self.cartera().saldo, PA_DIARIOS)
         self.assertEqual(self.cartera().total_recargado, PA_DIARIOS)
 
-    def test_al_dia_siguiente_vuelve_a_ingresar(self):
-        self.visitar()
+    def test_una_vez_recogido_se_esconde(self):
+        self.recoger()
+
+        html = self.visitar().content.decode('utf-8')
+
+        self.assertRegex(html, r'id="pa-regalo"[^>]*hidden')
+
+    def test_al_dia_siguiente_vuelve_a_salir(self):
+        self.recoger()
         self.retrasar_un_dia()
 
-        self.visitar()
+        html = self.visitar().content.decode('utf-8')
+        self.assertNotRegex(html, r'id="pa-regalo"[^>]*hidden')
+        self.assertEqual(self.cartera().saldo, PA_DIARIOS)   # aun no
 
+        self.recoger()
         self.assertEqual(self.cartera().saldo, PA_DIARIOS * 2)
         self.assertEqual(self.cartera().total_recargado, PA_DIARIOS * 2)
 
     def test_lo_que_sobra_se_acumula(self):
         """Quien termina el dia con PA de sobra amanece con mas, no con menos."""
-        self.visitar()
+        self.recoger()
         gastar(self.ana, 700)
-        self.assertEqual(self.cartera().saldo, PA_DIARIOS - 700)
-
         self.retrasar_un_dia()
-        self.visitar()
+
+        self.recoger()
 
         self.assertEqual(self.cartera().saldo, PA_DIARIOS - 700 + PA_DIARIOS)
 
-    def test_visitar_cualquier_seccion_vale(self):
-        """No hace falta pasar por la portada: la recarga va en todas."""
-        self.client.get(reverse('inventario'))
+    def test_el_estado_dice_si_hay_regalo(self):
+        url = reverse('estado_puntos')
+        self.assertTrue(self.client.get(url).json()['regalo_disponible'])
+        self.recoger()
+        self.assertFalse(self.client.get(url).json()['regalo_disponible'])
 
-        self.assertEqual(self.cartera().saldo, PA_DIARIOS)
+    def test_solo_se_recoge_por_post(self):
+        self.assertEqual(self.client.get(reverse('recoger_regalo')).status_code, 405)
+        self.assertFalse(PuntosAccion.objects.filter(saldo__gt=0).exists())
 
-    def test_a_quien_no_entra_no_se_le_ingresa_nada(self):
-        """La recarga es por conectarse, no por que pase el tiempo."""
+    def test_sin_sesion_no_hay_regalo(self):
+        self.client.logout()
+
+        self.assertNotEqual(self.recoger().status_code, 200)
+        self.assertEqual(PuntosAccion.objects.filter(saldo__gt=0).count(), 0)
+
+    def test_a_quien_no_lo_pulsa_no_se_le_ingresa_nada(self):
         bruno = User.objects.create_user('bruno', password='clave-de-prueba')
 
-        self.visitar()   # entra Ana, no Bruno
+        self.recoger()   # lo pulsa Ana, no Bruno
 
-        self.assertFalse(PuntosAccion.objects.filter(usuario=bruno).exists())
+        self.assertFalse(PuntosAccion.objects.filter(usuario=bruno, saldo__gt=0).exists())
+
+    # -- la cabecera ----------------------------------------------------- #
 
     def test_el_nombre_del_saludo_lleva_al_perfil(self):
         """Pulsar el nombre de la cabecera abre el perfil.
@@ -1689,30 +1725,24 @@ class RecargaDiariaTests(TestCase):
             self.assertIn('class="enlace-perfil"', html, nombre)
 
     def test_la_cabecera_ensena_el_saldo(self):
+        self.recoger()
+
         html = self.visitar().content.decode('utf-8')
 
         self.assertIn('id="pa-saldo">%d<' % PA_DIARIOS, html)
 
-    def test_el_aviso_del_ingreso_sale_solo_la_primera_vez(self):
-        primera = self.visitar().content.decode('utf-8')
-        segunda = self.visitar().content.decode('utf-8')
+    # -- lo que NO cuenta como recogerlo --------------------------------- #
 
-        self.assertIn('de hoy', primera)
-        self.assertNotIn('de hoy', segunda)
+    def test_poner_el_saldo_a_mano_no_recoge_el_regalo(self):
+        """El modo de pruebas no debe falsear el regalo.
 
-    # -- lo que NO cuenta como conectarse -------------------------------- #
-
-    def test_poner_el_saldo_a_mano_no_marca_el_dia_como_recargado(self):
-        """El modo de pruebas no debe falsear la recarga.
-
-        Si escribir un saldo contase como "ya se ha recargado hoy", una prueba
-        dejaria a la cuenta sin su ingreso del dia. Y al reves: la recarga
-        posterior se suma a lo que se haya escrito, no lo sustituye.
+        Escribir un saldo no gasta el regalo del dia, y recogerlo despues se
+        suma a lo escrito, no lo sustituye.
         """
         establecer(self.ana, 5)
         self.assertIsNone(self.cartera().ultima_recarga)
 
-        self.visitar()
+        self.recoger()
 
         self.assertEqual(self.cartera().saldo, 5 + PA_DIARIOS)
 
@@ -1734,9 +1764,9 @@ class BonificacionRehacerTests(TestCase):
         # vez de crearlos: crearlos otra vez choca con el numero unico.
         self.cap1 = Capitulo.objects.get(numero=1)
         self.cap2 = Capitulo.objects.get(numero=2)
-        # Visitar una pagina deja la cartera creada y con la recarga del dia ya
-        # hecha, que es el estado normal de una cuenta que esta jugando.
-        self.client.get(reverse('portada'))
+        # Con el regalo del dia ya recogido, que es el estado normal de una
+        # cuenta que esta jugando.
+        self.client.post(reverse('recoger_regalo'))
 
     def saldo(self):
         return PuntosAccion.objects.get(usuario=self.ana).saldo

@@ -1,0 +1,37 @@
+{% load static %}
+{% comment %}
+El contador de PA. Lo pinta la cabecera (base.html) en todas las páginas,
+salvo en la portada, que lo pone en grande sobre el banner. Sólo puede haber
+uno por página: el JS de base.html lo busca por id (también al regalo).
+{% endcomment %}
+{% if pa %}
+    {% comment %}
+    El regalo del día, a la izquierda del contador. Los PA diarios ya no
+    entran solos: entran al pulsar esto (lo hace el JS de base.html). Se pinta siempre, escondido si hoy ya
+    se recogió, para que el JS lo pueda volver a sacar si la pestaña cruza la
+    medianoche abierta.
+    {% endcomment %}
+    <button type="button" id="pa-regalo" class="pa-regalo"
+            title="Recoge tus {{ pa.pa_diarios }} PA de hoy"
+            aria-label="Recoger los {{ pa.pa_diarios }} PA de hoy"
+            {% if not pa.regalo_disponible %}hidden{% endif %}>
+        <img src="{% static 'juego_app/img/regalo.png' %}" alt="">
+    </button>
+    <!-- Saldo de PA. El title cambia según se pueda pulsar o no,
+         para que se entienda qué hace al hacer clic. -->
+    <div id="pa-caja"
+         class="pa-caja{% if pa.sin_puntos %} agotado{% endif %}{% if pa_editable %} editable{% endif %}"
+         {% if pa_editable %}
+            title="Pulsa para cambiar el saldo (modo de pruebas)"
+            role="button" tabindex="0"
+         {% else %}
+            title="Puntos de Acción: cada paso de la historia cuesta 1"
+         {% endif %}>
+        <img class="pa-icono" alt=""
+             src="{% static 'juego_app/img/favicon/icono-192.png' %}?v=2">
+        {# Juntos como texto normal: así el número y "PA" comparten línea base. #}
+        <span class="pa-cifra"><span class="pa-saldo" id="pa-saldo">{{ pa.saldo }}</span> <span class="pa-etiqueta">PA</span></span>
+    </div>
+    {# El "+1000" que aparece un momento al recogerlo. #}
+    <span class="pa-recarga" id="pa-recarga" hidden></span>
+{% endif %}
