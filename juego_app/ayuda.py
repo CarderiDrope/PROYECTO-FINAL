@@ -235,7 +235,8 @@ SECCIONES = [
                     'Porque hacen cosas distintas. El de la cuenta es con el '
                     'que inicias sesión y no cambia nunca: es tu llave.\n\n'
                     'El de tu perfil es con el que te ve la web, y lo cambias '
-                    'cuando quieras desde Perfil. Es el que aparece en el '
+                    'cuando quieras en Perfil, pulsando sobre él. Es el que '
+                    'aparece en el '
                     'saludo de arriba y el que usa el juego para dirigirse a '
                     'ti. Si lo dejas vacío, se usa el de la cuenta.',
             },
@@ -243,8 +244,9 @@ SECCIONES = [
                 'pregunta': '¿Para qué sirve poner mi cumpleaños?',
                 'respuesta':
                     'Para calcular tu signo del zodiaco, que aparece en tu '
-                    'ficha. Elige el día en el calendario y el signo sale '
-                    'solo, sin guardar siquiera.\n\n'
+                    'ficha. En Perfil, pulsa «Pon tu cumpleaños», elige el '
+                    'día en el calendario y el signo sale solo a su derecha. '
+                    'Se guarda con Intro o con el ✓.\n\n'
                     'No se usa para nada más.',
             },
             {
@@ -254,7 +256,8 @@ SECCIONES = [
                     'así que no hace falta que la prepares antes. Admite JPG, '
                     'PNG, WEBP y GIF, hasta 5 MB.\n\n'
                     'Se guarda una única foto por cuenta: al subir otra '
-                    'sustituye a la anterior. Puedes quitarla cuando quieras.',
+                    'sustituye a la anterior. Se cambia con el lápiz que hay '
+                    'junto a la foto, y se quita con la papelera.',
             },
             {
                 'pregunta': 'He cambiado mi nombre y el juego sigue con el viejo',

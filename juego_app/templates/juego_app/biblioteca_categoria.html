@@ -69,7 +69,7 @@
             <aside class="archivo-ficha" id="archivo-ficha">
                 <!-- Empieza con una indicación en vez de en blanco. -->
                 <div class="archivo-ficha-vacia" id="archivo-ficha-vacia">
-                    <p>Pulsa una carta para leer lo que dice.</p>
+                    <p>Pulsa un documento para ver lo que dice.</p>
                 </div>
                 {% for entrada in entradas %}
                     <article class="archivo-ficha-contenido" data-ficha="{{ forloop.counter }}" hidden>
@@ -368,6 +368,36 @@
         @media (max-width: 560px) {
             .archivos-rejilla { grid-template-columns: repeat(4, 64px); }
             .archivo-casilla { width: 64px; height: 64px; }
+        }
+
+        /* --- Modo diurno (se elige en el Perfil) -------------------- */
+        html[data-modo="dia"] .ficha,
+        html[data-modo="dia"] .archivo-ficha,
+        html[data-modo="dia"] .apartado-vacio,
+        html[data-modo="dia"] .archivo-casilla {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.97) 0%, rgba(244, 240, 253, 0.97) 100%);
+        }
+        html[data-modo="dia"] .ficha-nombre,
+        html[data-modo="dia"] .archivo-ficha-nombre,
+        html[data-modo="dia"] .ficha-descripcion,
+        html[data-modo="dia"] .archivo-ficha-descripcion { color: #13254d; }
+        html[data-modo="dia"] .ficha-descripcion b,
+        html[data-modo="dia"] .archivo-ficha-descripcion b { color: #d6157a; }
+        html[data-modo="dia"] .archivo-ficha-capitulo { color: #d6157a; }
+        html[data-modo="dia"] .archivo-ficha-vacia,
+        html[data-modo="dia"] .vacio-mensaje { color: #4a5b80; }
+        html[data-modo="dia"] .archivo-casilla.elegida {
+            background: linear-gradient(150deg, #ffe6f3, #f5dcff);
+        }
+        /* Las casillas vacías se quedan grises también de día: son las
+           mismas que de noche (hay que repetirlas aquí porque la regla de
+           arriba las pondría blancas). */
+        html[data-modo="dia"] .archivo-casilla.archivo-hueco {
+            background: linear-gradient(150deg,
+                rgba(70, 78, 96, 0.85), rgba(52, 58, 74, 0.85));
+            border-color: rgba(178, 160, 210, 0.55);
+            color: rgba(220, 224, 236, 0.6);
         }
 
         /* --- Apartado sin nada descubierto --------------------------- */

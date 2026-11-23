@@ -20,7 +20,7 @@ NOMBRE_VISIBLE_VALIDO = re.compile(r"^[\w \-.'·]+$", re.UNICODE)
 # Nadie vivo nació antes de esto; sirve para cazar un año mal tecleado.
 ANO_MINIMO = 1900
 
-MAX_REDES = 8
+MAX_REDES = 5
 
 # --------------------------------------------------------------------------- #
 # Foto de perfil

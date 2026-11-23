@@ -319,6 +319,42 @@
         }
         .boton-jugar:hover { background-color: #ff1493; }
 
+        /* --- Modo diurno (se elige en el Perfil) --------------------
+           Lo mismo, con los colores dados la vuelta: blanco que se va a un
+           lavanda casi blanco, y los textos en azul marino. */
+        html[data-modo="dia"] .pestana {
+            background-color: #ffffff;
+            color: #13254d;
+        }
+        html[data-modo="dia"] .pestana:hover { background-color: #f4f0fd; color: #13254d; }
+        html[data-modo="dia"] .pestana.activa { background-color: #ff69b4; color: #ffffff; }
+        html[data-modo="dia"] .cuenta { background-color: rgba(19, 37, 77, 0.12); }
+        html[data-modo="dia"] .pestana.activa .cuenta { background-color: rgba(0, 0, 0, 0.2); }
+        html[data-modo="dia"] .casilla {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.97) 0%, rgba(244, 240, 253, 0.97) 100%);
+        }
+        html[data-modo="dia"] .casilla.elegida {
+            background: linear-gradient(150deg, #ffe6f3, #f5dcff);
+        }
+        html[data-modo="dia"] .casilla.casilla-hueco {
+            background: linear-gradient(150deg, #eef0f5, #e2e5ee);
+            border-color: rgba(120, 110, 160, 0.45);
+            color: #9aa3b8;
+        }
+        html[data-modo="dia"] .ficha,
+        html[data-modo="dia"] .inventario-vacio {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.97) 0%, rgba(244, 240, 253, 0.97) 100%);
+        }
+        html[data-modo="dia"] .ficha-nombre,
+        html[data-modo="dia"] .vacio-mensaje { color: #13254d; }
+        html[data-modo="dia"] .ficha-estado { color: #d6157a; }
+        html[data-modo="dia"] .ficha-capitulo,
+        html[data-modo="dia"] .ficha-vacia,
+        html[data-modo="dia"] .vacio-pie { color: #4a5b80; }
+        html[data-modo="dia"] .ficha-descripcion { color: #13254d; }
+
         /* En pantallas estrechas la ficha se va debajo de la rejilla. */
         @media (max-width: 900px) {
             .inventario { flex-direction: column; align-items: center; }

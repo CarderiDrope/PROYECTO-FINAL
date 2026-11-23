@@ -120,9 +120,14 @@
         }
         .tarjeta-capitulo {
             background-color: #3b3b3b;
-            border-radius: 8px;
-            padding: 18px;
-            width: 260px;
+            /* Del mismo tamaño que los recuadros de la biblioteca: 300 x 194
+               (con relleno incluido). Si un capítulo trae dos botones y no
+               cabe, crece hacia abajo en vez de cortarse. */
+            box-sizing: border-box;
+            width: 300px;
+            min-height: 194px;
+            border-radius: 10px;
+            padding: 20px;
             display: flex;
             flex-direction: column;
             text-align: center;
