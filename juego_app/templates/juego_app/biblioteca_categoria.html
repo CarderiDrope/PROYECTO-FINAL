@@ -39,47 +39,55 @@
 
         {% if apartado.slug == 'archivos' %}
         {% comment %}
-        Archivos: una ventana con un icono de carta por documento. Al pulsar
-        uno se abre a su derecha un panel con lo que dice (nombre,
-        descripción y capítulo). Las fichas están ya en la página, escondidas:
-        el JS de abajo sólo enseña la que toca.
+        Archivos, con el mismo diseño que el inventario: a la izquierda una
+        rejilla de casillas cuadradas, una por documento, con un sobre; a la
+        derecha la ficha del que esté elegido (nombre, capítulo y lo que
+        dice). Las fichas ya están en la página, escondidas: el JS de abajo
+        sólo enseña la que toca.
         {% endcomment %}
-        <div class="escritorio-archivos">
-            <section class="ventana-archivos" aria-label="Archivos encontrados">
-                <div class="ventana-barra">
-                    <span class="ventana-puntos" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span class="ventana-titulo">Archivos</span>
-                </div>
-                <div class="ventana-iconos">
-                    {% for entrada in entradas %}
-                        <button type="button" class="icono-archivo"
-                                data-archivo="{{ forloop.counter }}"
-                                aria-controls="panel-archivo" aria-pressed="false">
-                            <svg class="icono-carta" viewBox="0 0 64 48" aria-hidden="true">
+        <div class="archivos">
+            <div class="archivos-rejilla">
+                {% for entrada in entradas %}
+                    <button type="button" class="archivo-casilla"
+                            data-archivo="{{ forloop.counter }}"
+                            title="{{ entrada.nombre }}" aria-pressed="false">
+                            <svg class="archivo-carta" viewBox="0 0 64 48" aria-hidden="true">
                                 <rect x="2" y="4" width="60" height="40" rx="4"
                                       fill="#fff7ea" stroke="#6a00e6" stroke-width="3"/>
                                 <path d="M4 7 L32 28 L60 7" fill="none"
                                       stroke="#6a00e6" stroke-width="3" stroke-linejoin="round"/>
                                 <circle cx="32" cy="29" r="5" fill="#d6157a"/>
                             </svg>
-                            <span class="icono-nombre">{{ entrada.nombre }}</span>
-                        </button>
-                    {% endfor %}
-                </div>
-            </section>
+                    </button>
+                {% endfor %}
+                {# Las casillas que quedan, vacías: aún no hay más archivos. #}
+                {% for hueco in huecos %}
+                    <span class="archivo-casilla archivo-hueco" aria-hidden="true">?</span>
+                {% endfor %}
+            </div>
 
-            <aside class="panel-archivo" id="panel-archivo" hidden>
-                <button type="button" class="panel-cerrar" aria-label="Cerrar">&times;</button>
+            <aside class="archivo-ficha" id="archivo-ficha">
+                <!-- Empieza con una indicación en vez de en blanco. -->
+                <div class="archivo-ficha-vacia" id="archivo-ficha-vacia">
+                    <p>Pulsa una carta para leer lo que dice.</p>
+                </div>
                 {% for entrada in entradas %}
-                    <article class="panel-ficha" data-ficha="{{ forloop.counter }}" hidden>
-                        <h3 class="ficha-nombre">{{ entrada.nombre }}</h3>
-                        <p class="ficha-descripcion">
+                    <article class="archivo-ficha-contenido" data-ficha="{{ forloop.counter }}" hidden>
+                        <svg class="archivo-ficha-carta" viewBox="0 0 64 48" aria-hidden="true">
+                                <rect x="2" y="4" width="60" height="40" rx="4"
+                                      fill="#fff7ea" stroke="#6a00e6" stroke-width="3"/>
+                                <path d="M4 7 L32 28 L60 7" fill="none"
+                                      stroke="#6a00e6" stroke-width="3" stroke-linejoin="round"/>
+                                <circle cx="32" cy="29" r="5" fill="#d6157a"/>
+                            </svg>
+                        <h3 class="archivo-ficha-nombre">{{ entrada.nombre }}</h3>
+                        <p class="archivo-ficha-capitulo">
+                            Capítulo {{ entrada.capitulo_numero }}: {{ entrada.capitulo_titulo }}
+                        </p>
+                        <p class="archivo-ficha-descripcion">
                             {# Ya viene escapada y con las negritas puestas: ver _descripcion_en_html en biblioteca.py. #}
                             {{ entrada.descripcion_html }}
                         </p>
-                        <span class="ficha-capitulo">
-                            Capítulo {{ entrada.capitulo_numero }}: {{ entrada.capitulo_titulo }}
-                        </span>
                     </article>
                 {% endfor %}
             </aside>
@@ -88,32 +96,26 @@
         <script>
         (function () {
             'use strict';
-            var panel = document.getElementById('panel-archivo');
-            var iconos = document.querySelectorAll('.icono-archivo');
-            var fichas = panel.querySelectorAll('[data-ficha]');
-            var abierto = null;
+            var casillas = document.querySelectorAll('.archivo-casilla');
+            var fichas = document.querySelectorAll('.archivo-ficha-contenido');
+            var vacia = document.getElementById('archivo-ficha-vacia');
 
-            function mostrar(numero) {
-                // Pulsar el que ya está abierto lo cierra.
-                abierto = (numero === abierto) ? null : numero;
-                panel.hidden = (abierto === null);
+            function elegir(numero) {
+                vacia.hidden = true;
                 Array.prototype.forEach.call(fichas, function (ficha) {
-                    ficha.hidden = (ficha.getAttribute('data-ficha') !== abierto);
+                    ficha.hidden = (ficha.getAttribute('data-ficha') !== numero);
                 });
-                Array.prototype.forEach.call(iconos, function (icono) {
-                    var activo = icono.getAttribute('data-archivo') === abierto;
-                    icono.classList.toggle('activo', activo);
-                    icono.setAttribute('aria-pressed', activo ? 'true' : 'false');
+                Array.prototype.forEach.call(casillas, function (casilla) {
+                    var elegida = casilla.getAttribute('data-archivo') === numero;
+                    casilla.classList.toggle('elegida', elegida);
+                    casilla.setAttribute('aria-pressed', elegida ? 'true' : 'false');
                 });
             }
 
-            Array.prototype.forEach.call(iconos, function (icono) {
-                icono.addEventListener('click', function () {
-                    mostrar(icono.getAttribute('data-archivo'));
+            Array.prototype.forEach.call(casillas, function (casilla) {
+                casilla.addEventListener('click', function () {
+                    elegir(casilla.getAttribute('data-archivo'));
                 });
-            });
-            panel.querySelector('.panel-cerrar').addEventListener('click', function () {
-                mostrar(abierto);
             });
         })();
         </script>
@@ -240,121 +242,132 @@
             .ficha-imagen { flex-basis: auto; width: 100%; height: 160px; }
         }
 
-        /* --- Archivos: ventana con cartas y panel lateral ------------ */
-        .escritorio-archivos {
+        /* --- Archivos: como el inventario ----------------------------- */
+        /* La cuadrícula de 5 x 5 a la izquierda y la ficha al otro
+           extremo, a la derecha. */
+        .archivos {
             display: flex;
             align-items: flex-start;
-            justify-content: center;
-            gap: 20px;
-            max-width: 960px;
+            justify-content: space-between;
+            gap: 24px;
+            max-width: 900px;
             margin: 0 auto;
             text-align: left;
         }
-        /* La ventana, con su barra de título y los tres puntos de las
-           ventanas de escritorio. Mismo azul marino que el resto de fichas. */
-        .ventana-archivos {
-            flex: 0 1 460px;
-            border-radius: 10px;
-            overflow: hidden;
-            background: linear-gradient(180deg,
-                rgba(13, 31, 74, 0.92) 0%, rgba(21, 59, 99, 0.92) 100%);
+        .archivos-rejilla {
+            flex: 0 0 auto;
+            display: grid;
+            grid-template-columns: repeat(5, 84px);
+            gap: 12px;
+        }
+        /* La casilla: cuadrada, con el sobre como único contenido. Azul
+           marino con borde lila; rosa al pasar por encima o al elegirla. */
+        .archivo-casilla {
+            width: 84px;
+            height: 84px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            background: linear-gradient(150deg,
+                rgba(21, 59, 99, 0.95), rgba(13, 31, 74, 0.95));
             border: 2px solid #b23cff;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-        }
-        .ventana-barra {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 12px;
-            background: linear-gradient(90deg, #6a00e6, #b23cff);
-        }
-        .ventana-puntos { display: flex; gap: 5px; }
-        .ventana-puntos i {
-            display: block;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.85);
-        }
-        .ventana-titulo {
-            color: #ffffff;
-            font-weight: bold;
-            font-size: 14px;
-            letter-spacing: 0.04em;
-        }
-        .ventana-iconos {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
-            padding: 22px;
-            min-height: 160px;
-            align-content: flex-start;
-        }
-        .icono-archivo {
-            width: 112px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 6px 10px;
-            background: none;
-            border: 2px solid transparent;
             border-radius: 10px;
             cursor: pointer;
-            color: #ffffff;
-            font: inherit;
+            transition: transform 0.12s, border-color 0.12s;
         }
-        .icono-archivo:hover { background-color: rgba(255, 255, 255, 0.1); }
-        .icono-archivo.activo {
-            background-color: rgba(255, 105, 180, 0.25);
+        .archivo-casilla:hover {
+            transform: translateY(-2px);
             border-color: #ff69b4;
         }
-        .icono-carta {
-            width: 64px;
-            height: 48px;
-            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
-            transition: transform 0.15s;
+        .archivo-casilla.elegida {
+            border-color: #ff69b4;
+            background: linear-gradient(150deg,
+                rgba(120, 50, 140, 0.95), rgba(60, 30, 100, 0.95));
         }
-        .icono-archivo:hover .icono-carta { transform: translateY(-2px) rotate(-3deg); }
-        .icono-nombre {
-            font-size: 12.5px;
-            line-height: 1.3;
-            text-align: center;
+        /* Casilla vacía: más gris y apagada, con un interrogante. No se
+           puede pulsar. */
+        .archivo-casilla.archivo-hueco {
+            box-sizing: border-box;
+            background: linear-gradient(150deg,
+                rgba(70, 78, 96, 0.85), rgba(52, 58, 74, 0.85));
+            border: 2px dashed rgba(178, 160, 210, 0.55);
+            color: rgba(220, 224, 236, 0.6);
+            font-size: 30px;
+            font-weight: bold;
+            cursor: default;
         }
-        /* El panel de la derecha, con lo que dice el archivo. */
-        .panel-archivo {
-            position: relative;
-            flex: 0 1 420px;
-            padding: 18px 22px;
+        .archivo-casilla.archivo-hueco:hover {
+            transform: none;
+            border-color: rgba(178, 160, 210, 0.55);
+        }
+        .archivo-carta {
+            width: 46px;
+            height: 35px;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+        }
+
+        /* La ficha de la derecha, siempre a la vista. */
+        .archivo-ficha {
+            width: 290px;
+            flex-shrink: 0;
+            min-height: 240px;
+            box-sizing: border-box;
+            padding: 20px;
             border-radius: 10px;
             border-left: 3px solid #ff69b4;
             background: linear-gradient(180deg,
                 rgba(13, 31, 74, 0.94) 0%, rgba(21, 59, 99, 0.94) 100%);
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-            animation: abrir-panel 0.2s ease-out;
         }
-        .panel-archivo[hidden], .panel-ficha[hidden] { display: none; }
-        .panel-ficha { display: flex; flex-direction: column; }
-        @keyframes abrir-panel {
-            from { opacity: 0; transform: translateX(-10px); }
-            to   { opacity: 1; transform: translateX(0); }
+        .archivo-ficha-vacia {
+            text-align: center;
+            color: #b9c4dc;
+            padding-top: 70px;
         }
-        .panel-cerrar {
-            position: absolute;
-            top: 6px;
-            right: 10px;
-            background: none;
-            border: 0;
+        .archivo-ficha-vacia[hidden],
+        .archivo-ficha-contenido[hidden] { display: none; }
+        .archivo-ficha-vacia p {
+            margin: 0;
+            font-size: 13.5px;
+            line-height: 1.6;
+        }
+        .archivo-ficha-carta {
+            display: block;
+            width: 64px;
+            height: 48px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+        }
+        .archivo-ficha-nombre {
+            margin: 0 0 6px 0;
+            font-size: 18px;
             color: #ffffff;
-            font-size: 22px;
-            line-height: 1;
-            cursor: pointer;
-            opacity: 0.8;
         }
-        .panel-cerrar:hover { opacity: 1; color: #ff9ed2; }
-        .panel-archivo .ficha-nombre { padding-right: 24px; }
-        @media (max-width: 760px) {
-            .escritorio-archivos { flex-direction: column; align-items: stretch; }
+        .archivo-ficha-capitulo {
+            margin: 0 0 14px 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(178, 60, 255, 0.6);
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: bold;
+            color: #ff9ed2;
+        }
+        .archivo-ficha-descripcion {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.65;
+            color: #e6ecf7;
+        }
+        .archivo-ficha-descripcion b { color: #ffd0ea; }
+        @media (max-width: 900px) {
+            .archivos { flex-direction: column; align-items: center; }
+            .archivo-ficha { width: 100%; max-width: 516px; }
+        }
+        @media (max-width: 560px) {
+            .archivos-rejilla { grid-template-columns: repeat(4, 64px); }
+            .archivo-casilla { width: 64px; height: 64px; }
         }
 
         /* --- Apartado sin nada descubierto --------------------------- */

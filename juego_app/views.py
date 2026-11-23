@@ -905,6 +905,10 @@ def biblioteca(request):
     })
 
 
+# Casillas de la cuadrícula de Archivos (5 x 5).
+CASILLAS_ARCHIVOS = 25
+
+
 @login_required
 def biblioteca_categoria(request, slug):
     """Lo que el jugador lleva descubierto en un apartado concreto."""
@@ -918,10 +922,16 @@ def biblioteca_categoria(request, slug):
         request.user, categoria['clave']
     )
 
+    # Archivos se pinta como una cuadrícula de 5 x 5: lo descubierto
+    # primero, y el resto de casillas vacías, con un interrogante. Si algún
+    # día hay más de 25, la cuadrícula simplemente sigue en otra fila.
+    huecos = range(max(0, CASILLAS_ARCHIVOS - len(descubiertas)))
+
     return render(request, 'juego_app/biblioteca_categoria.html', {
         'apartado': categoria,
         'entradas': descubiertas,
         'por_descubrir': por_descubrir,
+        'huecos': huecos,
     })
 
 
