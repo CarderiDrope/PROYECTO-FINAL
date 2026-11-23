@@ -1,6 +1,7 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="es">
+{% get_current_language as IDIOMA %}
+<html lang="{{ IDIOMA }}">
 <head>
     <meta charset="UTF-8">
     <title>{% block title %}La Botica{% endblock %}</title>
@@ -734,7 +735,7 @@
         </div>
         <!-- El texto "La Botica" en el centro de la banda. Lleva a la
              portada. -->
-        <a href="{% url 'portada' %}" class="texto-cabecera" title="Ir al inicio">
+        <a href="{% url 'portada' %}" class="texto-cabecera" title="{% translate 'Ir al inicio' %}">
             <img src="{% static 'juego_app/img/texto_cabecera.png' %}?v=3" alt="La Botica">
         </a>
         <div class="user-info">
@@ -745,14 +746,14 @@
                  El default es una red de seguridad: si algún día esta
                  plantilla se usara sin el context processor, se seguiría
                  saludando en vez de quedar un "Hola," a medias. -->
-            <span>Hola,
+            <span>{% translate 'Hola,' %}
                 <a href="{% url 'perfil' %}" class="enlace-perfil"
-                   title="Ir a tu perfil (cuenta: {{ user.username }})">{{ nombre_jugador|default:user.username }}</a></span>
+                   title="{% blocktranslate trimmed with cuenta=user.username %}Ir a tu perfil (cuenta: {{ cuenta }}){% endblocktranslate %}">{{ nombre_jugador|default:user.username }}</a></span>
             <!-- Modo diurno / nocturno, entre el saludo y la ayuda. Enseña
                  el sol de noche (pasar a día) y la luna de día (pasar a
                  noche). Lo maneja el guion del final de esta plantilla. -->
             <button type="button" class="modo-btn" id="boton-modo"
-                    title="Cambiar a modo diurno" aria-label="Cambiar a modo diurno">
+                    title="{% translate 'Cambiar a modo diurno' %}" aria-label="{% translate 'Cambiar a modo diurno' %}">
                 <svg class="icono-sol" viewBox="0 0 24 24" aria-hidden="true" fill="none"
                      stroke="currentColor" stroke-width="2" stroke-linecap="round">
                     <circle cx="12" cy="12" r="4.5"/>
@@ -763,9 +764,12 @@
                     <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>
                 </svg>
             </button>
-            <!-- Ayuda: va aquí, entre el modo y el botón de salir. -->
+            <!-- Idioma: la bandera del actual y, al pulsarla, los demás. Entre
+                 el modo diurno / nocturno y la ayuda. -->
+            {% include 'juego_app/_selector_idioma.html' %}
+            <!-- Ayuda: va aquí, entre el idioma y el botón de salir. -->
             <a href="{% url 'ayuda' %}" class="ayuda-btn"
-               title="Ayuda: cómo funciona la web" aria-label="Ayuda">
+               title="{% translate 'Ayuda: cómo funciona la web' %}" aria-label="{% translate 'Ayuda' %}">
                 <!-- Signo de interrogación dentro de un círculo. -->
                 <svg viewBox="0 0 24 24" aria-hidden="true" fill="none"
                      stroke="currentColor" stroke-width="2"
@@ -779,7 +783,7 @@
             <form action="{% url 'logout' %}" method="post" style="display:inline-flex;">
                 {% csrf_token %}
                 <button type="submit" class="logout-btn"
-                        title="Cerrar sesión" aria-label="Cerrar sesión">
+                        title="{% translate 'Cerrar sesión' %}" aria-label="{% translate 'Cerrar sesión' %}">
                     <!-- Símbolo de encendido: un círculo abierto con una
                          rayita arriba. -->
                     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none"
@@ -795,14 +799,14 @@
 
     <!-- Menú de botones estilo Corazón de Melón / Eldarya -->
     <nav class="game-nav">
-        <a href="{% url 'portada' %}" class="nav-btn"> Inicio</a>
-        <a href="{% url 'inicio_juego' %}" class="nav-btn"> Jugar</a>
-        <a href="{% url 'capitulos' %}" class="nav-btn"> Capítulos</a>
-        <a href="{% url 'biblioteca' %}" class="nav-btn"> Biblioteca</a>
-        <a href="{% url 'inventario' %}" class="nav-btn"> Inventario</a>
-        <a href="{% url 'perfil' %}" class="nav-btn"> Perfil</a>
-        <a href="{% url 'tienda' %}" class="nav-btn"> Tienda</a>
-        <a href="{% url 'creditos' %}" class="nav-btn"> Créditos</a>
+        <a href="{% url 'portada' %}" class="nav-btn"> {% translate 'Inicio' %}</a>
+        <a href="{% url 'inicio_juego' %}" class="nav-btn"> {% translate 'Jugar' %}</a>
+        <a href="{% url 'capitulos' %}" class="nav-btn"> {% translate 'Capítulos' %}</a>
+        <a href="{% url 'biblioteca' %}" class="nav-btn"> {% translate 'Biblioteca' %}</a>
+        <a href="{% url 'inventario' %}" class="nav-btn"> {% translate 'Inventario' %}</a>
+        <a href="{% url 'perfil' %}" class="nav-btn"> {% translate 'Perfil' %}</a>
+        <a href="{% url 'tienda' %}" class="nav-btn"> {% translate 'Tienda' %}</a>
+        <a href="{% url 'creditos' %}" class="nav-btn"> {% translate 'Créditos' %}</a>
     </nav>
 
     <!-- Bloque dinámico donde irá el contenido de cada pantalla -->
@@ -842,29 +846,33 @@
          role="dialog" aria-modal="true"
          aria-labelledby="titulo-aviso-bonificacion">
         <div class="cartel-aviso">
-            <h2 id="titulo-aviso-bonificacion">Hemos tocado tu capítulo</h2>
+            <h2 id="titulo-aviso-bonificacion">{% translate 'Hemos tocado tu capítulo' %}</h2>
             <p class="cartel-capitulo" id="aviso-capitulo"></p>
 
             <p>
+                {% blocktranslate trimmed %}
                 Hemos cambiado el capítulo que tenías a medias. El punto por
                 el que ibas dentro de ese capítulo ya no encaja con la versión
                 nueva, así que tendrás que empezarlo otra vez.
+                {% endblocktranslate %}
             </p>
             <p>
+                {% blocktranslate trimmed %}
                 <b>No pierdes nada más.</b> Los capítulos que ya tenías
                 terminados, tus objetos y tu biblioteca siguen igual, y tus PA
                 tampoco se han tocado.
+                {% endblocktranslate %}
             </p>
 
             <div class="cartel-premio">
                 <div class="cartel-premio-cifra">
                     <span class="numero">+<span id="aviso-puntos-cifra">500</span></span>
-                    <span class="unidad">PA</span>
+                    <span class="unidad">{% translate 'PA' %}</span>
                 </div>
-                <span class="cartel-premio-nota">por las molestias, ya en tu cuenta</span>
+                <span class="cartel-premio-nota">{% translate 'por las molestias, ya en tu cuenta' %}</span>
             </div>
 
-            <button type="button" id="aviso-cerrar">Entendido</button>
+            <button type="button" id="aviso-cerrar">{% translate 'Entendido' %}</button>
         </div>
     </div>
 
@@ -884,26 +892,32 @@
          role="dialog" aria-modal="true"
          aria-labelledby="titulo-aviso-capitulo">
         <div class="cartel-aviso cartel-suave">
-            <h2 id="titulo-aviso-capitulo">Hay novedades en un capítulo</h2>
+            <h2 id="titulo-aviso-capitulo">{% translate 'Hay novedades en un capítulo' %}</h2>
             <p class="cartel-capitulo" id="aviso-cap-linea"></p>
 
             <p>
+                {% blocktranslate trimmed %}
                 Hemos cambiado un capítulo que tú ya tenías terminado, así que
                 hay cosas que no has llegado a ver.
+                {% endblocktranslate %}
             </p>
             <p>
+                {% blocktranslate trimmed %}
                 <b>Tu partida no se ha tocado.</b> Puedes seguir adelante como
                 si nada: esto es sólo para que lo sepas.
+                {% endblocktranslate %}
             </p>
 
             <div class="cartel-promesa">
+                {% blocktranslate trimmed %}
                 Si decides rejugarlo, te damos <b>+500 PA</b> por las molestias.
+                {% endblocktranslate %}
             </div>
 
             <div class="cartel-botones">
-                <button type="button" id="aviso-cap-ir">Ver capítulos</button>
+                <button type="button" id="aviso-cap-ir">{% translate 'Ver capítulos' %}</button>
                 <button type="button" class="secundario"
-                        id="aviso-cap-cerrar">Ahora no</button>
+                        id="aviso-cap-cerrar">{% translate 'Ahora no' %}</button>
             </div>
         </div>
     </div>
@@ -965,10 +979,10 @@
             cifra.textContent = String(datos.puntos || 0);
 
             if (datos.capitulo) {
-                linea.textContent = 'Capitulo ' + datos.capitulo
+                linea.textContent = '{{ _("Capítulo")|escapejs }} ' + datos.capitulo
                     + (datos.titulo_capitulo ? ': ' + datos.titulo_capitulo : '');
             } else {
-                linea.textContent = 'Tu partida guardada era de una version anterior.';
+                linea.textContent = '{{ _("Tu partida guardada era de una versión anterior.")|escapejs }}';
             }
 
             capa.hidden = false;
@@ -1202,7 +1216,7 @@
                     pintar(datos);
                     avisarAlJuego(datos.saldo);
                     if (datos.recogido && avisoRegalo) {
-                        avisoRegalo.textContent = '+' + datos.ingresados + ' PA';
+                        avisoRegalo.textContent = '+' + datos.ingresados + ' {{ _("PA")|escapejs }}';
                         avisoRegalo.hidden = false;
                     }
                 })
@@ -1350,7 +1364,7 @@
             document.body.style.overflow = desplazamientoPrevio;
         }
 
-        linea.textContent = 'Capitulo ' + datos.capitulo
+        linea.textContent = '{{ _("Capítulo")|escapejs }} ' + datos.capitulo
             + (datos.titulo_capitulo ? ': ' + datos.titulo_capitulo : '');
 
         capa.hidden = false;
@@ -1403,7 +1417,7 @@
 
         function pintarBoton() {
             var dia = raiz.getAttribute('data-modo') === 'dia';
-            var texto = dia ? 'Cambiar a modo nocturno' : 'Cambiar a modo diurno';
+            var texto = dia ? '{{ _("Cambiar a modo nocturno")|escapejs }}' : '{{ _("Cambiar a modo diurno")|escapejs }}';
             boton.title = texto;
             boton.setAttribute('aria-label', texto);
         }

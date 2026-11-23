@@ -1,7 +1,8 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import (Capitulo, CapituloCompletado, EntradaBiblioteca,
+from .models import (Capitulo, CapituloCompletado, DecisionAprecio,
+                     EntradaBiblioteca,
                      EntradaDescubierta, EtapaDescubierta, EtapaEntrada,
                      Noticia, Objeto, ObjetoDeUsuario, PaquetePA,
                      PartidaLibre, PartidaUsuario, PerfilUsuario,
@@ -107,6 +108,13 @@ class EntradaDescubiertaAdmin(admin.ModelAdmin):
     list_filter = ('entrada__categoria', 'entrada')
     search_fields = ('usuario__username', 'entrada__nombre')
     readonly_fields = ('descubierta_en',)
+
+
+@admin.register(DecisionAprecio)
+class DecisionAprecioAdmin(admin.ModelAdmin):
+    list_display = ('usuario', 'personaje', 'decision', 'puntos', 'capitulo', 'tomada_en')
+    list_filter = ('personaje', 'capitulo')
+    search_fields = ('usuario__username', 'personaje', 'decision')
 
 
 @admin.register(EtapaDescubierta)

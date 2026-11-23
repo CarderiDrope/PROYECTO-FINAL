@@ -1,6 +1,7 @@
 {% extends 'juego_app/base.html' %}
+{% load i18n %}
 
-{% block title %}Ayuda - La Botica{% endblock %}
+{% block title %}{% translate 'Ayuda' %} - La Botica{% endblock %}
 
 {# Sin fondo propio: usa el de base.html, el mismo que el Inicio. #}
 
@@ -9,7 +10,7 @@
 
 {% block content %}
 
-    <h2 class="titulo-pagina">Ayuda</h2>
+    <h2 class="titulo-pagina">{% translate 'Ayuda' %}</h2>
     {# Aquí iba un texto de introducción: se quitó y se deja su hueco. #}
     <div class="respiro" aria-hidden="true"></div>
 
@@ -18,11 +19,11 @@
          leerlas todas. -->
     <div class="caja-buscador">
         <input type="search" id="buscador" class="buscador"
-               placeholder="Buscar: PA, foto, guardar, objetos..."
+               placeholder="{% translate 'Buscar: PA, foto, guardar, objetos...' %}"
                autocomplete="off"
-               aria-label="Buscar en las preguntas frecuentes">
+               aria-label="{% translate 'Buscar en las preguntas frecuentes' %}">
         <p class="sin-resultados" id="sin-resultados" hidden>
-            Ninguna pregunta coincide con lo que buscas.
+            {% translate 'Ninguna pregunta coincide con lo que buscas.' %}
         </p>
     </div>
 
@@ -55,8 +56,10 @@
     </div>
 
     <p class="pie-ayuda">
+        {% blocktranslate trimmed %}
         ¿No encuentras lo que buscabas? Esta web es un proyecto de fin de
         grado, así que lo más probable es que eso todavía no exista.
+        {% endblocktranslate %}
     </p>
 
     <style>

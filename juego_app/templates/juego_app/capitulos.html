@@ -1,13 +1,14 @@
 {% extends 'juego_app/base.html' %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}Capítulos - La Botica{% endblock %}
+{% block title %}{% translate 'Capítulos' %} - La Botica{% endblock %}
 
 {% block clase_barra_pa %} bajo-menu{% endblock %}
 
 {% block content %}
 
-    <h2 class="titulo-pagina">Capítulos</h2>
+    <h2 class="titulo-pagina">{% translate 'Capítulos' %}</h2>
     {# Aquí iba un texto de introducción: se quitó y se deja su hueco. #}
     <div class="respiro" aria-hidden="true"></div>
 
@@ -19,33 +20,36 @@
         <div class="aviso-relectura">
             <span class="relectura-icono">🔁</span>
             <div class="relectura-texto">
+                {% blocktranslate trimmed with numero=repeticion_libre.capitulo.numero titulo=repeticion_libre.capitulo.titulo_traducido %}
                 <b>Tienes una relectura a medias</b> del capítulo
-                {{ repeticion_libre.capitulo.numero }}:
-                {{ repeticion_libre.capitulo.titulo }}.
+                {{ numero }}: {{ titulo }}.
+                {% endblocktranslate %}
                 <span class="relectura-nota">
+                    {% blocktranslate trimmed %}
                     No cuenta para tu partida. Puedes seguirla cuando quieras o
                     tirarla y no pasa nada.
+                    {% endblocktranslate %}
                 </span>
             </div>
             <div class="relectura-botones">
                 {% if puede_retomar_relectura %}
                     <a class="boton-relectura"
                        href="{% url 'inicio_juego' %}?capitulo={{ repeticion_libre.capitulo.numero }}&amp;modo=libre">
-                        Continuar relectura
+                        {% translate 'Continuar relectura' %}
                     </a>
                 {% else %}
                     <!-- Cerrado ahora mismo porque se está repitiendo un
                          capítulo anterior. Se dice, en vez de dejar un botón
                          que no llevaría a ninguna parte. -->
                     <span class="relectura-cerrada">
-                        En pausa mientras repites otro capítulo
+                        {% translate 'En pausa mientras repites otro capítulo' %}
                     </span>
                 {% endif %}
                 <form method="post"
                       action="{% url 'descartar_repeticion_libre' %}"
-                      data-confirmar="Vas a descartar la relectura del capítulo {{ repeticion_libre.capitulo.numero }}. Tu partida no se toca. ¿Seguro?">
+                      data-confirmar="{% blocktranslate trimmed with numero=repeticion_libre.capitulo.numero %}Vas a descartar la relectura del capítulo {{ numero }}. Tu partida no se toca. ¿Seguro?{% endblocktranslate %}">
                     {% csrf_token %}
-                    <button type="submit" class="boton-descartar">Descartar</button>
+                    <button type="submit" class="boton-descartar">{% translate 'Descartar' %}</button>
                 </form>
             </div>
         </div>
@@ -55,7 +59,7 @@
         {% for capitulo in capitulos %}
             <div class="tarjeta-capitulo{% if not capitulo.jugable %} apagada{% elif capitulo.atenuado %} jugado{% endif %}{% if capitulo.imagen %} con-imagen{% endif %}"
                  {% if capitulo.imagen %}style="--fondo: url('{{ capitulo.imagen }}');"{% endif %}>
-                <div class="numero">Capítulo {{ capitulo.numero }}</div>
+                <div class="numero">{% blocktranslate trimmed with numero=capitulo.numero %}Capítulo {{ numero }}{% endblocktranslate %}</div>
                 <div class="titulo">{{ capitulo.titulo }}</div>
 
                 {% if capitulo.jugable %}
@@ -80,15 +84,15 @@
                            data-cambia-relectura="{{ capitulo_en_repeticion }}"
                        {% endif %}>
                         {% if capitulo.numero == capitulo_en_repeticion %}
-                            Continuar relectura
+                            {% translate 'Continuar relectura' %}
                         {% else %}
-                            Releer capítulo (Sin PAs)
+                            {% translate 'Releer capítulo (Sin PAs)' %}
                         {% endif %}
                     </a>
                 {% endif %}
             </div>
         {% empty %}
-            <p>Todavía no hay capítulos publicados.</p>
+            <p>{% translate 'Todavía no hay capítulos publicados.' %}</p>
         {% endfor %}
     </div>
 
@@ -342,11 +346,10 @@
             enlace.addEventListener('click', function (evento) {
                 var anterior = enlace.getAttribute('data-cambia-relectura');
                 var seguir = window.confirm(
-                    'Ya tienes una relectura a medias del capítulo ' + anterior +
+                    '{{ _("Ya tienes una relectura a medias del capítulo")|escapejs }} ' + anterior +
                     '.' + String.fromCharCode(10, 10) +
-                    'Empezar otra la sustituye y se pierde por dónde ibas en ' +
-                    'ella. Tu partida no se toca.' +
-                    String.fromCharCode(10, 10) + '¿Quieres continuar?'
+                    '{{ _("Empezar otra la sustituye y se pierde por dónde ibas en ella. Tu partida no se toca.")|escapejs }}' +
+                    String.fromCharCode(10, 10) + '{{ _("¿Quieres continuar?")|escapejs }}'
                 );
                 if (!seguir) {
                     evento.preventDefault();
@@ -357,15 +360,10 @@
         Array.prototype.forEach.call(enlaces, function (enlace) {
             enlace.addEventListener('click', function (evento) {
                 var seguir = window.confirm(
-                    'Vas a repetir este capítulo.\n\n' +
-                    'Tu partida guardada actual se sustituirá por la nueva. ' +
-                    'Los capítulos que ya has terminado seguirán marcados como ' +
-                    'completados.\n\n' +
-                    'Las fichas de la biblioteca que descubriste en este ' +
-                    'capítulo y en los siguientes se volverán a tapar hasta ' +
-                    'que pases otra vez por ellas, y el inventario volverá a ' +
-                    'como lo tenías al empezar este capítulo.\n\n' +
-                    '¿Quieres continuar?'
+                    '{{ _("Vas a repetir este capítulo.")|escapejs }}\n\n' +
+                    '{{ _("Tu partida guardada actual se sustituirá por la nueva. Los capítulos que ya has terminado seguirán marcados como completados.")|escapejs }}\n\n' +
+                    '{{ _("Las fichas de la biblioteca que descubriste en este capítulo y en los siguientes se volverán a tapar hasta que pases otra vez por ellas, y el inventario volverá a como lo tenías al empezar este capítulo.")|escapejs }}\n\n' +
+                    '{{ _("¿Quieres continuar?")|escapejs }}'
                 );
                 if (!seguir) {
                     evento.preventDefault();

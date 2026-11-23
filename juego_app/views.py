@@ -19,12 +19,14 @@ from django.http import Http404, JsonResponse, UnreadablePostError
 from django.http.multipartparser import MultiPartParserError
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
+from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
 from .ayuda import sesiones_de_ayuda, total_de_preguntas
-from .biblioteca import (categoria_por_slug, descubrir_entrada,
+from .biblioteca import (apuntar_decision_de_aprecio, categoria_por_slug,
+                         descubrir_entrada,
                          entradas_de_categoria, olvidar_desde_capitulo,
                          resumen_de_biblioteca)
 from .capitulos import (capitulo_jugable, debe_ir_a_capitulos,
@@ -418,7 +420,7 @@ def comprobar_contrasena(request):
     if not isinstance(usuario, str) or not isinstance(contrasena, str):
         return _error('El usuario y la contraseña deben ser texto.')
     if len(contrasena) > MAX_CONTRASENA:
-        return _error('La contraseña es demasiado larga.')
+        return _error(gettext('La contraseña es demasiado larga.'))
 
     # Un usuario sin guardar, sólo para que la regla de similitud tenga con
     # qué comparar. No toca la base de datos.
@@ -487,7 +489,7 @@ def cargar_partida(request):
         if not isinstance(archivos, list):
             raise ValueError('El campo "archivos" no es una lista.')
     except (OSError, ValueError, KeyError, TypeError, UnicodeDecodeError):
-        return _error('No se ha podido leer tu partida guardada.',
+        return _error(gettext('No se ha podido leer tu partida guardada.'),
                       codigo='instantanea_ilegible', status=503)
 
     return JsonResponse({**_estado(partida),
@@ -617,7 +619,7 @@ def guardar_partida(request):
         # El juego dice estar en una repetición libre que aquí no consta.
         # Pasa si el jugador la descarta desde la web con el juego abierto.
         # Lo importante es NO caer en escribir esto en la partida real.
-        return _error('No tienes ninguna repetición libre abierta.',
+        return _error(gettext('No tienes ninguna repetición libre abierta.'),
                       codigo='sin_repeticion_libre', status=409)
 
     try:
@@ -723,7 +725,7 @@ def terminar_repeticion_libre(request):
 
     declarada = cuerpo.get('usuario_id')
     if declarada is None or str(declarada) != str(request.user.pk):
-        return _error('Esta partida es de otra cuenta. Recarga la página.',
+        return _error(gettext('Esta partida es de otra cuenta. Recarga la página.'),
                       codigo='cuenta_distinta', status=409)
 
     cerrada = _cerrar_repeticion_libre(request.user)
@@ -739,7 +741,7 @@ def descartar_repeticion_libre(request):
     cualquier cosa que precargue páginas.
     """
     _cerrar_repeticion_libre(request.user)
-    messages.success(request, 'Se ha descartado la repetición libre.')
+    messages.success(request, gettext('Se ha descartado la repetición libre.'))
     return redirect('capitulos')
 
 
@@ -800,7 +802,7 @@ def completar_capitulo(request):
     # anterior le apuntaría capítulos a la cuenta que haya entrado después.
     declarada = cuerpo.get('usuario_id')
     if declarada is None or str(declarada) != str(request.user.pk):
-        return _error('Esta partida es de otra cuenta. Recarga la página.',
+        return _error(gettext('Esta partida es de otra cuenta. Recarga la página.'),
                       codigo='cuenta_distinta', status=409)
 
     try:
@@ -844,6 +846,36 @@ def completar_capitulo(request):
 
 
 # --------------------------------------------------------------------------- #
+# Idioma
+# --------------------------------------------------------------------------- #
+
+@require_POST
+def cambiar_idioma(request):
+    """Guarda el idioma elegido con las banderas y vuelve a la página.
+
+    Va sin login_required: el selector está también en el inicio de sesión y
+    en el registro. Lo elegido se guarda en una cookie (ver idiomas.py).
+    """
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    from .idiomas import codigos_disponibles
+
+    idioma = request.POST.get('idioma')
+    siguiente = request.POST.get('siguiente') or '/'
+    # Sólo se vuelve a direcciones de esta misma web.
+    if not url_has_allowed_host_and_scheme(siguiente, allowed_hosts={request.get_host()},
+                                           require_https=request.is_secure()):
+        siguiente = '/'
+    respuesta = redirect(siguiente)
+    if idioma in codigos_disponibles():
+        respuesta.set_cookie(
+            settings.LANGUAGE_COOKIE_NAME, idioma,
+            max_age=settings.LANGUAGE_COOKIE_AGE, samesite='Lax',
+        )
+    return respuesta
+
+
+# --------------------------------------------------------------------------- #
 # Perfil del jugador
 # --------------------------------------------------------------------------- #
 
@@ -872,13 +904,13 @@ def perfil(request):
         if form_ok and redes_ok:
             form.save()
             redes.save()
-            messages.success(request, 'Tu perfil se ha guardado.')
+            messages.success(request, gettext('Tu perfil se ha guardado.'))
             # Redirección después de guardar (patrón POST/Redirect/GET): así
             # recargar la página no vuelve a enviar el formulario, y la fila
             # en blanco para añadir otra red aparece limpia.
             return redirect('perfil')
 
-        messages.error(request, 'Revisa los campos marcados en rojo.')
+        messages.error(request, gettext('Revisa los campos marcados en rojo.'))
     else:
         form = PerfilForm(instance=ficha)
         redes = RedesFormSet(instance=ficha)
@@ -909,8 +941,8 @@ def anadir_cancion(request):
     form = CancionForm(request.POST)
 
     if ficha.canciones.count() >= CancionLista.MAXIMO_POR_LISTA:
-        messages.error(request, 'La lista ya tiene %d canciones, que es el '
-                       'máximo. Quita alguna para añadir otra.'
+        messages.error(request, gettext('La lista ya tiene %d canciones, que es el '
+                                        'máximo. Quita alguna para añadir otra.')
                        % CancionLista.MAXIMO_POR_LISTA)
     elif form.is_valid():
         ultima = ficha.canciones.order_by('-orden').first()
@@ -923,7 +955,7 @@ def anadir_cancion(request):
             titulo=form.cleaned_data['titulo'],
             orden=(ultima.orden + 1) if ultima else 0,
         )
-        messages.success(request, 'Canción añadida a tu lista.')
+        messages.success(request, gettext('Canción añadida a tu lista.'))
     else:
         for errores in form.errors.values():
             for error in errores:
@@ -950,7 +982,7 @@ def editar_cancion(request, pk):
             cancion.reproducible = None
         cancion.titulo = form.cleaned_data['titulo']
         cancion.save()
-        messages.success(request, 'Canción actualizada.')
+        messages.success(request, gettext('Canción actualizada.'))
     else:
         for errores in form.errors.values():
             for error in errores:
@@ -968,7 +1000,7 @@ def quitar_cancion(request, pk):
     ).delete()
     if not borradas:
         raise Http404('Esa canción no está en tu lista.')
-    messages.success(request, 'Canción quitada de tu lista.')
+    messages.success(request, gettext('Canción quitada de tu lista.'))
     return redirect('perfil')
 
 
@@ -995,7 +1027,7 @@ def titular_cancion(request):
 
     canciones = CancionLista.objects.filter(pk=pk, perfil__usuario=request.user)
     if not canciones.exists():
-        return _error('Esa canción no está en tu lista.', status=404)
+        return _error(gettext('Esa canción no está en tu lista.'), status=404)
     if isinstance(reproducible, bool):
         canciones.update(reproducible=reproducible)
     if titulo:
@@ -1089,7 +1121,7 @@ def _peticion_de_objeto(request):
     # haya entrado después.
     declarada = cuerpo.get('usuario_id')
     if declarada is None or str(declarada) != str(request.user.pk):
-        return None, _error('Esta partida es de otra cuenta. Recarga la página.',
+        return None, _error(gettext('Esta partida es de otra cuenta. Recarga la página.'),
                             codigo='cuenta_distinta', status=409)
 
     clave = cuerpo.get('objeto')
@@ -1169,7 +1201,7 @@ def descubrir_en_biblioteca(request):
     # Misma defensa que en el inventario: una pestaña abierta con la sesión
     # anterior no debe apuntarle descubrimientos a la cuenta de ahora.
     if not _cuenta_correcta(request, cuerpo):
-        return _error('Esta partida es de otra cuenta. Recarga la página.',
+        return _error(gettext('Esta partida es de otra cuenta. Recarga la página.'),
                       codigo='cuenta_distinta', status=409)
 
     clave = cuerpo.get('clave')
@@ -1182,6 +1214,51 @@ def descubrir_en_biblioteca(request):
                       codigo='ficha_desconocida', status=404)
 
     return JsonResponse({'ok': True, 'clave': clave, 'nueva': nueva})
+
+
+# Lo que puede sumar o restar una sola decisión. El guion usa +5 y -5; el
+# límite está para que una petición manipulada no ponga un millón.
+APRECIO_MAXIMO_POR_DECISION = 50
+_CLAVE_APRECIO = re.compile(r'^[a-z0-9_-]{1,60}$')
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def apuntar_aprecio(request):
+    """El juego avisa de una decisión que cambia el Love-o-metro.
+
+    Cuerpo: {"usuario_id", "personaje": "tio_glen", "decision": "glen_cuarto",
+    "puntos": 5}. Es idempotente por decisión: volver a pasar por ella sólo
+    cambia sus puntos, no los suma otra vez (ver DecisionAprecio). En una
+    relectura libre no se llama: lo corta sync_partida.js.
+    """
+    try:
+        cuerpo = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return _error('Cuerpo de la petición no válido.')
+    if not isinstance(cuerpo, dict):
+        return _error('El cuerpo debe ser un objeto JSON.')
+
+    if not _cuenta_correcta(request, cuerpo):
+        return _error(gettext('Esta partida es de otra cuenta. Recarga la página.'),
+                      codigo='cuenta_distinta', status=409)
+
+    personaje = cuerpo.get('personaje')
+    decision = cuerpo.get('decision')
+    puntos = cuerpo.get('puntos')
+    if not (isinstance(personaje, str) and _CLAVE_APRECIO.match(personaje)):
+        return _error('Falta la clave del personaje.')
+    if not (isinstance(decision, str) and _CLAVE_APRECIO.match(decision)):
+        return _error('Falta la clave de la decisión.')
+    if (not isinstance(puntos, int) or isinstance(puntos, bool)
+            or abs(puntos) > APRECIO_MAXIMO_POR_DECISION):
+        return _error('Los puntos tienen que ser un número entre -%d y %d.'
+                      % (APRECIO_MAXIMO_POR_DECISION, APRECIO_MAXIMO_POR_DECISION))
+
+    apuntar_decision_de_aprecio(request.user, personaje, decision, puntos)
+    return JsonResponse({'ok': True, 'personaje': personaje,
+                         'decision': decision, 'puntos': puntos})
 
 
 # --------------------------------------------------------------------------- #
@@ -1235,7 +1312,7 @@ def gastar_puntos(request):
     if not isinstance(cuerpo, dict):
         return _error('El cuerpo debe ser un objeto JSON.')
     if not _cuenta_correcta(request, cuerpo):
-        return _error('Esta partida es de otra cuenta. Recarga la página.',
+        return _error(gettext('Esta partida es de otra cuenta. Recarga la página.'),
                       codigo='cuenta_distinta', status=409)
 
     # Releer un capítulo terminado es gratis, así que un cobro marcado como
@@ -1439,7 +1516,7 @@ def bonificacion_rehacer(request):
                          'puntos': ingresados,
                          'aviso_id': bonificacion.pk,
                          'capitulo': capitulo.numero if capitulo else None,
-                         'titulo_capitulo': capitulo.titulo if capitulo else ''})
+                         'titulo_capitulo': capitulo.traducido('titulo') if capitulo else ''})
 
 
 @login_requerido_api

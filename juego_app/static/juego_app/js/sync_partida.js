@@ -62,6 +62,10 @@
         urlDescubrir: personalizada.urlDescubrir
             || '/api/biblioteca/descubrir/',
 
+        // Decisiones que cambian el Love-o-metro de un personaje.
+        urlAprecio: personalizada.urlAprecio
+            || '/api/biblioteca/aprecio/',
+
         // Objetos que se cogen o se gastan en una escena concreta.
         urlCogerObjeto: personalizada.urlCogerObjeto
             || '/api/inventario/coger/',
@@ -150,6 +154,17 @@
         var args = Array.prototype.slice.call(arguments);
         args.unshift('[partida]');
         console.log.apply(console, args);
+    }
+
+    // Textos traducidos que deja la página de fuera (index.html); si no
+    // están (el juego abierto suelto), los de siempre, en español.
+    function texto(clave, porDefecto) {
+        try {
+            var textos = window.parent && window.parent.TEXTOS_JUEGO;
+            return (textos && textos[clave]) || porDefecto;
+        } catch (e) {
+            return porDefecto;
+        }
     }
 
     function obtenerCookie(nombre) {
@@ -578,7 +593,7 @@
             return respuesta.json();
         }).catch(function (error) {
             log('No se ha podido descargar el progreso:', error.message);
-            avisarPagina('error', { mensaje: 'No se ha podido cargar tu partida.' });
+            avisarPagina('error', { mensaje: texto('error_cargar', 'No se ha podido cargar tu partida.') });
             return null;
         });
     }
@@ -630,7 +645,7 @@
             }
             log('Subida fallida definitivamente:', error.message);
             avisarPagina('error', {
-                mensaje: 'No se ha podido guardar tu progreso. Reintentando...',
+                mensaje: texto('error_guardar', 'No se ha podido guardar tu progreso. Reintentando...'),
             });
             return null;
         });
@@ -842,7 +857,7 @@
             vaciarGuardadosLocales();
             if (sesionValida) {
                 detenerSincronizacion('error', {
-                    mensaje: 'No se ha podido cargar tu partida. Recarga la página.',
+                    mensaje: texto('error_cargar_recarga', 'No se ha podido cargar tu partida. Recarga la página.'),
                 });
             }
             return;
@@ -863,7 +878,7 @@
             log('El servidor no ha identificado la cuenta: se descarta lo local.');
             vaciarGuardadosLocales();
             detenerSincronizacion('error', {
-                mensaje: 'No se ha podido cargar tu partida. Recarga la página.',
+                mensaje: texto('error_cargar_recarga', 'No se ha podido cargar tu partida. Recarga la página.'),
             });
             return;
         }
@@ -950,7 +965,7 @@
             } catch (error) {
                 console.error('[partida] Error restaurando el progreso:', error);
                 avisarPagina('error', {
-                    mensaje: 'No se ha podido restaurar tu partida.',
+                    mensaje: texto('error_restaurar', 'No se ha podido restaurar tu partida.'),
                 });
             }
 
@@ -987,7 +1002,7 @@
         pre.onerror = function () {
             console.error('[partida] No se ha podido cargar renpy-pre.js');
             avisarPagina('error', {
-                mensaje: 'No se ha podido cargar el juego. Recarga la página.',
+                mensaje: texto('error_juego', 'No se ha podido cargar el juego. Recarga la página.'),
             });
         };
 
@@ -1113,6 +1128,44 @@
             log('Ficha', clave, 'descubierta ->', respuesta.status);
         }).catch(function (error) {
             log('No se ha podido apuntar la ficha', clave, error.message);
+        });
+    };
+
+    /**
+     * Apunta una decisión del Love-o-metro (lo que aprecia un personaje).
+     *
+     * La llama Ren'Py con aprecio() (ver script.rpy) al elegir una respuesta.
+     * Como descubrirEnBiblioteca: llamarla de más no suma dos veces (el
+     * servidor guarda una por decisión) y en una relectura libre no se manda.
+     */
+    window.cambiarAprecio = function (personaje, decision, puntos) {
+        if (!sesionValida || !usuarioSesion) {
+            log('Sin sesión válida: no se apunta el aprecio', personaje, decision);
+            return;
+        }
+
+        if (ES_LIBRE) {
+            log('Repetición libre: no se apunta el aprecio', personaje, decision);
+            return;
+        }
+
+        fetch(CONFIG.urlAprecio, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': obtenerCookie('csrftoken') || '',
+            },
+            body: JSON.stringify({
+                usuario_id: usuarioSesion,
+                personaje: personaje,
+                decision: decision,
+                puntos: puntos,
+            }),
+        }).then(function (respuesta) {
+            log('Aprecio', personaje, decision, puntos, '->', respuesta.status);
+        }).catch(function (error) {
+            log('No se ha podido apuntar el aprecio', decision, error.message);
         });
     };
 

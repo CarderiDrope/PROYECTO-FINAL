@@ -172,6 +172,18 @@
     // Cartel de "sin PA"
     // ---------------------------------------------------------------------
 
+
+    // Textos traducidos que deja la página de fuera (index.html); si no
+    // están (el juego abierto suelto), los de siempre, en español.
+    function texto(clave, porDefecto) {
+        try {
+            var textos = window.parent && window.parent.TEXTOS_JUEGO;
+            return (textos && textos[clave]) || porDefecto;
+        } catch (e) {
+            return porDefecto;
+        }
+    }
+
     var cartel = null;
 
     function pintarCartel(visible) {
@@ -188,11 +200,14 @@
             ].join(';');
             cartel.innerHTML =
                 '<div style="font-size:40px">⚡</div>' +
-                '<div style="font-size:21px;font-weight:bold">Te has quedado sin PA</div>' +
-                '<div style="font-size:14px;max-width:420px;line-height:1.6;color:#d6d6d6">' +
+                '<div style="font-size:21px;font-weight:bold"></div>' +
+                '<div style="font-size:14px;max-width:420px;line-height:1.6;color:#d6d6d6"></div>';
+            // Con textContent, no dentro del HTML: el texto traducido viene de
+            // fuera y así no puede colar etiquetas.
+            cartel.children[1].textContent = texto('sin_pa_titulo', 'Te has quedado sin PA');
+            cartel.children[2].textContent = texto('sin_pa_texto',
                 'No puedes avanzar más en la historia por hoy. Vuelve a ' +
-                'conectarte mañana y recibirás tus Puntos de Acción del día.' +
-                '</div>';
+                'conectarte mañana y recibirás tus Puntos de Acción del día.');
             document.body.appendChild(cartel);
         } else if (!visible && cartel) {
             cartel.parentNode.removeChild(cartel);

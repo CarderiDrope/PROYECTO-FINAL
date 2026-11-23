@@ -47,6 +47,17 @@ default respuesta = 0
 # nombre_del_jugador en script.rpy).
 default jugador = "Jugador"
 
+# Love-o-metro: lo que aprecia cada personaje a la protagonista, por la clave
+# de su ficha en la biblioteca. Lo cambian las respuestas de los menús con
+# aprecio(personaje, puntos, decision) (ver script.rpy), y puede quedar por
+# debajo de cero. Se puede leer en el guion para cambiar la historia:
+#
+#     if love_o_metro.get("oliver", 0) >= 10:
+#         o "..."
+#
+# Lo que se ve en la biblioteca de la web es lo que guarda la cuenta.
+default love_o_metro = {"cochero": 0, "tio_glen": 0, "oliver": 0}
+
 
 # --- Fontanería interna --------------------------------------------------- #
 

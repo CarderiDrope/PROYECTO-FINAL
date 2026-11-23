@@ -1,3 +1,4 @@
+{% load i18n %}
 {% comment %}
 Reproductor de la lista de música del perfil. Lo incluye base.html cuando el
 context processor musica_de_fondo devuelve canciones: en el Perfil siempre que
@@ -18,34 +19,34 @@ abajo no toca al cambiar de página: así la música no se corta.
 <div id="musica-raiz">
 {{ musica|json_script:"datos-musica" }}
 
-<div class="musica-mini" id="musica-mini" role="region" aria-label="Lista de música">
+<div class="musica-mini" id="musica-mini" role="region" aria-label="{% translate 'Lista de música' %}">
     <span class="musica-nota" aria-hidden="true">♪</span>
     <div class="musica-textos">
         <span class="musica-lista">{{ musica.nombre }}</span>
-        <span class="musica-titulo" id="musica-titulo">Cargando…</span>
+        <span class="musica-titulo" id="musica-titulo">{% translate 'Cargando…' %}</span>
     </div>
-    <button type="button" class="musica-btn musica-modo" id="musica-aleatorio" title="Orden aleatorio" aria-label="Orden aleatorio" aria-pressed="false">
+    <button type="button" class="musica-btn musica-modo" id="musica-aleatorio" title="{% translate 'Orden aleatorio' %}" aria-label="{% translate 'Orden aleatorio' %}" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <button type="button" class="musica-btn" id="musica-anterior" title="Anterior" aria-label="Canción anterior">
+    <button type="button" class="musica-btn" id="musica-anterior" title="{% translate 'Anterior' %}" aria-label="{% translate 'Canción anterior' %}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
     </button>
-    <button type="button" class="musica-btn musica-btn-play" id="musica-play" title="Reproducir" aria-label="Reproducir">
+    <button type="button" class="musica-btn musica-btn-play" id="musica-play" title="{% translate 'Reproducir' %}" aria-label="{% translate 'Reproducir' %}">
         <svg class="icono-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
         <svg class="icono-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
     </button>
-    <button type="button" class="musica-btn" id="musica-siguiente" title="Siguiente" aria-label="Canción siguiente">
+    <button type="button" class="musica-btn" id="musica-siguiente" title="{% translate 'Siguiente' %}" aria-label="{% translate 'Canción siguiente' %}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
     </button>
-    <button type="button" class="musica-btn musica-modo" id="musica-repetir" title="Repetir la lista" aria-label="Repetir la lista">
+    <button type="button" class="musica-btn musica-modo" id="musica-repetir" title="{% translate 'Repetir la lista' %}" aria-label="{% translate 'Repetir la lista' %}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="musica-uno" aria-hidden="true">1</span>
     </button>
     <div class="musica-volumen">
-        <button type="button" class="musica-btn" id="musica-silencio" title="Silenciar" aria-label="Silenciar">
+        <button type="button" class="musica-btn" id="musica-silencio" title="{% translate 'Silenciar' %}" aria-label="{% translate 'Silenciar' %}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="ondas" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="tachado" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
-        <input type="range" id="musica-volumen" min="0" max="100" step="1" value="70" aria-label="Volumen">
+        <input type="range" id="musica-volumen" min="0" max="100" step="1" value="70" aria-label="{% translate 'Volumen' %}">
     </div>
 </div>
 {% comment %}
@@ -282,12 +283,12 @@ lo recarga, lo que cortaría la canción.
     function esElActual(motor) { return lista[indice] && motores[lista[indice].origen] === motor; }
 
     var MOTIVOS_YOUTUBE = {
-        2: 'El enlace del vídeo no es válido',
-        5: 'Tu navegador no puede reproducirlo',
-        100: 'El vídeo ya no existe o es privado',
-        101: 'Su autor no deja oírlo fuera de YouTube',
-        150: 'Su autor no deja oírlo fuera de YouTube',
-        153: 'YouTube no reconoce esta web'
+        2: '{{ _("El enlace del vídeo no es válido")|escapejs }}',
+        5: '{{ _("Tu navegador no puede reproducirlo")|escapejs }}',
+        100: '{{ _("El vídeo ya no existe o es privado")|escapejs }}',
+        101: '{{ _("Su autor no deja oírlo fuera de YouTube")|escapejs }}',
+        150: '{{ _("Su autor no deja oírlo fuera de YouTube")|escapejs }}',
+        153: '{{ _("YouTube no reconoce esta web")|escapejs }}'
     };
 
     var youtube = {
@@ -327,7 +328,7 @@ lo recarga, lo que cortaría la canción.
                         },
                         onError: function (evento) {
                             if (!esElActual(yo)) { return; }
-                            avisos.falla(MOTIVOS_YOUTUBE[evento.data] || 'No se puede reproducir',
+                            avisos.falla(MOTIVOS_YOUTUBE[evento.data] || '{{ _("No se puede reproducir")|escapejs }}',
                                          'error ' + evento.data + ' de YouTube',
                                          evento.data === 101 || evento.data === 150);
                         }
@@ -397,7 +398,7 @@ lo recarga, lo que cortaría la canción.
                 yo.widget.bind(E.PLAY_PROGRESS, function (e) { yo.posicion = (e.currentPosition || 0) / 1000; });
                 yo.widget.bind(E.ERROR, function () {
                     yo.suena = false;
-                    if (esElActual(yo)) { avisos.falla('SoundCloud no deja oírla aquí', 'error de SoundCloud', true); }
+                    if (esElActual(yo)) { avisos.falla('{{ _("SoundCloud no deja oírla aquí")|escapejs }}', 'error de SoundCloud', true); }
                 });
             });
         },
@@ -415,10 +416,10 @@ lo recarga, lo que cortaría la canción.
     };
 
     var MOTIVOS_AUDIO = {
-        1: 'Se ha cortado la carga',
-        2: 'No se ha podido descargar',
-        3: 'El audio está estropeado',
-        4: 'Ese enlace no es un audio que se pueda oír'
+        1: '{{ _("Se ha cortado la carga")|escapejs }}',
+        2: '{{ _("No se ha podido descargar")|escapejs }}',
+        3: '{{ _("El audio está estropeado")|escapejs }}',
+        4: '{{ _("Ese enlace no es un audio que se pueda oír")|escapejs }}'
     };
     var audio = {
         elemento: null,
@@ -433,7 +434,7 @@ lo recarga, lo que cortaría la canción.
             el.addEventListener('error', function () {
                 if (!esElActual(yo) || !el.getAttribute('src')) { return; }
                 var codigo = el.error ? el.error.code : 0;
-                avisos.falla(MOTIVOS_AUDIO[codigo] || 'No se puede reproducir',
+                avisos.falla(MOTIVOS_AUDIO[codigo] || '{{ _("No se puede reproducir")|escapejs }}',
                              'error ' + codigo + ' del navegador', codigo === 4);
             });
             this.elemento = el;
@@ -483,14 +484,14 @@ lo recarga, lo que cortaría la canción.
     function motor() { return motores[lista[indice].origen] || audio; }
 
     // --- Lo que se ve ---------------------------------------------------------
-    var POR_DEFECTO = { youtube: 'Vídeo de YouTube', soundcloud: 'Canción de SoundCloud' };
+    var POR_DEFECTO = { youtube: '{{ _("Vídeo de YouTube")|escapejs }}', soundcloud: '{{ _("Canción de SoundCloud")|escapejs }}' };
     function nombreDe(c) {
         if (c.titulo) { return c.titulo; }
         if (POR_DEFECTO[c.origen]) { return POR_DEFECTO[c.origen]; }
         try {
             var trozos = new URL(c.url).pathname.split('/');
-            return decodeURIComponent(trozos[trozos.length - 1] || '') || 'Enlace de audio';
-        } catch (e) { return 'Enlace de audio'; }
+            return decodeURIComponent(trozos[trozos.length - 1] || '') || '{{ _("Enlace de audio")|escapejs }}';
+        } catch (e) { return '{{ _("Enlace de audio")|escapejs }}'; }
     }
     function pintarTitulo() {
         titulo.textContent = nombreDe(lista[indice]);
@@ -508,7 +509,7 @@ lo recarga, lo que cortaría la canción.
 
     function pintarBoton(sonando) {
         mini.classList.toggle('sonando', sonando);
-        var texto = sonando ? 'Pausar' : 'Reproducir';
+        var texto = sonando ? '{{ _("Pausar")|escapejs }}' : '{{ _("Reproducir")|escapejs }}';
         var boton = document.getElementById('musica-play');
         boton.title = texto;
         boton.setAttribute('aria-label', texto);
@@ -631,11 +632,11 @@ lo recarga, lo que cortaría la canción.
     // Aleatorio y repetir.
     var botonAleatorio = document.getElementById('musica-aleatorio');
     var botonRepetir = document.getElementById('musica-repetir');
-    var TEXTOS_REPETIR = { lista: 'Repetir la lista', una: 'Repetir esta canción', no: 'Sin repetir' };
+    var TEXTOS_REPETIR = { lista: '{{ _("Repetir la lista")|escapejs }}', una: '{{ _("Repetir esta canción")|escapejs }}', no: '{{ _("Sin repetir")|escapejs }}' };
     function pintarModos() {
         botonAleatorio.classList.toggle('activo', ajustes.aleatorio);
         botonAleatorio.setAttribute('aria-pressed', ajustes.aleatorio ? 'true' : 'false');
-        botonAleatorio.title = ajustes.aleatorio ? 'Orden aleatorio (puesto)' : 'Orden aleatorio';
+        botonAleatorio.title = ajustes.aleatorio ? '{{ _("Orden aleatorio (puesto)")|escapejs }}' : '{{ _("Orden aleatorio")|escapejs }}';
         botonRepetir.classList.toggle('activo', ajustes.repetir !== 'no');
         botonRepetir.classList.toggle('una', ajustes.repetir === 'una');
         botonRepetir.title = TEXTOS_REPETIR[ajustes.repetir];
@@ -662,7 +663,7 @@ lo recarga, lo que cortaría la canción.
         var mudo = ajustes.silencio || ajustes.volumen === 0;
         barraVolumen.value = ajustes.silencio ? 0 : ajustes.volumen;
         mini.classList.toggle('silencio', mudo);
-        var texto = ajustes.silencio ? 'Quitar el silencio' : 'Silenciar';
+        var texto = ajustes.silencio ? '{{ _("Quitar el silencio")|escapejs }}' : '{{ _("Silenciar")|escapejs }}';
         botonSilencio.title = texto;
         botonSilencio.setAttribute('aria-label', texto);
         youtube.volumen(ajustes.volumen, mudo);

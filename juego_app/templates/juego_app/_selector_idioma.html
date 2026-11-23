@@ -1,0 +1,180 @@
+{% load static i18n %}
+{% comment %}
+Selector de idioma: la bandera del idioma actual y, al pulsarla, un
+desplegable hacia abajo con los demás. Cada idioma es un botón de un
+formulario que manda a cambiar_idioma (views.py), que guarda la elección en
+una cookie y vuelve a esta misma página, ya en el idioma nuevo.
+
+Lo usan la cabecera de base.html (entre el modo diurno/nocturno y la ayuda) y
+el inicio de sesión y el registro (arriba a la derecha, flotando). Lleva sus
+propios estilos y su guion para poder ir en cualquier página.
+{% endcomment %}
+<div class="selector-idioma" id="selector-idioma">
+    <button type="button" class="idioma-actual" id="idioma-actual"
+            aria-haspopup="true" aria-expanded="false"
+            title="{% translate 'Cambiar de idioma' %} ({{ idioma_actual.nombre }})"
+            aria-label="{% translate 'Cambiar de idioma' %} ({{ idioma_actual.nombre }})">
+        <img class="bandera" src="{% static 'juego_app/img/banderas/' %}{{ idioma_actual.codigo }}.svg" alt="">
+        <svg class="idioma-flecha" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <form class="lista-idiomas" id="lista-idiomas" method="post" action="{% url 'cambiar_idioma' %}" hidden>
+        {% csrf_token %}
+        <input type="hidden" name="siguiente" value="{{ request.get_full_path }}">
+        {% for idioma in otros_idiomas %}
+            <button type="submit" name="idioma" value="{{ idioma.codigo }}" class="opcion-idioma" lang="{{ idioma.codigo }}">
+                <img class="bandera" src="{% static 'juego_app/img/banderas/' %}{{ idioma.codigo }}.svg" alt="">
+                <span class="nombre-idioma"{% if idioma.rotulo != idioma.nombre %} title="{{ idioma.nombre }}"{% endif %}>{{ idioma.rotulo }}</span>
+            </button>
+        {% endfor %}
+    </form>
+</div>
+
+<style>
+    /* El élfico se escribe en tengwar (ver juego_app/tengwar.py), con la
+       fuente Alcarin Tengwar (SIL OFL). unicode-range: sólo para las letras
+       élficas; lo que siga en letras latinas (nombres, marcas...) sale con
+       la fuente de siempre.
+       Los *-override le dan a cada línea el mismo alto que con Arial: la
+       fuente tengwar declara letras más altas y, sin esto, cada línea de
+       texto ocupaba unos píxeles más y los paneles crecían en élfico. */
+    @font-face {
+        font-family: 'Alcarin Tengwar';
+        src: url("{% static 'juego_app/fonts/AlcarinTengwar-Regular.woff2' %}") format('woff2');
+        unicode-range: U+E000-E0FF;
+        font-display: swap;
+        ascent-override: 90.5%;
+        descent-override: 21.2%;
+        line-gap-override: 0%;
+    }
+    html[lang="sjn"] body *:not(svg):not(svg *) {
+        font-family: 'Alcarin Tengwar', Arial, sans-serif !important;
+    }
+    .selector-idioma {
+        position: relative;
+        display: inline-flex;
+    }
+    .idioma-actual {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 36px;
+        padding: 0 8px;
+        background: none;
+        border: none;
+        border-radius: 18px;
+        color: #ffffff;
+        cursor: pointer;
+    }
+    .idioma-actual:hover,
+    .selector-idioma.abierto .idioma-actual { background-color: rgba(255, 255, 255, 0.15); }
+    .idioma-actual:focus-visible { outline: 2px solid #ff69b4; outline-offset: 2px; }
+    .selector-idioma .bandera {
+        display: block;
+        width: 26px;
+        height: 18px;
+        object-fit: cover;
+        border-radius: 3px;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6), 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+    .idioma-flecha { width: 10px; height: 6px; transition: transform 0.15s; }
+    .selector-idioma.abierto .idioma-flecha { transform: rotate(180deg); }
+
+    /* El desplegable, hacia abajo y en vertical. Va con position: fixed y
+       un z-index altísimo para quedar por encima de TODO (la banda del menú,
+       el cartel de PA, los paneles de cada página...): su sitio exacto, justo
+       debajo de la bandera, lo calcula el guion de abajo al abrirlo. */
+    .lista-idiomas {
+        position: fixed;
+        top: 0;
+        right: 0;
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        min-width: 160px;
+        padding: 6px;
+        background: linear-gradient(180deg, #0d1f4a 0%, #153b63 100%);
+        border: 1px solid #b23cff;
+        border-radius: 10px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    }
+    .lista-idiomas[hidden] { display: none; }
+    .opcion-idioma {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 10px;
+        background: none;
+        border: none;
+        border-radius: 6px;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 14px;
+        text-align: left;
+        text-shadow: none;
+        cursor: pointer;
+    }
+    /* El élfico, con su nombre en tengwar en cualquier idioma de la web. */
+    .opcion-idioma[lang="sjn"] .nombre-idioma {
+        font-family: 'Alcarin Tengwar', Arial, sans-serif;
+        font-size: 17px;
+        line-height: 1;
+    }
+    .opcion-idioma:hover,
+    .opcion-idioma:focus-visible { background-color: rgba(255, 105, 180, 0.25); outline: none; }
+
+    /* En el inicio de sesión y el registro: flotando arriba a la derecha. */
+    .selector-flotante {
+        position: fixed;
+        top: 14px;
+        right: 16px;
+        z-index: 1000;
+    }
+    .selector-flotante .idioma-actual {
+        background: linear-gradient(180deg, #0d1f4a 0%, #153b63 100%);
+        border: 1px solid #b23cff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+</style>
+
+<script>
+(function () {
+    'use strict';
+    var caja = document.getElementById('selector-idioma');
+    var boton = document.getElementById('idioma-actual');
+    var lista = document.getElementById('lista-idiomas');
+    if (!caja || !boton || !lista) { return; }
+
+    function colocar() {
+        // Debajo de la bandera, alineado por la derecha con ella.
+        var r = boton.getBoundingClientRect();
+        lista.style.top = Math.round(r.bottom + 6) + 'px';
+        lista.style.right = Math.max(8, Math.round(document.documentElement.clientWidth - r.right)) + 'px';
+    }
+
+    function abrir(si) {
+        if (si) { colocar(); }
+        lista.hidden = !si;
+        caja.classList.toggle('abierto', si);
+        boton.setAttribute('aria-expanded', si ? 'true' : 'false');
+        if (si) {
+            var primera = lista.querySelector('.opcion-idioma');
+            if (primera) { primera.focus(); }
+        }
+    }
+    boton.addEventListener('click', function (e) {
+        e.stopPropagation();
+        abrir(lista.hidden);
+    });
+    // Se cierra al pulsar fuera o con Escape.
+    document.addEventListener('click', function (e) {
+        if (!caja.contains(e.target)) { abrir(false); }
+    });
+    // Si la ventana cambia o se desplaza, se cierra: si no, se quedaría
+    // flotando lejos de la bandera.
+    window.addEventListener('resize', function () { abrir(false); });
+    window.addEventListener('scroll', function () { if (!lista.hidden) { abrir(false); } }, { passive: true });
+    caja.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !lista.hidden) { abrir(false); boton.focus(); }
+    });
+})();
+</script>

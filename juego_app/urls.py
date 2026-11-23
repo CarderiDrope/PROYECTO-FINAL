@@ -71,6 +71,9 @@ urlpatterns = [
          name='reiniciar_partida'),
 
     # Perfil del jugador
+    # El selector de idioma (banderas). Fuera de /la-botica/ a propósito:
+    # cambiar de idioma recarga la página entera.
+    path('idioma/', views.cambiar_idioma, name='cambiar_idioma'),
     path(WEB + 'perfil/', views.perfil, name='perfil'),
     path(WEB + 'perfil/musica/anadir/', views.anadir_cancion, name='anadir_cancion'),
     path(WEB + 'perfil/musica/<int:pk>/editar/', views.editar_cancion,
@@ -113,6 +116,7 @@ urlpatterns = [
          name='cerrar_aviso_capitulo'),
 
     # Fichas de la biblioteca que se descubren en una escena concreta
+    path('api/biblioteca/aprecio/', views.apuntar_aprecio, name='apuntar_aprecio'),
     path('api/biblioteca/descubrir/', views.descubrir_en_biblioteca,
          name='descubrir_en_biblioteca'),
 

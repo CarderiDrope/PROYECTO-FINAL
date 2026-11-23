@@ -82,6 +82,8 @@ label pregunta_tutorial:
 
 # Capítulo 1 ---> Historia
 label le_pregunta:
+    # Al cochero no le gusta que le den conversación.
+    $ aprecio("cochero", -5, "cochero_pregunta")
     j "D-Disculpe..."
     show cochero 
     c "..."
@@ -201,11 +203,13 @@ label no_tengo_preguntas:
     return
 
 label estupenda:
+    $ aprecio("tio_glen", 5, "glen_cuarto")
     j "¡Es una preciosidad! Nunca he tenido tanto espacio para mí sola... ¡Me encanta, tio Glen! Muchas gracias."
     g "Me alegra que te guste. Sé que no es una habitación a parte como tal, pero he intentado darte tu espacio y tu privacidad."
     return
 
 label bien:
+    $ aprecio("tio_glen", -5, "glen_cuarto")
     j "Es bonita, aunque..."
     g "Aunque... ¿qué?"
     "[jugador!q] sonrió algo incómoda, dudando sobre qué decir."
@@ -215,6 +219,8 @@ label bien:
     return
 
 label no_te_preocupes:
+    # A Oliver no le convence que le den la razón en todo...
+    $ aprecio("oliver", -5, "oliver_disculpa")
     j "Entiendo que mi tío y tú tenéis posturas diferentes, y que yo he llegado en un momento en el que quizás esto era lo que menos necesitabas."
     j "Si te sirve de algo, yo tampoco quería tener a nadie vigilándome... Entiendo que así Glen se siente mejor, pero odio causaros problemas."
     o "..."
@@ -222,6 +228,8 @@ label no_te_preocupes:
     return
 
 label mira_si:
+    # ...y sí que le planten cara.
+    $ aprecio("oliver", 5, "oliver_disculpa")
     j "Has sido un borde, me has empujado con malas formas, y yo no sabía nada sobre lo que había dicho el tío Glen... y aun así, la has pagado conmigo como si todo fuese culpa mía."
     o "!!!"
     o "O-Oye, eso..."

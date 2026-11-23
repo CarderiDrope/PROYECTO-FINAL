@@ -50,8 +50,8 @@ def catalogo():
     filas = []
     for paquete in paquetes:
         filas.append({
-            'nombre': paquete.nombre,
-            'descripcion': paquete.descripcion,
+            'nombre': paquete.traducido('nombre'),
+            'descripcion': paquete.traducido('descripcion'),
             'icono': paquete.icono or '⚡',
             'cantidad_pa': paquete.cantidad_pa,
             'botellas': ICONOS_POR_PAQUETE.get(paquete.cantidad_pa, (0, 0, False))[0],

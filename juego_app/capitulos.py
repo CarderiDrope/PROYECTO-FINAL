@@ -5,6 +5,8 @@ navegador: recibe un usuario y devuelve datos, sin tocar peticiones ni
 plantillas.
 """
 
+from django.utils.translation import gettext_lazy
+
 from .models import Capitulo, CapituloCompletado, PartidaUsuario
 
 PROXIMAMENTE = 'proximamente'
@@ -14,14 +16,14 @@ REPETIR = 'repetir'
 JUGADO = 'jugado'
 
 TEXTO_BOTON = {
-    PROXIMAMENTE: 'Próximamente',
-    BLOQUEADO: 'Bloqueado',
-    EMPEZAR: 'Empezar capítulo',
-    REPETIR: 'Repetir capítulo',
+    PROXIMAMENTE: gettext_lazy('Próximamente'),
+    BLOQUEADO: gettext_lazy('Bloqueado'),
+    EMPEZAR: gettext_lazy('Empezar capítulo'),
+    REPETIR: gettext_lazy('Repetir capítulo'),
     # Un capítulo que ya queda por detrás: mismo texto que el recién
     # terminado, porque volver a él es igual de repetirlo. Lo que lo
     # distingue es que la tarjeta se ve pálida.
-    JUGADO: 'Repetir capítulo',
+    JUGADO: gettext_lazy('Repetir capítulo'),
 }
 
 
@@ -32,15 +34,15 @@ TEXTO_BOTON = {
 # decirle al jugador el que no es resulta desconcertante: si está repitiendo el
 # capítulo 1, "termina el capítulo anterior" no le dice nada, porque el
 # anterior lo terminó hace tiempo.
-TEXTO_BANNER_REPETICION = ('Estás repitiendo un capítulo anterior. Termínalo '
-                           'y este volverá a abrirse.')
+TEXTO_BANNER_REPETICION = gettext_lazy('Estás repitiendo un capítulo anterior. '
+                                       'Termínalo y este volverá a abrirse.')
 
 TEXTO_BANNER = {
-    PROXIMAMENTE: 'Todavía se está escribiendo. Vuelve otro día.',
-    BLOQUEADO: 'Termina el capítulo anterior para poder abrir éste.',
-    EMPEZAR: 'Es por donde te toca seguir.',
-    REPETIR: 'Aquí lo dejaste. Puedes volver a jugarlo cuando quieras.',
-    JUGADO: 'Ya lo terminaste. Repetirlo sustituirá tu partida guardada.',
+    PROXIMAMENTE: gettext_lazy('Todavía se está escribiendo. Vuelve otro día.'),
+    BLOQUEADO: gettext_lazy('Termina el capítulo anterior para poder abrir éste.'),
+    EMPEZAR: gettext_lazy('Es por donde te toca seguir.'),
+    REPETIR: gettext_lazy('Aquí lo dejaste. Puedes volver a jugarlo cuando quieras.'),
+    JUGADO: gettext_lazy('Ya lo terminaste. Repetirlo sustituirá tu partida guardada.'),
 }
 
 
@@ -116,7 +118,7 @@ def estado_de_capitulos(usuario):
 
         filas.append({
             'numero': capitulo.numero,
-            'titulo': capitulo.titulo,
+            'titulo': capitulo.traducido('titulo'),
             'etiqueta_renpy': capitulo.etiqueta_renpy,
             'estado': estado,
             'texto_boton': TEXTO_BOTON[estado],
@@ -124,7 +126,7 @@ def estado_de_capitulos(usuario):
             # cerrado por una repetición a medias va siempre por delante:
             # sin él, el jugador no sabría por qué no puede abrirlo.
             'texto_banner': (TEXTO_BANNER_REPETICION if por_repeticion
-                             else capitulo.descripcion
+                             else capitulo.traducido('descripcion')
                              or TEXTO_BANNER[estado]),
             # Para que la tarjeta pueda decir por qué está cerrado.
             'bloqueado_por_repeticion': por_repeticion,

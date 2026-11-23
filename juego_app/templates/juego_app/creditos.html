@@ -1,6 +1,7 @@
 {% extends 'juego_app/base.html' %}
+{% load i18n %}
 
-{% block title %}Créditos - La Botica{% endblock %}
+{% block title %}{% translate 'Créditos' %} - La Botica{% endblock %}
 
 {% load static %}
 
@@ -8,58 +9,64 @@
 
 {% block content %}
 
-    <h2 class="titulo-pagina">Créditos</h2>
+    <h2 class="titulo-pagina">{% translate 'Créditos' %}</h2>
     <div class="respiro" aria-hidden="true"></div>
 
     <div class="creditos">
 
         <section class="credito-panel">
-            <h3 class="credito-titulo">Sobre este proyecto</h3>
+            <h3 class="credito-titulo">{% translate 'Sobre este proyecto' %}</h3>
             <p>
+                {% blocktranslate trimmed %}
                 Mi nombre es Cinta Manrique del Pino, y esta página web es mi
                 proyecto final del curso de Python, de la escuela Tokio School.
                 En este apartado quiero aprovechar para señalar qué partes he
                 hecho yo, en qué web me he inspirado, y de dónde he sacado el
                 arte de la web.
+                {% endblocktranslate %}
             </p>
         </section>
 
         <section class="credito-panel">
-            <h3 class="credito-titulo">Diseño y programación</h3>
+            <h3 class="credito-titulo">{% translate 'Diseño y programación' %}</h3>
             <p>
+                {% blocktranslate trimmed %}
                 <b>Diseño de la página web:</b> está inspirada en Eldarya y
                 Corazón de Melón, ambas pertenecientes a la compañía francesa
                 Beemoov. Respecto al apartado de la programación, decir que la
                 he hecho valiéndome de Python y HTML, usando como apoyo la
                 técnica del vibe coding con Claude Code: Open.
+                {% endblocktranslate %}
             </p>
             <div class="inspiraciones">
                 <figure>
                     <a href="{% static 'juego_app/img/creditos/eldarya.jpg' %}" target="_blank" rel="noopener">
                         <img src="{% static 'juego_app/img/creditos/eldarya.jpg' %}"
-                             alt="Captura de la web de Eldarya" loading="lazy">
+                             alt="{% translate 'Captura de la web de Eldarya' %}" loading="lazy">
                     </a>
                     <figcaption>Eldarya</figcaption>
                 </figure>
                 <figure>
                     <a href="{% static 'juego_app/img/creditos/cdm.jpg' %}" target="_blank" rel="noopener">
                         <img src="{% static 'juego_app/img/creditos/cdm.jpg' %}"
-                             alt="Captura de la web de Corazón de Melón" loading="lazy">
+                             alt="{% translate 'Captura de la web de Corazón de Melón' %}" loading="lazy">
                     </a>
-                    <figcaption>Corazón de Melón</figcaption>
+                    <figcaption>{% translate 'Corazón de Melón' %}</figcaption>
                 </figure>
             </div>
         </section>
 
         <section class="credito-panel">
-            <h3 class="credito-titulo">Arte del videojuego</h3>
+            <h3 class="credito-titulo">{% translate 'Arte del videojuego' %}</h3>
             <p>
+                {% blocktranslate trimmed %}
                 El videojuego otome incorporado en la web es de invención mía,
                 tanto la historia como el diseño de los personajes. Sin
                 embargo, los fondos son de diversos artistas que os dejo aquí
                 abajo:
+                {% endblocktranslate %}
             </p>
-            <h4 class="credito-subtitulo">Artistas</h4>
+            <h4 class="credito-subtitulo">{% translate 'Artistas' %}</h4>
             <ul class="lista-autores">
                 <li><span class="autor">Anas Khalil</span>
                     <a href="https://anasofoz.artstation.com/" target="_blank" rel="noopener noreferrer">anasofoz.artstation.com</a></li>
@@ -82,7 +89,7 @@
                 <li><span class="autor">弥生がるた</span>
                     <a href="https://game-creators.camp/works/aLQxLABqqKN9vnRgM1jq" target="_blank" rel="noopener noreferrer">game-creators.camp</a></li>
             </ul>
-            <h4 class="credito-subtitulo">Arte generado con IA</h4>
+            <h4 class="credito-subtitulo">{% translate 'Arte generado con IA' %}</h4>
             <ul class="lista-autores">
                 <li><span class="autor">Artificial Dimension</span>
                     <a href="https://www.artstation.com/ad_studio/store?tab=digital_product" target="_blank" rel="noopener noreferrer">artstation.com/ad_studio</a></li>
@@ -92,17 +99,19 @@
         </section>
 
         <section class="credito-panel">
-            <h3 class="credito-titulo">Banda sonora</h3>
+            <h3 class="credito-titulo">{% translate 'Banda sonora' %}</h3>
             <p>
+                {% blocktranslate trimmed %}
                 En cuanto a la banda sonora del mismo, he usado las piezas
                 compuestas por estos artistas:
+                {% endblocktranslate %}
             </p>
             <ul class="lista-autores">
-                <li><span class="autor"><span class="cancion">«Celtic Fantasy (Acoustic) Loop»</span> de Ebunny</span>
+                <li><span class="autor"><span class="cancion">«Celtic Fantasy (Acoustic) Loop»</span> {% blocktranslate trimmed with autor="Ebunny" %}de {{ autor }}{% endblocktranslate %}</span>
                     <a href="https://pixabay.com/users/ebunny-22480773/" target="_blank" rel="noopener noreferrer">pixabay.com/users/ebunny</a></li>
-                <li><span class="autor"><span class="cancion">«Ominous/Dark Medieval/Fantasy Song»</span> de Montogoronto</span>
+                <li><span class="autor"><span class="cancion">«Ominous/Dark Medieval/Fantasy Song»</span> {% blocktranslate trimmed with autor="Montogoronto" %}de {{ autor }}{% endblocktranslate %}</span>
                     <a href="https://pixabay.com/users/montogoronto-34345685/" target="_blank" rel="noopener noreferrer">pixabay.com/users/montogoronto</a></li>
-                <li><span class="autor"><span class="cancion">«Medieval Fantasy Music»</span> de RoyaltyFreeMusicStudio</span>
+                <li><span class="autor"><span class="cancion">«Medieval Fantasy Music»</span> {% blocktranslate trimmed with autor="RoyaltyFreeMusicStudio" %}de {{ autor }}{% endblocktranslate %}</span>
                     <a href="https://pixabay.com/users/royaltyfreemusicstudio-41310078/" target="_blank" rel="noopener noreferrer">pixabay.com/users/royaltyfreemusicstudio</a></li>
             </ul>
         </section>

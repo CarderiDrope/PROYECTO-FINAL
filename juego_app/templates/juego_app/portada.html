@@ -1,7 +1,7 @@
 {% extends 'juego_app/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Inicio - La Botica{% endblock %}
+{% block title %}{% translate 'Inicio' %} - La Botica{% endblock %}
 
 {% block content %}
 
@@ -24,14 +24,14 @@
             {% if capitulos %}
                 <div class="banner" id="banner">
                     <button type="button" class="flecha" id="flecha-anterior"
-                            aria-label="Capítulo anterior">‹</button>
+                            aria-label="{% translate 'Capítulo anterior' %}">‹</button>
 
                     <div class="banner-vista">
                         {% for capitulo in capitulos %}
                             <article class="diapositiva" data-diapositiva hidden
                                      data-cartel="{{ capitulo.cartel }}">
                                 <span class="diapositiva-numero">
-                                    Capítulo {{ capitulo.numero }}
+                                    {% blocktranslate trimmed with numero=capitulo.numero %}Capítulo {{ numero }}{% endblocktranslate %}
                                 </span>
                                 <h3 class="diapositiva-titulo">{{ capitulo.titulo }}</h3>
                                 <p class="diapositiva-texto">{{ capitulo.texto_banner }}</p>
@@ -52,7 +52,7 @@
                     </div>
 
                     <button type="button" class="flecha" id="flecha-siguiente"
-                            aria-label="Capítulo siguiente">›</button>
+                            aria-label="{% translate 'Capítulo siguiente' %}">›</button>
                 </div>
 
                 <!-- Aquí iban los puntos de cada capítulo. Se quitaron, pero
@@ -66,46 +66,46 @@
               <div class="fila-baldosas">
                 <a class="baldosa grande con-imagen" href="{% url 'inicio_juego' %}"
                    data-simbolo="▶" style="--tono-a:#c2185b; --tono-b:#7b1f52; --fondo:url('{% static 'juego_app/img/tarjetas/tarjeta_jugar.jpg' %}');">
-                    <span class="baldosa-titulo">Jugar</span>
-                    <span class="baldosa-pie">Sigue tu historia donde la dejaste</span>
+                    <span class="baldosa-titulo">{% translate 'Jugar' %}</span>
+                    <span class="baldosa-pie">{% translate 'Sigue tu historia donde la dejaste' %}</span>
                 </a>
 
                 <a class="baldosa grande con-imagen" href="{% url 'capitulos' %}"
                    data-simbolo="📖" style="--tono-a:#5c3f8f; --tono-b:#3a2a63; --fondo:url('{% static 'juego_app/img/tarjetas/tarjeta_capitulos.jpg' %}');">
-                    <span class="baldosa-titulo">Capítulos</span>
-                    <span class="baldosa-pie">Elige por dónde quieres jugar</span>
+                    <span class="baldosa-titulo">{% translate 'Capítulos' %}</span>
+                    <span class="baldosa-pie">{% translate 'Elige por dónde quieres jugar' %}</span>
                 </a>
 
                 <a class="baldosa grande con-imagen" href="{% url 'biblioteca' %}"
                    data-simbolo="📚" style="--tono-a:#2e7d52; --tono-b:#1e5638; --fondo:url('{% static 'juego_app/img/tarjetas/tarjeta_biblioteca.jpg' %}');">
-                    <span class="baldosa-titulo">Biblioteca</span>
-                    <span class="baldosa-pie">Lugares, personajes y archivos que has descubierto</span>
+                    <span class="baldosa-titulo">{% translate 'Biblioteca' %}</span>
+                    <span class="baldosa-pie">{% translate 'Lugares, personajes y archivos que has descubierto' %}</span>
                 </a>
               </div>
               <div class="fila-baldosas pequenas">
 
                 <a class="baldosa con-imagen" href="{% url 'perfil' %}"
                    data-simbolo="👤" style="--tono-a:#2f6d7a; --tono-b:#1f4c56; --fondo:url('{% static 'juego_app/img/tarjetas/tarjeta_perfil.jpg' %}');">
-                    <span class="baldosa-titulo">Perfil</span>
-                    <span class="baldosa-pie">Tu nombre y tu signo</span>
+                    <span class="baldosa-titulo">{% translate 'Perfil' %}</span>
+                    <span class="baldosa-pie">{% translate 'Tu nombre y tu signo' %}</span>
                 </a>
 
                 <a class="baldosa con-imagen" href="{% url 'inventario' %}"
                    data-simbolo="🎒" style="--tono-a:#8a5a2b; --tono-b:#5e3c1c; --fondo:url('{% static 'juego_app/img/tarjetas/tarjeta_inventario.jpg' %}');">
-                    <span class="baldosa-titulo">Inventario</span>
-                    <span class="baldosa-pie">Lo que llevas encima</span>
+                    <span class="baldosa-titulo">{% translate 'Inventario' %}</span>
+                    <span class="baldosa-pie">{% translate 'Lo que llevas encima' %}</span>
                 </a>
 
                 <a class="baldosa con-imagen" href="{% url 'tienda' %}"
                    data-simbolo="🛒" style="--tono-a:#6b6b2f; --tono-b:#494a1f; --fondo:url('{% static 'juego_app/img/tarjetas/tarjeta_tienda.jpg' %}');">
-                    <span class="baldosa-titulo">Tienda</span>
-                    <span class="baldosa-pie">Paquetes de PA (maqueta)</span>
+                    <span class="baldosa-titulo">{% translate 'Tienda' %}</span>
+                    <span class="baldosa-pie">{% translate 'Paquetes de PA (maqueta)' %}</span>
                 </a>
 
                 <a class="baldosa con-imagen" href="{% url 'creditos' %}"
                    data-simbolo="✨" style="--tono-a:#7a3f8f; --tono-b:#4f2a63; --fondo:url('{% static 'juego_app/img/tarjetas/tarjeta_creditos.jpg' %}');">
-                    <span class="baldosa-titulo">Créditos</span>
-                    <span class="baldosa-pie">Quién ha hecho La Botica</span>
+                    <span class="baldosa-titulo">{% translate 'Créditos' %}</span>
+                    <span class="baldosa-pie">{% translate 'Quién ha hecho La Botica' %}</span>
                 </a>
               </div>
             </nav>
@@ -253,6 +253,10 @@
             position: relative;
             z-index: 2;
         }
+        /* La cabecera, por encima de la barra de navegación y del cartel de
+           PA (z-index 3): de ella cuelga el desplegable de idiomas, y con el
+           mismo nivel que la barra, ésta (que va después) lo tapaba. */
+        body:has(.portada) .main-header { z-index: 20; }
         /* Todo lo de dentro va por delante de los dos rectángulos. */
         .zona > * { position: relative; z-index: 1; }
 
@@ -693,13 +697,11 @@
         Array.prototype.forEach.call(conAviso, function (enlace) {
             enlace.addEventListener('click', function (evento) {
                 var seguir = window.confirm(
-                    'Vas a repetir este capítulo.' +
+                    '{{ _("Vas a repetir este capítulo.")|escapejs }}' +
                     String.fromCharCode(10, 10) +
-                    'Tu partida guardada actual se sustituirá por la nueva. ' +
-                    'Los capítulos que ya has terminado seguirán marcados ' +
-                    'como completados.' +
+                    '{{ _("Tu partida guardada actual se sustituirá por la nueva. Los capítulos que ya has terminado seguirán marcados como completados.")|escapejs }}' +
                     String.fromCharCode(10, 10) +
-                    '¿Quieres continuar?'
+                    '{{ _("¿Quieres continuar?")|escapejs }}'
                 );
                 if (!seguir) {
                     evento.preventDefault();

@@ -1,0 +1,1555 @@
+# Traduccion de La Botica: Italiano (it).
+# Se genera con "python manage.py traducciones extraer";
+# las traducciones (msgstr) se escriben a mano.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: it\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Recoge tus %(n)s PA de hoy"
+msgstr "Ritira i tuoi %(n)s PA di oggi"
+
+msgid "Recoger los %(n)s PA de hoy"
+msgstr "Ritirare i %(n)s PA di oggi"
+
+msgid "Pulsa para cambiar el saldo (modo de pruebas)"
+msgstr "Clicca per cambiare il saldo (modalità di prova)"
+
+msgid "Puntos de Acción: cada paso de la historia cuesta 1"
+msgstr "Punti Azione: ogni passo della storia costa 1"
+
+msgid "PA"
+msgstr "PA"
+
+msgid "Lista de música"
+msgstr "Playlist"
+
+msgid "Cargando…"
+msgstr "Caricamento…"
+
+msgid "Orden aleatorio"
+msgstr "Riproduzione casuale"
+
+msgid "Anterior"
+msgstr "Precedente"
+
+msgid "Canción anterior"
+msgstr "Canzone precedente"
+
+msgid "Reproducir"
+msgstr "Riproduci"
+
+msgid "Siguiente"
+msgstr "Successiva"
+
+msgid "Canción siguiente"
+msgstr "Canzone successiva"
+
+msgid "Repetir la lista"
+msgstr "Ripeti la playlist"
+
+msgid "Silenciar"
+msgstr "Silenzia"
+
+msgid "Volumen"
+msgstr "Volume"
+
+msgid "El enlace del vídeo no es válido"
+msgstr "Il link del video non è valido"
+
+msgid "Tu navegador no puede reproducirlo"
+msgstr "Il tuo browser non riesce a riprodurlo"
+
+msgid "El vídeo ya no existe o es privado"
+msgstr "Il video non esiste più o è privato"
+
+msgid "Su autor no deja oírlo fuera de YouTube"
+msgstr "Il suo autore non permette di ascoltarlo fuori da YouTube"
+
+msgid "YouTube no reconoce esta web"
+msgstr "YouTube non riconosce questo sito"
+
+msgid "No se puede reproducir"
+msgstr "Impossibile riprodurre"
+
+msgid "SoundCloud no deja oírla aquí"
+msgstr "SoundCloud non permette di ascoltarla qui"
+
+msgid "Se ha cortado la carga"
+msgstr "Il caricamento si è interrotto"
+
+msgid "No se ha podido descargar"
+msgstr "Impossibile scaricarlo"
+
+msgid "El audio está estropeado"
+msgstr "L'audio è danneggiato"
+
+msgid "Ese enlace no es un audio que se pueda oír"
+msgstr "Quel link non è un audio ascoltabile"
+
+msgid "Vídeo de YouTube"
+msgstr "Video di YouTube"
+
+msgid "Canción de SoundCloud"
+msgstr "Brano di SoundCloud"
+
+msgid "Enlace de audio"
+msgstr "Link audio"
+
+msgid "Pausar"
+msgstr "Pausa"
+
+msgid "Repetir esta canción"
+msgstr "Ripeti questa canzone"
+
+msgid "Sin repetir"
+msgstr "Senza ripetizione"
+
+msgid "Orden aleatorio (puesto)"
+msgstr "Riproduzione casuale (attiva)"
+
+msgid "Quitar el silencio"
+msgstr "Riattiva l'audio"
+
+msgid "Cambiar de idioma"
+msgstr "Cambia lingua"
+
+msgid "Ayuda"
+msgstr "Aiuto"
+
+msgid "Buscar: PA, foto, guardar, objetos..."
+msgstr "Cerca: PA, foto, salvare, oggetti..."
+
+msgid "Buscar en las preguntas frecuentes"
+msgstr "Cerca nelle domande frequenti"
+
+msgid "Ninguna pregunta coincide con lo que buscas."
+msgstr "Nessuna domanda corrisponde alla tua ricerca."
+
+msgid "¿No encuentras lo que buscabas? Esta web es un proyecto de fin de grado, así que lo más probable es que eso todavía no exista."
+msgstr "Non trovi quello che cercavi? Questo sito è un progetto di fine corso, quindi molto probabilmente non esiste ancora."
+
+msgid "Ir al inicio"
+msgstr "Vai alla pagina iniziale"
+
+msgid "Hola,"
+msgstr "Ciao,"
+
+msgid "Ir a tu perfil (cuenta: %(cuenta)s)"
+msgstr "Vai al tuo profilo (account: %(cuenta)s)"
+
+msgid "Cambiar a modo diurno"
+msgstr "Passa alla modalità giorno"
+
+msgid "Ayuda: cómo funciona la web"
+msgstr "Aiuto: come funziona il sito"
+
+msgid "Cerrar sesión"
+msgstr "Esci"
+
+msgid "Inicio"
+msgstr "Inizio"
+
+msgid "Jugar"
+msgstr "Gioca"
+
+msgid "Capítulos"
+msgstr "Capitoli"
+
+msgid "Biblioteca"
+msgstr "Biblioteca"
+
+msgid "Inventario"
+msgstr "Inventario"
+
+msgid "Perfil"
+msgstr "Profilo"
+
+msgid "Tienda"
+msgstr "Negozio"
+
+msgid "Créditos"
+msgstr "Crediti"
+
+msgid "Hemos tocado tu capítulo"
+msgstr "Abbiamo modificato il tuo capitolo"
+
+msgid "Hemos cambiado el capítulo que tenías a medias. El punto por el que ibas dentro de ese capítulo ya no encaja con la versión nueva, así que tendrás que empezarlo otra vez."
+msgstr "Abbiamo modificato il capitolo che avevi a metà. Il punto in cui eri arrivata non corrisponde più alla nuova versione, quindi dovrai ricominciarlo."
+
+msgid "<b>No pierdes nada más.</b> Los capítulos que ya tenías terminados, tus objetos y tu biblioteca siguen igual, y tus PA tampoco se han tocado."
+msgstr "<b>Non perdi nient'altro.</b> I capitoli che avevi già finito, i tuoi oggetti e la tua biblioteca restano uguali, e anche i tuoi PA non sono stati toccati."
+
+msgid "por las molestias, ya en tu cuenta"
+msgstr "per il disturbo, già sul tuo account"
+
+msgid "Entendido"
+msgstr "Capito"
+
+msgid "Hay novedades en un capítulo"
+msgstr "Novità in un capitolo"
+
+msgid "Hemos cambiado un capítulo que tú ya tenías terminado, así que hay cosas que no has llegado a ver."
+msgstr "Abbiamo modificato un capitolo che avevi già finito, quindi ci sono cose che non hai ancora visto."
+
+msgid "<b>Tu partida no se ha tocado.</b> Puedes seguir adelante como si nada: esto es sólo para que lo sepas."
+msgstr "<b>La tua partita non è stata toccata.</b> Puoi andare avanti come se niente fosse: è solo perché tu lo sappia."
+
+msgid "Si decides rejugarlo, te damos <b>+500 PA</b> por las molestias."
+msgstr "Se decidi di rigiocarlo, ti diamo <b>+500 PA</b> per il disturbo."
+
+msgid "Ver capítulos"
+msgstr "Vedi capitoli"
+
+msgid "Ahora no"
+msgstr "Non ora"
+
+msgid "Capítulo"
+msgstr "Capitolo"
+
+msgid "Tu partida guardada era de una versión anterior."
+msgstr "La tua partita salvata era di una versione precedente."
+
+msgid "Cambiar a modo nocturno"
+msgstr "Passa alla modalità notte"
+
+msgid "Sin descubrir"
+msgstr "Niente di scoperto"
+
+msgid "%(n)s de %(total)s descubierto"
+msgstr "%(n)s di %(total)s scoperto"
+
+msgid "%(n)s de %(total)s descubiertos"
+msgstr "%(n)s di %(total)s scoperti"
+
+msgid "Pulsa un documento para ver lo que dice."
+msgstr "Clicca su un documento per leggere cosa dice."
+
+msgid "Capítulo %(numero)s: %(titulo)s"
+msgstr "Capitolo %(numero)s: %(titulo)s"
+
+msgid "Love-o-metro de %(nombre)s"
+msgstr "Love-o-metro di %(nombre)s"
+
+msgid "%(puntos)s puntos con %(nombre)s"
+msgstr "%(puntos)s punti con %(nombre)s"
+
+msgid "love-o-metro: %(porcentaje)s%%"
+msgstr "love-o-metro: %(porcentaje)s%%"
+
+msgid "Seguir jugando"
+msgstr "Continua a giocare"
+
+msgid "<b>Tienes una relectura a medias</b> del capítulo %(numero)s: %(titulo)s."
+msgstr "<b>Hai una rilettura a metà</b> del capitolo %(numero)s: %(titulo)s."
+
+msgid "No cuenta para tu partida. Puedes seguirla cuando quieras o tirarla y no pasa nada."
+msgstr "Non conta per la tua partita. Puoi riprenderla quando vuoi o buttarla via, non succede niente."
+
+msgid "Continuar relectura"
+msgstr "Continua la rilettura"
+
+msgid "En pausa mientras repites otro capítulo"
+msgstr "In pausa mentre rigiochi un altro capitolo"
+
+msgid "Vas a descartar la relectura del capítulo %(numero)s. Tu partida no se toca. ¿Seguro?"
+msgstr "Stai per scartare la rilettura del capitolo %(numero)s. La tua partita non viene toccata. Sei sicura?"
+
+msgid "Descartar"
+msgstr "Scarta"
+
+msgid "Capítulo %(numero)s"
+msgstr "Capitolo %(numero)s"
+
+msgid "Releer capítulo (Sin PAs)"
+msgstr "Rileggi il capitolo (senza PA)"
+
+msgid "Todavía no hay capítulos publicados."
+msgstr "Non ci sono ancora capitoli pubblicati."
+
+msgid "Ya tienes una relectura a medias del capítulo"
+msgstr "Hai già una rilettura a metà del capitolo"
+
+msgid "Empezar otra la sustituye y se pierde por dónde ibas en ella. Tu partida no se toca."
+msgstr "Iniziarne un'altra la sostituisce e perdi il punto in cui eri. La tua partita non viene toccata."
+
+msgid "¿Quieres continuar?"
+msgstr "Vuoi continuare?"
+
+msgid "Vas a repetir este capítulo."
+msgstr "Stai per rigiocare questo capitolo."
+
+msgid "Tu partida guardada actual se sustituirá por la nueva. Los capítulos que ya has terminado seguirán marcados como completados."
+msgstr "La tua partita salvata attuale verrà sostituita dalla nuova. I capitoli che hai già finito resteranno segnati come completati."
+
+msgid "Las fichas de la biblioteca que descubriste en este capítulo y en los siguientes se volverán a tapar hasta que pases otra vez por ellas, y el inventario volverá a como lo tenías al empezar este capítulo."
+msgstr "Le schede della biblioteca che hai scoperto in questo capitolo e nei successivi torneranno nascoste finché non ci ripasserai, e l'inventario tornerà com'era all'inizio di questo capitolo."
+
+msgid "Sobre este proyecto"
+msgstr "Su questo progetto"
+
+msgid "Mi nombre es Cinta Manrique del Pino, y esta página web es mi proyecto final del curso de Python, de la escuela Tokio School. En este apartado quiero aprovechar para señalar qué partes he hecho yo, en qué web me he inspirado, y de dónde he sacado el arte de la web."
+msgstr "Mi chiamo Cinta Manrique del Pino, e questo sito è il mio progetto finale del corso di Python della scuola Tokio School. In questa sezione voglio indicare quali parti ho fatto io, a quali siti mi sono ispirata e da dove viene la grafica del sito."
+
+msgid "Diseño y programación"
+msgstr "Design e programmazione"
+
+msgid "<b>Diseño de la página web:</b> está inspirada en Eldarya y Corazón de Melón, ambas pertenecientes a la compañía francesa Beemoov. Respecto al apartado de la programación, decir que la he hecho valiéndome de Python y HTML, usando como apoyo la técnica del vibe coding con Claude Code: Open."
+msgstr "<b>Design del sito:</b> è ispirato a Eldarya e Dolce Flirt, entrambi della società francese Beemoov. Quanto alla programmazione, l'ho realizzata con Python e HTML, appoggiandomi alla tecnica del vibe coding con Claude Code: Open."
+
+msgid "Captura de la web de Eldarya"
+msgstr "Schermata del sito di Eldarya"
+
+msgid "Captura de la web de Corazón de Melón"
+msgstr "Schermata del sito di Dolce Flirt"
+
+msgid "Corazón de Melón"
+msgstr "Dolce Flirt"
+
+msgid "Arte del videojuego"
+msgstr "Grafica del videogioco"
+
+msgid "El videojuego otome incorporado en la web es de invención mía, tanto la historia como el diseño de los personajes. Sin embargo, los fondos son de diversos artistas que os dejo aquí abajo:"
+msgstr "Il videogioco otome incluso nel sito è di mia invenzione, sia la storia sia il design dei personaggi. Tuttavia, gli sfondi sono di vari artisti, che vi lascio qui sotto:"
+
+msgid "Artistas"
+msgstr "Artisti"
+
+msgid "Arte generado con IA"
+msgstr "Arte generata con IA"
+
+msgid "Banda sonora"
+msgstr "Colonna sonora"
+
+msgid "En cuanto a la banda sonora del mismo, he usado las piezas compuestas por estos artistas:"
+msgstr "Per la colonna sonora ho usato brani composti da questi artisti:"
+
+msgid "de %(autor)s"
+msgstr "di %(autor)s"
+
+msgid "Juego"
+msgstr "Gioco"
+
+msgid "Relectura - Capítulo %(numero)s"
+msgstr "Rilettura - Capitolo %(numero)s"
+
+msgid "Tu aventura"
+msgstr "La tua avventura"
+
+msgid "Te has quedado sin PA"
+msgstr "Hai finito i PA"
+
+msgid "No puedes avanzar más en la historia por hoy. Vuelve a conectarte mañana y recibirás tus Puntos de Acción del día."
+msgstr "Per oggi non puoi andare più avanti nella storia. Torna domani e riceverai i tuoi Punti Azione del giorno."
+
+msgid "No se ha podido cargar tu partida."
+msgstr "Impossibile caricare la tua partita."
+
+msgid "No se ha podido guardar tu progreso. Reintentando..."
+msgstr "Impossibile salvare i tuoi progressi. Nuovo tentativo..."
+
+msgid "No se ha podido cargar tu partida. Recarga la página."
+msgstr "Impossibile caricare la tua partita. Ricarica la pagina."
+
+msgid "No se ha podido restaurar tu partida."
+msgstr "Impossibile ripristinare la tua partita."
+
+msgid "No se ha podido cargar el juego. Recarga la página."
+msgstr "Impossibile caricare il gioco. Ricarica la pagina."
+
+msgid "<b>Repetición libre</b> — estás releyendo el capítulo %(numero)s. Nada de lo que hagas aquí afecta a tu partida: ni el progreso, ni los objetos, ni lo descubierto. <b>Y no gasta PA</b>, porque ya lo pagaste al jugarlo."
+msgstr "<b>Rigioco libero</b> — stai rileggendo il capitolo %(numero)s. Niente di quello che fai qui influisce sulla tua partita: né i progressi, né gli oggetti, né quello che hai scoperto. <b>E non costa PA</b>, perché l'hai già pagato giocandolo."
+
+msgid "Volver a mi partida"
+msgstr "Torna alla mia partita"
+
+msgid "Cargando tu partida..."
+msgstr "Caricamento della tua partita..."
+
+msgid "Ajustes de sonido"
+msgstr "Impostazioni audio"
+
+msgid "Ajustes"
+msgstr "Impostazioni"
+
+msgid "Música"
+msgstr "Musica"
+
+msgid "Silenciar la música"
+msgstr "Silenzia la musica"
+
+msgid "Disponible cuando cargue el juego."
+msgstr "Disponibile quando il gioco sarà caricato."
+
+msgid "Tu progreso se guarda solo y va ligado a tu cuenta: puedes cerrar la pestaña y seguir desde otro ordenador donde lo dejaste."
+msgstr "I tuoi progressi si salvano da soli e sono legati al tuo account: puoi chiudere la scheda e continuare da un altro computer da dove avevi lasciato."
+
+msgid "a las"
+msgstr "alle"
+
+msgid "Partida recuperada: continúas donde lo dejaste."
+msgstr "Partita recuperata: continui da dove avevi lasciato."
+
+msgid "Partida nueva: tu progreso se guardará solo."
+msgstr "Nuova partita: i tuoi progressi si salveranno da soli."
+
+msgid "Guardando progreso..."
+msgstr "Salvataggio in corso..."
+
+msgid "Progreso guardado en tu cuenta"
+msgstr "Progressi salvati sul tuo account"
+
+msgid "Has entrado con otra cuenta en este navegador: recarga la página para jugar con la cuenta actual."
+msgstr "Hai effettuato l'accesso con un altro account in questo browser: ricarica la pagina per giocare con l'account attuale."
+
+msgid "Tu sesión ha caducado: vuelve a iniciar sesión para guardar."
+msgstr "La tua sessione è scaduta: accedi di nuovo per salvare."
+
+msgid "Problema al guardar tu progreso."
+msgstr "Problema nel salvare i tuoi progressi."
+
+msgid "Activar la música"
+msgstr "Attiva la musica"
+
+msgid "No se pudieron cargar los ajustes de sonido."
+msgstr "Impossibile caricare le impostazioni audio."
+
+msgid "En tu mochila"
+msgstr "Nel tuo zaino"
+
+msgid "Ya utilizados"
+msgstr "Già usati"
+
+msgid "Todos"
+msgstr "Tutti"
+
+msgid "Usado el %(fecha)s"
+msgstr "Usato il %(fecha)s"
+
+msgid "Pulsa un objeto para ver de dónde salió y qué es."
+msgstr "Clicca su un oggetto per vedere da dove viene e cos'è."
+
+msgid "Tu inventario está vacío."
+msgstr "Il tuo inventario è vuoto."
+
+msgid "Los objetos que encuentres o que te den por el camino aparecerán aquí."
+msgstr "Gli oggetti che trovi o che ti danno lungo il cammino appariranno qui."
+
+msgid "No llevas ningún objeto encima ahora mismo."
+msgstr "Al momento non porti con te nessun oggetto."
+
+msgid "Todavía no has gastado ningún objeto."
+msgstr "Non hai ancora usato nessun oggetto."
+
+msgid "No tienes ningún objeto."
+msgstr "Non hai nessun oggetto."
+
+msgid "Iniciar sesión"
+msgstr "Accedi"
+
+msgid "Crear una cuenta"
+msgstr "Crea un account"
+
+msgid "Entrar al juego"
+msgstr "Entra nel gioco"
+
+msgid "Tu perfil"
+msgstr "Il tuo profilo"
+
+msgid "Foto de perfil de %(nombre)s"
+msgstr "Foto profilo di %(nombre)s"
+
+msgid "Cambiar la foto"
+msgstr "Cambia foto"
+
+msgid "Quitar la foto"
+msgstr "Rimuovi foto"
+
+msgid "JPG, PNG, WEBP o GIF, hasta 5 MB."
+msgstr "JPG, PNG, WEBP o GIF, fino a 5 MB."
+
+msgid "Pulsa para cambiar tu nombre"
+msgstr "Clicca per cambiare il tuo nome"
+
+msgid "Guardar"
+msgstr "Salva"
+
+msgid "Cuenta: %(cuenta)s"
+msgstr "Account: %(cuenta)s"
+
+msgid "Pulsa para poner tu cumpleaños"
+msgstr "Clicca per inserire il tuo compleanno"
+
+msgid "Cumpleaños: %(fecha)s"
+msgstr "Compleanno: %(fecha)s"
+
+msgid "Pon tu cumpleaños"
+msgstr "Inserisci il tuo compleanno"
+
+msgid "Redes sociales"
+msgstr "Social network"
+
+msgid "Quitar esta red"
+msgstr "Rimuovi questo social"
+
+msgid "Aún no has añadido redes sociales."
+msgstr "Non hai ancora aggiunto nessun social network."
+
+msgid "Añadir"
+msgstr "Aggiungi"
+
+msgid "Cancelar"
+msgstr "Annulla"
+
+msgid "Añadir una red social"
+msgstr "Aggiungi un social network"
+
+msgid "Hasta %(n)s redes."
+msgstr "Fino a %(n)s social."
+
+msgid "Biografía corta"
+msgstr "Biografia breve"
+
+msgid "Pulsa para escribir tu biografía"
+msgstr "Clicca per scrivere la tua biografia"
+
+msgid "Pulsa aquí para contar algo sobre ti."
+msgstr "Clicca qui per raccontare qualcosa di te."
+
+msgid "Pulsa para cambiar el nombre de la lista"
+msgstr "Clicca per rinominare la playlist"
+
+msgid "Que la lista suene por toda la web (menos en el juego)"
+msgstr "Riproduci la playlist in tutto il sito (tranne nel gioco)"
+
+msgid "Que suene de fondo"
+msgstr "Riproduci in sottofondo"
+
+msgid "<b>Consejo:</b> mejor canciones de SoundCloud. Las de YouTube rara vez dejan que se oigan fuera de su web."
+msgstr "<b>Consiglio:</b> meglio canzoni di SoundCloud. Quelle di YouTube si lasciano ascoltare raramente fuori dal loro sito."
+
+msgid "No se puede oír desde esta web"
+msgstr "Non si può ascoltare da questo sito"
+
+msgid "Escuchar"
+msgstr "Ascolta"
+
+msgid "Escuchar %(titulo)s"
+msgstr "Ascolta %(titulo)s"
+
+msgid "Abrir el enlace (%(origen)s)"
+msgstr "Apri il link (%(origen)s)"
+
+msgid "Abrir el enlace"
+msgstr "Apri il link"
+
+msgid "Cambiar el título o el enlace"
+msgstr "Cambia il titolo o il link"
+
+msgid "Editar %(titulo)s"
+msgstr "Modifica %(titulo)s"
+
+msgid "Quitar de la lista"
+msgstr "Rimuovi dalla playlist"
+
+msgid "Quitar %(titulo)s"
+msgstr "Rimuovi %(titulo)s"
+
+msgid "Título (opcional)"
+msgstr "Titolo (facoltativo)"
+
+msgid "Enlace de la canción"
+msgstr "Link della canzone"
+
+msgid "Todavía no hay canciones. Añade un enlace de YouTube, de SoundCloud o de un audio con el «+»."
+msgstr "Ancora nessuna canzone. Aggiungi un link di YouTube, di SoundCloud o di un audio con il «+»."
+
+msgid "Añadir canción"
+msgstr "Aggiungi canzone"
+
+msgid "Añadir una canción"
+msgstr "Aggiungi una canzone"
+
+msgid "Hasta %(n)s canciones: de YouTube, de SoundCloud o enlaces de audio (.mp3, .ogg…)."
+msgstr "Fino a %(n)s canzoni: da YouTube, da SoundCloud o link audio (.mp3, .ogg…)."
+
+msgid "¿Quitar tu foto de perfil?"
+msgstr "Rimuovere la tua foto profilo?"
+
+msgid "Capítulo anterior"
+msgstr "Capitolo precedente"
+
+msgid "Capítulo siguiente"
+msgstr "Capitolo successivo"
+
+msgid "Sigue tu historia donde la dejaste"
+msgstr "Continua la tua storia da dove l'hai lasciata"
+
+msgid "Elige por dónde quieres jugar"
+msgstr "Scegli da dove vuoi giocare"
+
+msgid "Lugares, personajes y archivos que has descubierto"
+msgstr "Luoghi, personaggi e archivi che hai scoperto"
+
+msgid "Tu nombre y tu signo"
+msgstr "Il tuo nome e il tuo segno"
+
+msgid "Lo que llevas encima"
+msgstr "Quello che porti con te"
+
+msgid "Paquetes de PA (maqueta)"
+msgstr "Pacchetti di PA (prototipo)"
+
+msgid "Quién ha hecho La Botica"
+msgstr "Chi ha creato La Botica"
+
+msgid "Registrarse"
+msgstr "Registrati"
+
+msgid "Esta tienda es una maqueta"
+msgstr "Questo negozio è un prototipo"
+
+msgid "No se puede comprar nada: no hay pasarela de pago ni forma de que estos paquetes sumen PA a tu cuenta. Está aquí para enseñar cómo quedaría la sección. Los PA se siguen consiguiendo gratis, con el regalo de cada día."
+msgstr "Non si può comprare niente: non c'è un sistema di pagamento né un modo perché questi pacchetti aggiungano PA al tuo account. È qui per mostrare come sarebbe la sezione. I PA restano gratuiti, con il regalo di ogni giorno."
+
+msgid "El más<br>popular"
+msgstr "Il più<br>popolare"
+
+msgid "Mejor<br>precio"
+msgstr "Miglior<br>prezzo"
+
+msgid "Comprar %(pa)s PA por %(precio)s euros"
+msgstr "Compra %(pa)s PA per %(precio)s euro"
+
+msgid "Todavía no hay paquetes a la venta."
+msgstr "Non ci sono ancora pacchetti in vendita."
+
+msgid "Resumen de tu compra"
+msgstr "Riepilogo del tuo acquisto"
+
+msgid "Paquete"
+msgstr "Pacchetto"
+
+msgid "Recibirías"
+msgstr "Riceveresti"
+
+msgid "Total"
+msgstr "Totale"
+
+msgid "La pasarela de pago no está disponible en esta versión del proyecto. Ningún importe se va a cobrar y no se añadirá ningún PA a tu cuenta."
+msgstr "Il sistema di pagamento non è disponibile in questa versione del progetto. Non verrà addebitato nessun importo e non verrà aggiunto nessun PA al tuo account."
+
+msgid "Pagar (no disponible)"
+msgstr "Paga (non disponibile)"
+
+msgid "Volver a la tienda"
+msgstr "Torna al negozio"
+
+msgid "Los PA (Puntos de Acción)"
+msgstr "I PA (Punti Azione)"
+
+msgid "Jugar y guardar"
+msgstr "Giocare e salvare"
+
+msgid "Releer capítulos (sin que cuente)"
+msgstr "Rileggere i capitoli (senza che conti)"
+
+msgid "Biblioteca e inventario"
+msgstr "Biblioteca e inventario"
+
+msgid "Modo diurno y nocturno"
+msgstr "Modalità giorno e notte"
+
+msgid "Idioma"
+msgstr "Lingua"
+
+msgid "Si algo no va bien"
+msgstr "Se qualcosa non va"
+
+msgid "¿Qué son los PA?"
+msgstr "Cosa sono i PA?"
+
+msgid ""
+"Son la energía con la que avanzas en la historia. Cada paso que das en el juego cuesta 1 PA, así que marcan cuánto puedes jugar de una sentada.\n"
+"\n"
+"Los tienes siempre a la vista en el contador de PA: en Inicio, arriba a la derecha; en la pantalla de Jugar, en la misma línea que el aviso de guardado; y en las demás secciones, justo debajo del menú."
+msgstr ""
+"Sono l'energia con cui vai avanti nella storia. Ogni passo che fai nel gioco costa 1 PA, quindi stabiliscono quanto puoi giocare di fila.\n"
+"\n"
+"Li hai sempre sott'occhio nel contatore dei PA: nella pagina Inizio, in alto a destra; nella schermata Gioca, sulla stessa riga dell'avviso di salvataggio; e nelle altre sezioni, subito sotto il menu."
+
+msgid "¿Cómo consigo PA?"
+msgstr "Come ottengo i PA?"
+
+msgid ""
+"Gratis, cada día. A la izquierda del contador de PA aparece un paquete de regalo: púlsalo y se te ingresan 1000 PA de golpe.\n"
+"\n"
+"Sólo hay un regalo por día: después de recogerlo desaparece hasta el día siguiente. Si no lo pulsas, te sigue esperando. Y lo que no gastes no se pierde, se suma a lo del día siguiente."
+msgstr ""
+"Gratis, ogni giorno. A sinistra del contatore dei PA appare un pacco regalo: cliccalo e ti vengono accreditati 1000 PA in un colpo.\n"
+"\n"
+"C'è un solo regalo al giorno: dopo averlo ritirato sparisce fino al giorno dopo. Se non lo clicchi, continua ad aspettarti. E quello che non spendi non si perde: si somma a quelli del giorno dopo."
+
+msgid "¿Qué me gasta PA exactamente?"
+msgstr "Cosa mi fa spendere PA, esattamente?"
+
+msgid ""
+"Dos cosas, y las dos son decisiones tuyas: pasar de una línea de diálogo a la siguiente, y elegir una respuesta cuando el juego te pregunta. Cada una cuesta 1 PA.\n"
+"\n"
+"No cuesta nada abrir un capítulo, ni hacer clic en el escenario, ni los clics que se te escapen mientras piensas una respuesta. Sólo pagas por avanzar.\n"
+"\n"
+"Y releer un capítulo terminado tampoco cuesta: ya lo pagaste la primera vez."
+msgstr ""
+"Due cose, ed entrambe sono decisioni tue: passare da una riga di dialogo alla successiva, e scegliere una risposta quando il gioco ti fa una domanda. Ognuna costa 1 PA.\n"
+"\n"
+"Aprire un capitolo non costa niente, né cliccare sullo scenario, né i clic che ti scappano mentre pensi a una risposta. Paghi solo per andare avanti.\n"
+"\n"
+"E rileggere un capitolo finito non costa nemmeno: l'hai già pagato la prima volta."
+
+msgid "¿Qué pasa si me quedo sin PA?"
+msgstr "Cosa succede se finisco i PA?"
+
+msgid ""
+"El juego deja de responder y aparece un aviso explicándolo. No pierdes nada: tu partida queda guardada donde estabas.\n"
+"\n"
+"Vuelve mañana y recoge el regalo de PA del día, junto al contador."
+msgstr ""
+"Il gioco smette di rispondere e appare un avviso che lo spiega. Non perdi niente: la tua partita resta salvata dove eri.\n"
+"\n"
+"Torna domani e ritira il regalo di PA del giorno, accanto al contatore."
+
+msgid "¿Por qué me han aparecido 500 PA de golpe?"
+msgstr "Perché mi sono comparsi 500 PA all'improvviso?"
+
+msgid ""
+"Es una compensación. Cuando cambiamos un capítulo que tenías a medias, tu punto de guardado dentro de ese capítulo deja de servir y tienes que empezarlo otra vez. No es culpa tuya, así que te abonamos 500 PA por las molestias.\n"
+"\n"
+"Sólo pasa con el capítulo en el que te quedaste: lo que ya tengas terminado, tus objetos y tu biblioteca no se tocan.\n"
+"\n"
+"Se paga una sola vez por cada capítulo que te hayamos estropeado, así que recargar la página no suma más."
+msgstr ""
+"È una compensazione. Quando modifichiamo un capitolo che avevi a metà, il tuo punto di salvataggio dentro quel capitolo non funziona più e devi ricominciarlo. Non è colpa tua, quindi ti accreditiamo 500 PA per il disturbo.\n"
+"\n"
+"Succede solo con il capitolo in cui eri rimasta: quello che hai già finito, i tuoi oggetti e la tua biblioteca non vengono toccati.\n"
+"\n"
+"Viene pagato una sola volta per ogni capitolo che ti abbiamo rovinato, quindi ricaricare la pagina non ne aggiunge altri."
+
+msgid "¿Puedo comprar PA?"
+msgstr "Posso comprare PA?"
+
+msgid ""
+"No. La Tienda existe, pero es una maqueta: enseña cómo quedaría la sección y nada más, y lo avisa arriba del todo. Los paquetes, con sus frascos y su precio en euros en el botón, son de muestra: no hay forma de pagar ni de que un paquete sume PA a tu cuenta.\n"
+"\n"
+"Todos los PA de este proyecto se consiguen gratis, conectándote cada día."
+msgstr ""
+"No. Il Negozio esiste, ma è un prototipo: mostra come sarebbe la sezione e niente di più, e lo avvisa proprio in cima. I pacchetti, con le loro boccette e il prezzo in euro sul pulsante, sono di esempio: non c'è modo di pagare né che un pacchetto aggiunga PA al tuo account.\n"
+"\n"
+"Tutti i PA di questo progetto si ottengono gratis, collegandoti ogni giorno."
+
+msgid "¿Tengo que guardar la partida?"
+msgstr "Devo salvare la partita?"
+
+msgid ""
+"No. Se guarda sola mientras juegas, y va ligada a tu cuenta, no al navegador. Encima del juego verás el aviso «Progreso guardado en tu cuenta» con la hora del último guardado.\n"
+"\n"
+"Eso quiere decir que puedes cerrar la pestaña, entrar desde otro ordenador y seguir exactamente donde lo dejaste."
+msgstr ""
+"No. Si salva da sola mentre giochi, ed è legata al tuo account, non al browser. Sopra il gioco vedrai l'avviso «Progressi salvati sul tuo account» con l'ora dell'ultimo salvataggio.\n"
+"\n"
+"Questo vuol dire che puoi chiudere la scheda, entrare da un altro computer e continuare esattamente da dove avevi lasciato."
+
+msgid "¿Puedo repetir un capítulo que ya terminé?"
+msgstr "Posso rigiocare un capitolo che ho già finito?"
+
+msgid ""
+"Sí, y de dos formas distintas. En la sección Capítulos verás dos botones en cada capítulo terminado.\n"
+"\n"
+"«Repetir capítulo» lo juega otra vez de forma oficial: la partida guardada que tengas ahora se sustituye por la nueva, porque tu cuenta tiene una sola ranura, y los capítulos siguientes se cierran hasta que lo termines. Lo que no se pierde son los capítulos que ya constan como completados: ésos siguen marcados pase lo que pase.\n"
+"\n"
+"«Releer capítulo (Sin PAs)» no toca nada de eso. Tienes la diferencia en la pregunta de abajo, y toda la explicación en la sección «Releer capítulos»."
+msgstr ""
+"Sì, e in due modi diversi. Nella sezione Capitoli vedrai due pulsanti su ogni capitolo finito.\n"
+"\n"
+"«Rigioca il capitolo» lo rigioca ufficialmente: la partita salvata che hai ora viene sostituita dalla nuova, perché il tuo account ha un solo slot, e i capitoli successivi si bloccano finché non lo finisci. Quello che non si perde sono i capitoli già segnati come completati: quelli restano segnati qualunque cosa succeda.\n"
+"\n"
+"«Rileggi il capitolo (senza PA)» non tocca niente di tutto questo. Trovi la differenza nella domanda qui sotto, e tutta la spiegazione nella sezione «Rileggere i capitoli»."
+
+msgid "¿Qué diferencia hay entre «Repetir capítulo» y «Releer capítulo»?"
+msgstr "Che differenza c'è tra «Rigioca il capitolo» e «Rileggi il capitolo»?"
+
+msgid ""
+"«Repetir capítulo» lo juegas otra vez de forma oficial. Tu partida guardada actual se sustituye por la nueva, así que dejas atrás por donde ibas, y los capítulos siguientes se cierran hasta que termines éste. Los que ya tenías completados siguen marcados, eso no se pierde nunca. Las fichas de la biblioteca que descubriste en este capítulo y en los siguientes se vuelven a tapar, y reaparecen al pasar otra vez por ellas. Y el inventario vuelve a como lo tenías al empezar este capítulo.\n"
+"\n"
+"«Releer capítulo (Sin PAs)» lo vuelves a leer sin tocar nada: ni tu partida, ni por dónde vas, ni los objetos, ni lo que llevas descubierto, y no cierra ningún capítulo. Se guarda aparte, así que puedes dejarlo a medias y seguir otro día. Y no gasta PA, porque ya lo pagaste al jugarlo."
+msgstr ""
+"«Rigioca il capitolo»: lo rigiochi ufficialmente. La tua partita salvata attuale viene sostituita dalla nuova, quindi ti lasci alle spalle il punto in cui eri, e i capitoli successivi si bloccano finché non finisci questo. Quelli che avevi già completato restano segnati; quello non si perde mai. Le schede della biblioteca che hai scoperto in questo capitolo e nei successivi tornano nascoste, e ricompaiono quando ci ripassi. E l'inventario torna com'era all'inizio di questo capitolo.\n"
+"\n"
+"«Rileggi il capitolo (senza PA)»: lo rileggi senza toccare niente: né la tua partita, né il punto in cui sei, né gli oggetti, né quello che hai scoperto, e non blocca nessun capitolo. Si salva a parte, quindi puoi lasciarlo a metà e continuare un altro giorno. E non costa PA, perché l'hai già pagato giocandolo."
+
+msgid "Estoy repitiendo un capítulo y los siguientes se han cerrado"
+msgstr "Sto rigiocando un capitolo e i successivi si sono bloccati"
+
+msgid ""
+"Es a propósito. Mientras repites un capítulo de forma oficial, los que vienen después se cierran hasta que lo termines.\n"
+"\n"
+"El motivo es que tu cuenta guarda una sola partida. Si pudieras saltar al siguiente capítulo con la repetición a medias, lo que llevaras de ella se perdería sin avisarte. Termínala y se abrirán solos.\n"
+"\n"
+"Mientras dure, esos capítulos tampoco se pueden releer: su botón desaparece hasta que vuelvan a abrirse. Y si tenías una relectura empezada en uno de ellos, no se pierde: se queda en pausa y podrás retomarla después.\n"
+"\n"
+"Si lo que querías era echar un vistazo a un capítulo sin liarte con todo esto, usa «Releer capítulo (Sin PAs)» en uno que siga abierto: ésa no cierra nada."
+msgstr ""
+"È voluto. Mentre rigiochi ufficialmente un capitolo, quelli che vengono dopo si bloccano finché non lo finisci.\n"
+"\n"
+"Il motivo è che il tuo account conserva una sola partita. Se potessi saltare al capitolo successivo con il rigioco a metà, quello che ne avevi andrebbe perso senza avviso. Finiscilo e si sbloccheranno da soli.\n"
+"\n"
+"Nel frattempo, quei capitoli non si possono nemmeno rileggere: il loro pulsante sparisce finché non si sbloccano di nuovo. E se avevi iniziato una rilettura in uno di essi, non si perde: resta in pausa e potrai riprenderla dopo.\n"
+"\n"
+"Se volevi solo dare un'occhiata a un capitolo senza complicarti con tutto questo, usa «Rileggi il capitolo (senza PA)» su uno ancora sbloccato: quella non blocca niente."
+
+msgid "Le doy a Jugar y me lleva a la lista de capítulos"
+msgstr "Clicco su Gioca e mi porta all'elenco dei capitoli"
+
+msgid "Es lo normal cuando no tienes nada a medias. Si terminaste el capítulo que tenías entre manos, no hay nada que continuar, así que se te lleva a elegir el siguiente en vez de dejarte en la última línea de lo que ya jugaste."
+msgstr "È normale quando non hai niente a metà. Se hai finito il capitolo che stavi giocando, non c'è niente da continuare, quindi ti portiamo a scegliere il successivo invece di lasciarti sull'ultima riga di quello che hai già giocato."
+
+msgid "¿Qué es «Releer capítulo (Sin PAs)»?"
+msgstr "Cos'è «Rileggi il capitolo (senza PA)»?"
+
+msgid ""
+"Una forma de volver a un capítulo que ya terminaste sin que nada de lo que hagas afecte a tu partida. Sirve para ver una respuesta que no elegiste, releer una escena o buscar algo que se te pasó.\n"
+"\n"
+"No es canon: para la historia de tu cuenta, esa lectura no ha ocurrido."
+msgstr ""
+"Un modo per tornare a un capitolo che hai già finito senza che niente di quello che fai influisca sulla tua partita. Serve a vedere una risposta che non hai scelto, rileggere una scena o cercare qualcosa che ti è sfuggito.\n"
+"\n"
+"Non è canonico: per la storia del tuo account, quella lettura non è mai avvenuta."
+
+msgid "¿Qué NO cambia al releer?"
+msgstr "Cosa NON cambia rileggendo?"
+
+msgid ""
+"Nada de lo tuyo. Ni tu partida guardada, ni por qué capítulo vas, ni los capítulos que constan como completados, ni los objetos del inventario, ni las fichas de la biblioteca.\n"
+"\n"
+"Tampoco cierra ningún capítulo: los demás siguen accesibles mientras relees, al contrario que en la repetición oficial.\n"
+"\n"
+"Se guarda en un sitio aparte del de tu partida, así que no hay forma de que una cosa pise la otra."
+msgstr ""
+"Niente di tuo. Né la tua partita salvata, né il capitolo in cui sei, né i capitoli segnati come completati, né gli oggetti dell'inventario, né le schede della biblioteca.\n"
+"\n"
+"Non blocca nemmeno nessun capitolo: gli altri restano accessibili mentre rileggi, al contrario del rigioco ufficiale.\n"
+"\n"
+"Si salva in un posto separato dalla tua partita, quindi non c'è modo che una cosa sovrascriva l'altra."
+
+msgid "¿Gasta PA?"
+msgstr "Costa PA?"
+
+msgid ""
+"No. Ese capítulo ya lo pagaste al jugarlo por primera vez, y no tiene sentido cobrarlo dos veces.\n"
+"\n"
+"De hecho puedes releer aunque te hayas quedado a cero: quedarte sin PA no te impide volver a algo que ya está pagado."
+msgstr ""
+"No. Quel capitolo l'hai già pagato giocandolo la prima volta, e non ha senso fartelo pagare due volte.\n"
+"\n"
+"Anzi, puoi rileggere anche se sei a zero: finire i PA non ti impedisce di tornare a qualcosa di già pagato."
+
+msgid "¿Puedo dejarla a medias y seguir otro día?"
+msgstr "Posso lasciarla a metà e continuare un altro giorno?"
+
+msgid ""
+"Sí. La relectura tiene su propio guardado, así que puedes salir cuando quieras y retomarla donde la dejaste.\n"
+"\n"
+"Mientras haya una a medias, la sección Capítulos te lo avisa arriba del todo, con un botón para continuarla y otro para descartarla."
+msgstr ""
+"Sì. La rilettura ha un suo salvataggio, quindi puoi uscire quando vuoi e riprenderla da dove l'hai lasciata.\n"
+"\n"
+"Finché ce n'è una a metà, la sezione Capitoli te lo segnala proprio in cima, con un pulsante per continuarla e un altro per scartarla."
+
+msgid "¿Puedo tener varias relecturas abiertas?"
+msgstr "Posso avere più riletture aperte?"
+
+msgid ""
+"No, sólo una. Si empiezas la de otro capítulo, sustituye a la anterior y se pierde por dónde ibas en ella. La web te pregunta antes de hacerlo.\n"
+"\n"
+"Es a propósito: son un borrador, y tener varios abiertos convertiría en un rompecabezas algo que existe para ser cómodo."
+msgstr ""
+"No, solo una. Se ne inizi una di un altro capitolo, sostituisce la precedente e perdi il punto in cui eri. Il sito te lo chiede prima di farlo.\n"
+"\n"
+"È voluto: sono una bozza, e averne diverse aperte trasformerebbe in un rompicapo qualcosa che esiste per essere comodo."
+
+msgid "¿Cómo sé que estoy releyendo y no jugando de verdad?"
+msgstr "Come faccio a sapere se sto rileggendo e non giocando davvero?"
+
+msgid ""
+"Por el título de la pantalla de juego: en vez de «Jugar» pone «Relectura - Capítulo X». Justo debajo tienes el aviso «Repetición libre», que te recuerda que nada de lo que hagas cuenta.\n"
+"\n"
+"Durante una relectura no aparece el aviso de «Progreso guardado», porque tu partida no se está tocando."
+msgstr ""
+"Dal titolo della schermata di gioco: invece di «Gioca» c'è scritto «Rilettura - Capitolo X». Subito sotto hai l'avviso «Rigioco libero», che ti ricorda che niente di quello che fai conta.\n"
+"\n"
+"Durante una rilettura non appare l'avviso «Progressi salvati», perché la tua partita non viene toccata."
+
+msgid "¿Qué pasa cuando la termino?"
+msgstr "Cosa succede quando la finisco?"
+
+msgid ""
+"Vuelves a la sección de capítulos y su guardado desaparece, para que la próxima vez empiece limpia.\n"
+"\n"
+"No se marca ningún capítulo ni se te mueve de sitio: tu partida sigue exactamente donde la dejaste."
+msgstr ""
+"Torni alla sezione dei capitoli e il suo salvataggio sparisce, così la prossima volta inizia da zero.\n"
+"\n"
+"Nessun capitolo viene segnato e non vieni spostata: la tua partita resta esattamente dove l'hai lasciata."
+
+msgid "¿Por qué hay dos nombres distintos?"
+msgstr "Perché ci sono due nomi diversi?"
+
+msgid ""
+"Porque hacen cosas distintas. El de la cuenta es con el que inicias sesión y no cambia nunca: es tu llave.\n"
+"\n"
+"El de tu perfil es con el que te ve la web, y lo cambias cuando quieras en Perfil, pulsando sobre él. Es el que aparece en el saludo de arriba y el que usa el juego para dirigirse a ti. Si lo dejas vacío, se usa el de la cuenta.\n"
+"\n"
+"Cuando los dos no coinciden, el de la cuenta aparece en pequeño justo debajo del de tu perfil, para que no se te olvide con cuál entras."
+msgstr ""
+"Perché servono a cose diverse. Quello dell'account è quello con cui accedi e non cambia mai: è la tua chiave.\n"
+"\n"
+"Quello del profilo è quello con cui ti vede il sito, e lo cambi quando vuoi nel Profilo, cliccandoci sopra. È quello che appare nel saluto in alto e quello che il gioco usa per rivolgersi a te. Se lo lasci vuoto, si usa quello dell'account.\n"
+"\n"
+"Quando i due non coincidono, quello dell'account appare in piccolo subito sotto quello del profilo, così non dimentichi con quale accedi."
+
+msgid "¿Para qué sirve poner mi cumpleaños?"
+msgstr "A cosa serve inserire il mio compleanno?"
+
+msgid ""
+"Para calcular tu signo del zodiaco, que aparece en tu ficha. En Perfil, pulsa «Pon tu cumpleaños», elige el día en el calendario y el signo sale solo a su derecha. Se guarda con Intro o con el ✓.\n"
+"\n"
+"No se usa para nada más."
+msgstr ""
+"A calcolare il tuo segno zodiacale, che appare nella tua scheda. Nel Profilo, clicca su «Inserisci il tuo compleanno», scegli il giorno nel calendario e il segno appare da solo alla sua destra. Si salva con Invio o con il ✓.\n"
+"\n"
+"Non si usa per nient'altro."
+
+msgid "¿Qué pasa con la foto que subo?"
+msgstr "Cosa succede alla foto che carico?"
+
+msgid ""
+"Se recorta en cuadrado por el centro y se reduce sola, así que no hace falta que la prepares antes. Admite JPG, PNG, WEBP y GIF, hasta 5 MB.\n"
+"\n"
+"Se guarda una única foto por cuenta: al subir otra sustituye a la anterior. Se cambia con el lápiz que hay junto a la foto, y se quita con la papelera. La nueva se ve al momento, sin recargar la página."
+msgstr ""
+"Viene ritagliata a quadrato dal centro e ridimensionata da sola, quindi non serve prepararla prima. Accetta JPG, PNG, WEBP e GIF, fino a 5 MB.\n"
+"\n"
+"Si conserva una sola foto per account: caricandone un'altra si sostituisce la precedente. Si cambia con la matita accanto alla foto e si rimuove con il cestino. La nuova si vede subito, senza ricaricare la pagina."
+
+msgid "¿Cómo añado mis redes sociales?"
+msgstr "Come aggiungo i miei social network?"
+
+msgid ""
+"En Perfil, debajo de tu cumpleaños, pulsa el «+». Elige la red (YouTube, Instagram, TikTok, Twitch, X, Discord, Bluesky, Tumblr, itch.io u otra) y escribe tu usuario o el enlace. El ✓ para guardarla sólo aparece cuando has rellenado las dos cosas; si te arrepientes, cancélalo con la ×.\n"
+"\n"
+"Puedes tener hasta 5. Para quitar una, pulsa la × que tiene al lado."
+msgstr ""
+"Nel Profilo, sotto il tuo compleanno, clicca sul «+». Scegli il social (YouTube, Instagram, TikTok, Twitch, X, Discord, Bluesky, Tumblr, itch.io o altro) e scrivi il tuo nome utente o il link. Il ✓ per salvarlo appare solo quando hai compilato entrambi i campi; se ci ripensi, annulla con la ×.\n"
+"\n"
+"Puoi averne fino a 5. Per rimuoverne uno, clicca sulla × accanto."
+
+msgid "¿Dónde escribo algo sobre mí?"
+msgstr "Dove scrivo qualcosa su di me?"
+
+msgid "En el recuadro de la derecha del Perfil, «Biografía corta». Pulsa sobre el texto y se abrirá la caja para escribir. Admite hasta 300 caracteres y se guarda con «Guardar» (o Ctrl+Intro); «Cancelar» o Escape la dejan como estaba."
+msgstr "Nel riquadro a destra del Profilo, «Biografia breve». Clicca sul testo e si aprirà la casella per scrivere. Accetta fino a 300 caratteri e si salva con «Salva» (o Ctrl+Invio); «Annulla» o Esc la lasciano com'era."
+
+msgid "¿Y la lista de música?"
+msgstr "E la playlist?"
+
+msgid "Está en el Perfil, debajo de la biografía. Tiene su propia sección en esta ayuda: «Lista de música»."
+msgstr "È nel Profilo, sotto la biografia. Ha una sua sezione in questo aiuto: «Playlist»."
+
+msgid "He cambiado mi nombre y el juego sigue con el viejo"
+msgstr "Ho cambiato nome e il gioco usa ancora quello vecchio"
+
+msgid "El juego lee tu nombre al empezar cada capítulo. Sal del juego y vuelve a entrar, y ya te llamará por el nuevo."
+msgstr "Il gioco legge il tuo nome all'inizio di ogni capitolo. Esci dal gioco e rientra, e ti chiamerà con quello nuovo."
+
+msgid "¿Qué guarda la Biblioteca?"
+msgstr "Cosa conserva la Biblioteca?"
+
+msgid ""
+"Los lugares que visitas, los personajes que conoces y los archivos que encuentras. Cada ficha se desbloquea sola en cuanto aparece en la historia: algunas al llegar al capítulo, y otras justo en el momento en que pasas por ese sitio.\n"
+"\n"
+"Los lugares y los personajes tienen cada uno su ficha, con su imagen, su descripción y el capítulo en el que aparecen."
+msgstr ""
+"I luoghi che visiti, i personaggi che conosci e gli archivi che trovi. Ogni scheda si sblocca da sola appena compare nella storia: alcune quando arrivi al capitolo, altre proprio nel momento in cui passi da quel posto.\n"
+"\n"
+"I luoghi e i personaggi hanno ognuno la propria scheda, con la sua immagine, la sua descrizione e il capitolo in cui compaiono."
+
+msgid "¿Cómo leo un archivo?"
+msgstr "Come leggo un archivio?"
+
+msgid ""
+"En Biblioteca, entra en «Archivos». Cada sobre de la cuadrícula es un documento que has encontrado: púlsalo y su contenido aparece en el panel de la derecha.\n"
+"\n"
+"Las casillas grises con una interrogación son los que todavía no has descubierto."
+msgstr ""
+"Nella Biblioteca, entra in «Archivi». Ogni busta della griglia è un documento che hai trovato: cliccala e il suo contenuto appare nel pannello a destra.\n"
+"\n"
+"Le caselle grigie con un punto interrogativo sono quelli che non hai ancora scoperto."
+
+msgid "¿Qué es el Love-o-metro?"
+msgstr "Cos'è il Love-o-metro?"
+
+msgid ""
+"Es la pastilla rosa con un porcentaje que sale en la ficha de cada personaje, en Biblioteca > Personajes, a la derecha del capítulo en el que lo conociste: lo que ese personaje te aprecia según lo que vas decidiendo en el juego. Algunas respuestas le gustan y otras no, y cada una mueve la barra un 10 %.\n"
+"\n"
+"Puede quedar por debajo de cero: entonces la barra se queda vacía y el porcentaje sale en negativo. No a todo el mundo se le cae bien a la primera.\n"
+"\n"
+"Si repites un capítulo, lo que decidiste en él deja de contar hasta que vuelvas a decidirlo. Lo que elijas en una relectura no cuenta nunca."
+msgstr ""
+"È la pillola rosa con una percentuale che compare nella scheda di ogni personaggio, in Biblioteca > Personaggi, a destra del capitolo in cui l'hai conosciuto: quanto quel personaggio ti apprezza in base a ciò che decidi nel gioco. Alcune risposte gli piacciono e altre no, e ognuna sposta la barra del 10 %.\n"
+"\n"
+"Può scendere sotto zero: allora la barra resta vuota e la percentuale appare in negativo. Non tutti ti prendono in simpatia al primo colpo.\n"
+"\n"
+"Se rigiochi un capitolo, quello che hai deciso lì smette di contare finché non lo decidi di nuovo. Quello che scegli in una rilettura non conta mai."
+
+msgid "¿Cómo sé qué respuestas le gustan a cada personaje?"
+msgstr "Come faccio a sapere quali risposte piacciono a ogni personaggio?"
+
+msgid "El juego no te lo dice: igual que en la vida real, tendrás que ir conociéndolos. Después de un capítulo, pásate por Biblioteca > Personajes y mira cómo ha cambiado su Love-o-metro."
+msgstr "Il gioco non te lo dice: come nella vita reale, dovrai conoscerli un po' alla volta. Dopo un capitolo, passa da Biblioteca > Personaggi e guarda come è cambiato il loro Love-o-metro."
+
+msgid "¿Por qué no veo lo que me falta por descubrir?"
+msgstr "Perché non vedo quello che mi manca da scoprire?"
+
+msgid ""
+"Para no destriparte la historia. Enseñar los títulos de lo que todavía no ha salido sería contarte media trama por adelantado.\n"
+"\n"
+"Por eso sólo se te dice cuántas fichas te quedan, no cuáles."
+msgstr ""
+"Per non rovinarti la storia. Mostrare i titoli di ciò che non è ancora uscito vorrebbe dire raccontarti metà trama in anticipo.\n"
+"\n"
+"Per questo ti diciamo solo quante schede ti mancano, non quali."
+
+msgid "¿Cómo funciona el inventario?"
+msgstr "Come funziona l'inventario?"
+
+msgid ""
+"Tus objetos se ven en una cuadrícula de 5 × 5. Pulsa cualquiera y a la derecha verás qué es, si lo tienes o ya lo usaste, y en qué capítulo lo conseguiste.\n"
+"\n"
+"Arriba tienes tres pestañas: «En tu mochila» enseña lo que llevas encima, «Ya utilizados» lo que ya has gastado y «Todos», todo junto. La cuadrícula cambia según la pestaña que elijas."
+msgstr ""
+"I tuoi oggetti si vedono in una griglia 5 × 5. Clicca su uno qualsiasi e a destra vedrai cos'è, se ce l'hai ancora o l'hai già usato, e in quale capitolo l'hai ottenuto.\n"
+"\n"
+"In alto ci sono tre schede: «Nel tuo zaino» mostra quello che porti con te, «Già usati» quello che hai già consumato e «Tutti», tutto insieme. La griglia cambia in base alla scheda che scegli."
+
+msgid "Repito un capítulo, ¿qué pasa con mis objetos?"
+msgstr "Rigioco un capitolo: cosa succede ai miei oggetti?"
+
+msgid ""
+"Tu inventario vuelve a como lo tenías al empezar ese capítulo: lo que conseguiste en él (o en los siguientes) desaparece hasta que lo vuelvas a conseguir, y lo que gastaste vuelve sin gastar.\n"
+"\n"
+"Nunca se duplica nada: cada objeto lo tienes una sola vez, por muchas veces que repitas el capítulo."
+msgstr ""
+"Il tuo inventario torna com'era all'inizio di quel capitolo: quello che hai ottenuto lì (o nei successivi) sparisce finché non lo riottieni, e quello che hai usato torna come nuovo.\n"
+"\n"
+"Non si duplica mai niente: ogni oggetto ce l'hai una sola volta, per quante volte tu rigiochi il capitolo."
+
+msgid "He perdido un objeto que tenía"
+msgstr "Ho perso un oggetto che avevo"
+
+msgid ""
+"Recarga la página del inventario. Quien manda sobre lo que llevas es tu cuenta, no la partida guardada, así que un objeto que se pierda por un fallo vuelve solo.\n"
+"\n"
+"Lo único que no vuelve es lo que ya has gastado: eso aparece en la pestaña «Ya utilizados»."
+msgstr ""
+"Ricarica la pagina dell'inventario. Quello che porti con te lo decide il tuo account, non la partita salvata, quindi un oggetto perso per un errore torna da solo.\n"
+"\n"
+"L'unica cosa che non torna è quello che hai già usato: quello appare nella scheda «Già usati»."
+
+msgid "¿Qué es la lista de música?"
+msgstr "Cos'è la playlist?"
+
+msgid ""
+"Una lista de canciones tuyas que puede sonar de fondo mientras navegas por la web. La montas en el Perfil, debajo de la biografía, y se escucha con el reproductor de la barra de arriba, a la izquierda.\n"
+"\n"
+"Pulsa su nombre (en negrita) para cambiárselo. Si lo dejas vacío, se llama «Mi lista de música»."
+msgstr ""
+"Una lista di canzoni tue che può suonare in sottofondo mentre navighi nel sito. La componi nel Profilo, sotto la biografia, e si ascolta con il lettore della barra in alto, a sinistra.\n"
+"\n"
+"Clicca sul suo nome (in grassetto) per rinominarla. Se lo lasci vuoto, si chiama «La mia playlist»."
+
+msgid "¿Cómo añado una canción?"
+msgstr "Come aggiungo una canzone?"
+
+msgid ""
+"Pulsa el «+» de la lista, escribe el título si quieres y pega el enlace. Valen tres tipos:\n"
+"\n"
+"- SoundCloud (soundcloud.com/...): es lo más recomendable, casi siempre se pueden oír.\n"
+"- Un audio de cualquier web: el enlace directo al archivo (.mp3, .ogg, .wav, .m4a...) o a una emisora de radio online.\n"
+"- YouTube: se pueden poner, pero muchas no suenan (mira la pregunta de las canciones en rojo).\n"
+"\n"
+"El título es opcional: si no lo pones, se coge el de SoundCloud o YouTube, o el nombre del archivo. Caben hasta 20 canciones."
+msgstr ""
+"Clicca sul «+» della playlist, scrivi il titolo se vuoi e incolla il link. Vanno bene tre tipi:\n"
+"\n"
+"- SoundCloud (soundcloud.com/...): il più consigliato, si ascoltano quasi sempre.\n"
+"- Un audio di qualsiasi sito: il link diretto al file (.mp3, .ogg, .wav, .m4a...) o a una radio online.\n"
+"- YouTube: si possono aggiungere, ma molte non suonano (vedi la domanda sulle canzoni in rosso).\n"
+"\n"
+"Il titolo è facoltativo: se non lo metti, si usa quello di SoundCloud o di YouTube, o il nome del file. Ci stanno fino a 20 canzoni."
+
+msgid "¿Puedo poner canciones de Spotify o de otras webs?"
+msgstr "Posso aggiungere canzoni di Spotify o di altri siti?"
+
+msgid ""
+"No. Spotify, Apple Music, Bandcamp y similares sólo dejan escuchar su música dentro de su propia web o aplicación: no hay forma de que suene desde aquí.\n"
+"\n"
+"Si pegas un enlace así (o el de una página cualquiera, que no es un audio), la web lo acepta, pero al probarlo lo marcará en rojo."
+msgstr ""
+"No. Spotify, Apple Music, Bandcamp e simili permettono di ascoltare la loro musica solo sul loro sito o nella loro app: non c'è modo di farla suonare da qui.\n"
+"\n"
+"Se incolli un link del genere (o quello di una pagina qualsiasi, che non è un audio), il sito lo accetta, ma provandolo lo segnerà in rosso."
+
+msgid "¿Cómo cambio o quito una canción?"
+msgstr "Come cambio o rimuovo una canzone?"
+
+msgid ""
+"Cada canción tiene tres botones a la derecha: el de la flecha abre su enlace original, el lápiz deja cambiar el título o el enlace (se guarda con el ✓ o Intro, y la × o Escape lo dejan como estaba) y la × la quita de la lista.\n"
+"\n"
+"Si cambias el enlace, la canción se vuelve a comprobar."
+msgstr ""
+"Ogni canzone ha tre pulsanti a destra: la freccia apre il link originale, la matita permette di cambiare il titolo o il link (si salva con il ✓ o Invio; la × o Esc lo lasciano com'era) e la × la rimuove dalla playlist.\n"
+"\n"
+"Se cambi il link, la canzone viene ricontrollata."
+
+msgid "Una canción sale en rojo, «no se puede oír desde aquí»"
+msgstr "Una canzone appare in rosso: «non si può ascoltare da qui»"
+
+msgid ""
+"Al añadir una canción, el Perfil la prueba en silencio unos segundos (mientras, pone «comprobando…»). Si no puede sonar desde esta web, se queda marcada en rojo y el reproductor se la salta.\n"
+"\n"
+"Pasa sobre todo con YouTube: muchas discográficas no dejan que sus vídeos suenen fuera de youtube.com. También con enlaces que no son un audio, o con vídeos y canciones que se han borrado.\n"
+"\n"
+"Prueba con la misma canción en SoundCloud, con otro vídeo (un videoclip o una versión con letra) o con el enlace directo al archivo de audio. Edítala con el lápiz y se volverá a comprobar."
+msgstr ""
+"Quando aggiungi una canzone, il Profilo la prova in silenzio per qualche secondo (nel frattempo, mostra «controllo in corso…»). Se non può suonare da questo sito, resta segnata in rosso e il lettore la salta.\n"
+"\n"
+"Succede soprattutto con YouTube: molte case discografiche non permettono che i loro video suonino fuori da youtube.com. Anche con link che non sono un audio, o con video e canzoni cancellati.\n"
+"\n"
+"Prova con la stessa canzone su SoundCloud, con un altro video (un videoclip o una versione con testo) o con il link diretto al file audio. Modificala con la matita e verrà ricontrollata."
+
+msgid "¿Dónde suena la música?"
+msgstr "Dove suona la musica?"
+
+msgid ""
+"Depende del interruptor «Que suene de fondo», al lado del nombre de la lista:\n"
+"\n"
+"- Encendido: suena por toda la web, y no se corta al cambiar de página.\n"
+"- Apagado: sólo en el Perfil, cuando pulsas el ▶ de una canción. Al salir del Perfil, se para.\n"
+"\n"
+"En Jugar nunca suena, porque el juego tiene su propia música. Al salir del juego, la canción que sonaba vuelve a empezar desde el principio (o sigue en pausa, si la tenías pausada)."
+msgstr ""
+"Dipende dall'interruttore «Riproduci in sottofondo», accanto al nome della playlist:\n"
+"\n"
+"- Acceso: suona in tutto il sito, e non si interrompe quando cambi pagina.\n"
+"- Spento: solo nel Profilo, quando clicchi sul ▶ di una canzone. Uscendo dal Profilo, si ferma.\n"
+"\n"
+"In Gioca non suona mai, perché il gioco ha la sua musica. Uscendo dal gioco, la canzone che suonava ricomincia dall'inizio (o resta in pausa, se l'avevi messa in pausa)."
+
+msgid "¿Qué hace cada botón del reproductor?"
+msgstr "Cosa fa ogni pulsante del lettore?"
+
+msgid ""
+"De izquierda a derecha, después del nombre de la lista y de la canción:\n"
+"\n"
+"- Flechas cruzadas: orden aleatorio. En rosa, puesto. Suenan todas antes de repetir ninguna.\n"
+"- Anterior: si la canción lleva más de 3 segundos, vuelve a su principio; si no, va a la que sonó antes.\n"
+"- Reproducir / pausa.\n"
+"- Siguiente.\n"
+"- Repetir: cada vez que lo pulsas cambia entre repetir la lista (al acabar la última, vuelve a la primera), repetir la canción (sale un «1») y no repetir (apagado: al acabar la lista, se para).\n"
+"- Altavoz y barra: el volumen. El altavoz silencia y quita el silencio.\n"
+"\n"
+"El aleatorio, el repetir y el volumen se recuerdan en tu navegador, también para otro día."
+msgstr ""
+"Da sinistra a destra, dopo il nome della playlist e della canzone:\n"
+"\n"
+"- Frecce incrociate: riproduzione casuale. In rosa, attiva. Suonano tutte prima che una si ripeta.\n"
+"- Precedente: se la canzone suona da più di 3 secondi, torna al suo inizio; altrimenti, va a quella suonata prima.\n"
+"- Riproduci / pausa.\n"
+"- Successiva.\n"
+"- Ripeti: ogni clic passa tra ripetere la playlist (finita l'ultima, si torna alla prima), ripetere la canzone (appare un «1») e nessuna ripetizione (spento: finita la playlist, si ferma).\n"
+"- Altoparlante e barra: il volume. L'altoparlante silenzia e riattiva l'audio.\n"
+"\n"
+"Casuale, ripetizione e volume vengono ricordati dal tuo browser, anche per un altro giorno."
+
+msgid "Tengo la música de fondo encendida y no suena"
+msgstr "Ho la musica di sottofondo accesa e non suona"
+
+msgid ""
+"Muchos navegadores no dejan que una web empiece a sonar sola sin que hayas pulsado nada. Si pasa, el botón de reproducir del reproductor se ilumina con un halo rosa: púlsalo una vez y ya seguirá sonando.\n"
+"\n"
+"Si tampoco así, mira que el volumen no esté a cero o en silencio, y que la canción no esté marcada en rojo en el Perfil."
+msgstr ""
+"Molti browser non permettono a un sito di iniziare a suonare da solo senza che tu abbia cliccato qualcosa. Se succede, il pulsante di riproduzione del lettore si illumina con un alone rosa: cliccalo una volta e continuerà a suonare.\n"
+"\n"
+"Se non funziona nemmeno così, controlla che il volume non sia a zero o silenziato, e che la canzone non sia segnata in rosso nel Profilo."
+
+msgid "¿Otra persona puede ver u oír mi lista?"
+msgstr "Un'altra persona può vedere o ascoltare la mia playlist?"
+
+msgid "No. La lista es tuya y sólo suena en tu sesión: nadie más la ve ni la oye, y sólo tú puedes cambiarla."
+msgstr "No. La playlist è tua e suona solo nella tua sessione: nessun altro la vede né la sente, e solo tu puoi modificarla."
+
+msgid "¿Cómo cambio entre el modo diurno y el nocturno?"
+msgstr "Come passo dalla modalità giorno a quella notte?"
+
+msgid ""
+"Con el botón del sol y la luna de la barra de arriba, entre tu saludo y el botón de ayuda. De noche enseña el sol (pulsa para pasar a día) y de día, la luna (pulsa para volver a noche).\n"
+"\n"
+"El modo nocturno pone los paneles en azul marino con letras claras; el diurno, en blanco con un toque lavanda y letras oscuras."
+msgstr ""
+"Con il pulsante del sole e della luna nella barra in alto, tra il tuo saluto e il pulsante di aiuto. Di notte mostra il sole (clicca per passare al giorno) e di giorno la luna (clicca per tornare alla notte).\n"
+"\n"
+"La modalità notte colora i pannelli di blu marino con testo chiaro; quella giorno, di bianco con un tocco di lavanda e testo scuro."
+
+msgid "¿Qué partes de la web cambian?"
+msgstr "Quali parti del sito cambiano?"
+
+msgid "Los paneles del Perfil, el Inventario, las secciones de la Biblioteca, la Tienda, los Créditos y esta Ayuda, y el contador de PA (blanco de día, azul de noche). La barra de arriba con el reproductor de música, el resto de la web y el propio juego se ven siempre igual."
+msgstr "I pannelli del Profilo, dell'Inventario, delle sezioni della Biblioteca, del Negozio, dei Crediti e di questo Aiuto, e il contatore dei PA (bianco di giorno, blu di notte). La barra in alto con il lettore musicale, il resto del sito e il gioco stesso si vedono sempre uguali."
+
+msgid "¿Por qué en otro ordenador me sale el otro modo?"
+msgstr "Perché su un altro computer mi appare l'altra modalità?"
+
+msgid "Porque el modo se recuerda en el navegador, no en tu cuenta. Cada navegador guarda su elección: cámbialo una vez en el nuevo y se quedará así."
+msgstr "Perché la modalità viene ricordata dal browser, non dal tuo account. Ogni browser conserva la sua scelta: cambiala una volta in quello nuovo e resterà così."
+
+msgid "¿Cómo cambio el idioma?"
+msgstr "Come cambio la lingua?"
+
+msgid ""
+"Con la bandera de la barra de arriba, entre el botón del sol y la luna y el de ayuda (en el inicio de sesión y el registro, arriba a la derecha). Enseña la bandera del idioma en el que estás; púlsala y se despliegan los demás.\n"
+"\n"
+"Hay ocho: español, inglés, francés, portugués, alemán, italiano, japonés y élfico (el sindarin de Tolkien). Cada uno sale con su nombre en su propio idioma. Al elegir uno, la web se recarga ya en ese idioma, y el juego también se pone en él."
+msgstr ""
+"Con la bandiera nella barra in alto, tra il pulsante del sole e della luna e quello di aiuto (nelle pagine di accesso e registrazione, in alto a destra). Mostra la bandiera della lingua in cui sei; cliccala e si apriranno le altre.\n"
+"\n"
+"Ce ne sono otto: spagnolo, inglese, francese, portoghese, tedesco, italiano, giapponese ed elfico (il sindarin di Tolkien). Ognuna compare con il suo nome nella propria lingua. Quando ne scegli una, il sito si ricarica in quella lingua, e anche il gioco passa a quella lingua."
+
+msgid "¿Por qué el élfico sale con unas letras que no entiendo?"
+msgstr "Perché l'elfico è scritto con lettere che non capisco?"
+
+msgid ""
+"Porque está escrito en tengwar, el alfabeto que Tolkien inventó para sus elfos: el mismo de la inscripción de la Puerta de Moria. Es un guiño, así que no hace falta entenderlo.\n"
+"\n"
+"Los números, tu nombre, los PA y los nombres de marcas se quedan en letras normales. Si te pierdes, la bandera sigue en el mismo sitio: púlsala y vuelve a tu idioma."
+msgstr ""
+"Perché è scritto in tengwar, l'alfabeto che Tolkien inventò per i suoi elfi: lo stesso dell'iscrizione sulla Porta di Moria. È una strizzata d'occhio, quindi non serve capirlo.\n"
+"\n"
+"I numeri, il tuo nome, i PA e i nomi dei marchi restano in lettere normali. Se ti perdi, la bandiera è sempre allo stesso posto: cliccala e torna alla tua lingua."
+
+msgid "¿Se cambia también el juego?"
+msgstr "Cambia anche il gioco?"
+
+msgid ""
+"Sí: la historia, los menús y las respuestas del juego salen en el idioma que tengas elegido en la web. Si lo cambias con un capítulo a medias, sal del juego y vuelve a entrar para verlo en el idioma nuevo.\n"
+"\n"
+"Los nombres propios (La Botica, Celnaria, Glen, Oliver...) se quedan igual en todos los idiomas."
+msgstr ""
+"Sì: la storia, i menu e le risposte del gioco appaiono nella lingua che hai scelto sul sito. Se la cambi con un capitolo a metà, esci dal gioco e rientra per vederlo nella nuova lingua.\n"
+"\n"
+"I nomi propri (La Botica, Celnaria, Glen, Oliver...) restano uguali in tutte le lingue."
+
+msgid "¿Por qué el élfico no está traducido del todo bien?"
+msgstr "Perché l'elfico non è tradotto del tutto bene?"
+
+msgid "El sindarin es una lengua que inventó Tolkien, y tiene el vocabulario que él dejó escrito: no existen palabras para muchas cosas de hoy (contraseña, navegador, enlace...). La traducción al élfico es una adaptación, con palabras que lo imitan cuando no hay otras, así que tómatela como un guiño más que como una traducción exacta."
+msgstr "Il sindarin è una lingua inventata da Tolkien, e ha il vocabolario che lui ha lasciato scritto: non esistono parole per molte cose di oggi (password, browser, link...). La traduzione in elfico è un adattamento, con parole che lo imitano quando non ce ne sono altre, quindi prendila come un occhiolino più che come una traduzione esatta."
+
+msgid "¿El idioma se guarda en mi cuenta?"
+msgstr "La lingua si salva nel mio account?"
+
+msgid "No, en el navegador, como el modo diurno y nocturno. Así sirve también antes de iniciar sesión. En otro ordenador tendrás que elegirlo una vez."
+msgstr "No, nel browser, come la modalità giorno e notte. Così funziona anche prima di accedere. Su un altro computer dovrai sceglierla una volta."
+
+msgid "El juego no carga o se queda en negro"
+msgstr "Il gioco non si carica o resta nero"
+
+msgid "Recarga la página forzando la actualización, con Ctrl+F5. Eso obliga al navegador a descargar el juego de nuevo en vez de reutilizar lo que tuviera guardado."
+msgstr "Ricarica la pagina forzando l'aggiornamento, con Ctrl+F5. Questo obbliga il browser a scaricare di nuovo il gioco invece di riutilizzare quello che aveva salvato."
+
+msgid "Veo cuadraditos en vez de letras"
+msgstr "Vedo dei quadratini al posto delle lettere"
+
+msgid "Pasa en élfico o en japonés cuando el navegador todavía no tiene la fuente con esas letras. Recarga la página con Ctrl+F5 para que la descargue de nuevo."
+msgstr "Succede in elfico o in giapponese quando il browser non ha ancora il font con quelle lettere. Ricarica la pagina con Ctrl+F5 perché lo scarichi di nuovo."
+
+msgid "El contador de PA no se mueve mientras juego"
+msgstr "Il contatore dei PA non si muove mentre gioco"
+
+msgid ""
+"Debería bajar con cada línea que pasas. Si se queda quieto, recarga con Ctrl+F5.\n"
+"\n"
+"Tu saldo real lo lleva el servidor, así que aunque el número de la pantalla se atasque, no vas a perder ni a ganar PA por ello."
+msgstr ""
+"Dovrebbe scendere a ogni riga che passi. Se resta fermo, ricarica con Ctrl+F5.\n"
+"\n"
+"Il tuo saldo reale lo gestisce il server, quindi anche se il numero sullo schermo si blocca, non perderai né guadagnerai PA per questo."
+
+msgid "Me sale que mi partida es de otra cuenta"
+msgstr "Mi dice che la mia partita è di un altro account"
+
+msgid ""
+"Pasa si has entrado con otra cuenta en el mismo navegador mientras tenías el juego abierto en otra pestaña. Recarga la página y seguirás con la cuenta actual.\n"
+"\n"
+"Es una protección: evita que el progreso de una cuenta acabe escrito en otra."
+msgstr ""
+"Succede se hai effettuato l'accesso con un altro account nello stesso browser mentre avevi il gioco aperto in un'altra scheda. Ricarica la pagina e continuerai con l'account attuale.\n"
+"\n"
+"È una protezione: evita che i progressi di un account finiscano scritti in un altro."
+
+msgid "Lugares"
+msgstr "Luoghi"
+
+msgid "lugar"
+msgstr "luogo"
+
+msgid "lugares"
+msgstr "luoghi"
+
+msgid "Los sitios por los que has pasado"
+msgstr "I posti in cui sei passata"
+
+msgid "No se ha descubierto aún ningún lugar. Los sitios que visites en la historia se irán guardando aquí."
+msgstr "Non è stato ancora scoperto nessun luogo. I posti che visiti nella storia verranno conservati qui."
+
+msgid "Personajes"
+msgstr "Personaggi"
+
+msgid "personaje"
+msgstr "personaggio"
+
+msgid "personajes"
+msgstr "personaggi"
+
+msgid "La gente que te has ido encontrando"
+msgstr "Le persone che hai incontrato"
+
+msgid "No se ha descubierto aún ningún personaje. Quien vayas conociendo aparecerá en esta ficha."
+msgstr "Non è stato ancora scoperto nessun personaggio. Chi conoscerai apparirà in questa pagina."
+
+msgid "Archivos"
+msgstr "Archivi"
+
+msgid "archivo"
+msgstr "archivio"
+
+msgid "archivos"
+msgstr "archivi"
+
+msgid "Notas, cartas y documentos que has encontrado"
+msgstr "Note, lettere e documenti che hai trovato"
+
+msgid "No se ha descubierto aún ningún archivo. Los documentos que encuentres se podrán releer desde aquí."
+msgstr "Non è stato ancora scoperto nessun archivio. I documenti che troverai si potranno rileggere da qui."
+
+msgid "Estás repitiendo un capítulo anterior. Termínalo y este volverá a abrirse."
+msgstr "Stai rigiocando un capitolo precedente. Finiscilo e questo si sbloccherà di nuovo."
+
+msgid "Próximamente"
+msgstr "Prossimamente"
+
+msgid "Bloqueado"
+msgstr "Bloccato"
+
+msgid "Empezar capítulo"
+msgstr "Inizia il capitolo"
+
+msgid "Repetir capítulo"
+msgstr "Rigioca il capitolo"
+
+msgid "Todavía se está escribiendo. Vuelve otro día."
+msgstr "È ancora in fase di scrittura. Torna un altro giorno."
+
+msgid "Termina el capítulo anterior para poder abrir éste."
+msgstr "Finisci il capitolo precedente per poter aprire questo."
+
+msgid "Es por donde te toca seguir."
+msgstr "È da qui che devi continuare."
+
+msgid "Aquí lo dejaste. Puedes volver a jugarlo cuando quieras."
+msgstr "Ti eri fermata qui. Puoi rigiocarlo quando vuoi."
+
+msgid "Ya lo terminaste. Repetirlo sustituirá tu partida guardada."
+msgstr "L'hai già finito. Rigiocarlo sostituirà la tua partita salvata."
+
+msgid "Quitar la foto actual"
+msgstr "Rimuovi la foto attuale"
+
+msgid "Ese archivo no es una imagen que se pueda leer. Prueba con un JPG, un PNG o un WEBP."
+msgstr "Quel file non è un'immagine leggibile. Prova con un JPG, un PNG o un WEBP."
+
+msgid "Formato de imagen no admitido (%s). Usa JPG, PNG, WEBP o GIF."
+msgstr "Formato immagine non supportato (%s). Usa JPG, PNG, WEBP o GIF."
+
+msgid "El nombre tiene que tener al menos dos caracteres."
+msgstr "Il nome deve avere almeno due caratteri."
+
+msgid "Usa sólo letras, números, espacios, guiones o puntos."
+msgstr "Usa solo lettere, numeri, spazi, trattini o punti."
+
+msgid "Esa fecha todavía no ha llegado."
+msgstr "Quella data non è ancora arrivata."
+
+msgid "Un nombre de usuario no lleva espacios."
+msgstr "Un nome utente non contiene spazi."
+
+msgid "Eso no parece un enlace. Copia la dirección entera, empezando por https://"
+msgstr "Non sembra un link. Copia l'indirizzo completo, iniziando da https://"
+
+msgid "desconocido"
+msgstr "sconosciuto"
+
+msgid "Comprueba el año: tiene que ser de %d en adelante."
+msgstr "Controlla l'anno: deve essere dal %d in poi."
+
+msgid "La imagen pesa demasiado (máximo %d MB)."
+msgstr "L'immagine pesa troppo (massimo %d MB)."
+
+msgid "Cómo quieres que te llamemos"
+msgstr "Come vuoi che ti chiamiamo"
+
+msgid "Cuéntanos algo sobre ti..."
+msgstr "Raccontaci qualcosa di te..."
+
+msgid "tu_usuario"
+msgstr "il_tuo_utente"
+
+msgid "Mi lista de música"
+msgstr "La mia playlist"
+
+msgid "Capítulo %(numero)d: %(titulo)s"
+msgstr "Capitolo %(numero)d: %(titulo)s"
+
+msgid "Otra"
+msgstr "Altro"
+
+msgid "Se ha descartado la repetición libre."
+msgstr "Il rigioco libero è stato scartato."
+
+msgid "Canción quitada de tu lista."
+msgstr "Canzone rimossa dalla tua playlist."
+
+msgid "La contraseña es demasiado larga."
+msgstr "La password è troppo lunga."
+
+msgid "No tienes ninguna repetición libre abierta."
+msgstr "Non hai nessun rigioco libero aperto."
+
+msgid "Esta partida es de otra cuenta. Recarga la página."
+msgstr "Questa partita è di un altro account. Ricarica la pagina."
+
+msgid "Revisa los campos marcados en rojo."
+msgstr "Controlla i campi segnati in rosso."
+
+msgid "Canción actualizada."
+msgstr "Canzone aggiornata."
+
+msgid "Esa canción no está en tu lista."
+msgstr "Quella canzone non è nella tua playlist."
+
+msgid "No se ha podido leer tu partida guardada."
+msgstr "Impossibile leggere la tua partita salvata."
+
+msgid "Tu perfil se ha guardado."
+msgstr "Il tuo profilo è stato salvato."
+
+msgid "La lista ya tiene %d canciones, que es el máximo. Quita alguna para añadir otra."
+msgstr "La playlist ha già %d canzoni, che è il massimo. Rimuovine una per aggiungerne un'altra."
+
+msgid "Canción añadida a tu lista."
+msgstr "Canzone aggiunta alla tua playlist."
+
+msgid "Aries"
+msgstr "Ariete"
+
+msgid "Fuego"
+msgstr "Fuoco"
+
+msgid "del 21 de marzo al 19 de abril"
+msgstr "dal 21 marzo al 19 aprile"
+
+msgid "Tauro"
+msgstr "Toro"
+
+msgid "Tierra"
+msgstr "Terra"
+
+msgid "del 20 de abril al 20 de mayo"
+msgstr "dal 20 aprile al 20 maggio"
+
+msgid "Géminis"
+msgstr "Gemelli"
+
+msgid "Aire"
+msgstr "Aria"
+
+msgid "del 21 de mayo al 20 de junio"
+msgstr "dal 21 maggio al 20 giugno"
+
+msgid "Cáncer"
+msgstr "Cancro"
+
+msgid "Agua"
+msgstr "Acqua"
+
+msgid "del 21 de junio al 22 de julio"
+msgstr "dal 21 giugno al 22 luglio"
+
+msgid "Leo"
+msgstr "Leone"
+
+msgid "del 23 de julio al 22 de agosto"
+msgstr "dal 23 luglio al 22 agosto"
+
+msgid "Virgo"
+msgstr "Vergine"
+
+msgid "del 23 de agosto al 22 de septiembre"
+msgstr "dal 23 agosto al 22 settembre"
+
+msgid "Libra"
+msgstr "Bilancia"
+
+msgid "del 23 de septiembre al 22 de octubre"
+msgstr "dal 23 settembre al 22 ottobre"
+
+msgid "Escorpio"
+msgstr "Scorpione"
+
+msgid "del 23 de octubre al 21 de noviembre"
+msgstr "dal 23 ottobre al 21 novembre"
+
+msgid "Sagitario"
+msgstr "Sagittario"
+
+msgid "del 22 de noviembre al 21 de diciembre"
+msgstr "dal 22 novembre al 21 dicembre"
+
+msgid "Capricornio"
+msgstr "Capricorno"
+
+msgid "del 22 de diciembre al 19 de enero"
+msgstr "dal 22 dicembre al 19 gennaio"
+
+msgid "Acuario"
+msgstr "Acquario"
+
+msgid "del 20 de enero al 18 de febrero"
+msgstr "dal 20 gennaio al 18 febbraio"
+
+msgid "Piscis"
+msgstr "Pesci"
+
+msgid "del 19 de febrero al 20 de marzo"
+msgstr "dal 19 febbraio al 20 marzo"
+

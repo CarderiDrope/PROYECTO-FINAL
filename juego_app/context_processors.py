@@ -157,7 +157,7 @@ def aviso_bonificacion(request):
             'id': pendiente.pk,
             'puntos': pendiente.puntos,
             'capitulo': pendiente.capitulo.numero if pendiente.capitulo else None,
-            'titulo_capitulo': (pendiente.capitulo.titulo
+            'titulo_capitulo': (pendiente.capitulo.traducido('titulo')
                                 if pendiente.capitulo else ''),
         }
     }
@@ -199,7 +199,7 @@ def aviso_capitulo_cambiado(request):
         'aviso_capitulo_cambiado': {
             'id': pendiente.pk,
             'capitulo': pendiente.capitulo.numero,
-            'titulo_capitulo': pendiente.capitulo.titulo,
+            'titulo_capitulo': pendiente.capitulo.traducido('titulo'),
         }
     }
 

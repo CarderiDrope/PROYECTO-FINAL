@@ -216,6 +216,37 @@ init python:
         except Exception as error:
             registrar("No se ha podido avisar de la ficha: %s" % error)
 
+    def aprecio(personaje, puntos, decision):
+        """Suma (o resta) puntos al Love-o-metro de un personaje.
+
+        Se pone en la respuesta de un menú que le guste (o no) a alguien:
+
+            label estupenda:
+                $ aprecio("tio_glen", 5, "glen_cuarto")
+
+        - personaje: la clave de su ficha en la biblioteca ("tio_glen").
+        - puntos: +5, -5... Puede acabar por debajo de cero.
+        - decision: un nombre para ESA pregunta, el mismo en todas sus
+          respuestas. Así, si se repite el capítulo y se elige otra cosa, la
+          web cambia los puntos en vez de sumarlos otra vez.
+
+        Lo lleva también la variable love_o_metro (variables.rpy), dentro de
+        la partida; el que se ve en la biblioteca es el de la web. En una
+        relectura libre no se apunta nada (lo corta sync_partida.js).
+        """
+        store.love_o_metro[personaje] = store.love_o_metro.get(personaje, 0) + puntos
+        registrar("Love-o-metro: %s %+d (%s) -> %d"
+                  % (personaje, puntos, decision, store.love_o_metro[personaje]))
+        if not renpy.emscripten:
+            return
+        try:
+            import emscripten, json
+            emscripten.run_script(
+                "window.cambiarAprecio && window.cambiarAprecio(%s, %s, %d)"
+                % (json.dumps(personaje), json.dumps(decision), int(puntos)))
+        except Exception as error:
+            registrar("No se ha podido avisar del aprecio: %s" % error)
+
     def _avisar_inventario(funcion, clave):
         if not renpy.emscripten:
             return

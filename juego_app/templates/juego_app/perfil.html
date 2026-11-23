@@ -1,7 +1,8 @@
 {% extends 'juego_app/base.html' %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}Perfil - La Botica{% endblock %}
+{% block title %}{% translate 'Perfil' %} - La Botica{% endblock %}
 
 {% block fondo_pagina %}
     <style>
@@ -20,7 +21,7 @@
 
 {% block content %}
 
-    <h2 class="titulo-pagina">Tu perfil</h2>
+    <h2 class="titulo-pagina">{% translate 'Tu perfil' %}</h2>
     {# Aquí iba un texto de introducción: se quitó y se deja su hueco. #}
     <div class="respiro" aria-hidden="true"></div>
 
@@ -69,7 +70,7 @@
                     {% endcomment %}
                     <img class="avatar avatar-foto" id="avatar-foto"
                          src="{{ ficha.foto.url }}?v={{ ficha.actualizado_en|date:'U' }}"
-                         alt="Foto de perfil de {{ ficha.nombre_para_mostrar }}">
+                         alt="{% blocktranslate trimmed with nombre=ficha.nombre_para_mostrar %}Foto de perfil de {{ nombre }}{% endblocktranslate %}">
                 {% else %}
                     <div class="avatar" id="avatar-inicial">{{ ficha.nombre_para_mostrar|first|upper }}</div>
                 {% endif %}
@@ -78,12 +79,12 @@
                     <!-- El lápiz es la etiqueta del campo de fichero, que va
                          escondido: pulsarlo abre el selector de archivos. -->
                     <label class="boton-icono" for="{{ form.foto.auto_id }}"
-                           title="Cambiar la foto" aria-label="Cambiar la foto">
+                           title="{% translate 'Cambiar la foto' %}" aria-label="{% translate 'Cambiar la foto' %}">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z M14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
                     </label>
                     {% if ficha.foto %}
                         <button type="button" class="boton-icono boton-peligro" id="borrar-foto"
-                                title="Quitar la foto" aria-label="Quitar la foto">
+                                title="{% translate 'Quitar la foto' %}" aria-label="{% translate 'Quitar la foto' %}">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
                         </button>
                     {% endif %}
@@ -95,40 +96,40 @@
             </div>
             {% for error in form.foto.errors %}<p class="error">{{ error }}</p>{% endfor %}
             {% for error in form.quitar_foto.errors %}<p class="error">{{ error }}</p>{% endfor %}
-            <p class="pista-foto">JPG, PNG, WEBP o GIF, hasta 5 MB.</p>
+            <p class="pista-foto">{% translate 'JPG, PNG, WEBP o GIF, hasta 5 MB.' %}</p>
 
             <!-- Nombre: se pulsa y se reescribe ahí mismo -->
             <div class="zona-nombre{% if form.nombre_visible.errors %} editando{% endif %}" id="zona-nombre">
                 <button type="button" class="nombre-editable" id="nombre-boton"
-                        title="Pulsa para cambiar tu nombre">
+                        title="{% translate 'Pulsa para cambiar tu nombre' %}">
                     <span class="resumen-nombre">{{ ficha.nombre_para_mostrar }}</span>
                     <svg class="lapiz-mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
                 </button>
                 <div class="editor-nombre">
                     {{ form.nombre_visible }}
-                    <button type="submit" class="boton-icono boton-ok" title="Guardar" aria-label="Guardar">✓</button>
+                    <button type="submit" class="boton-icono boton-ok" title="{% translate 'Guardar' %}" aria-label="{% translate 'Guardar' %}">✓</button>
                 </div>
             </div>
             {% for error in form.nombre_visible.errors %}<p class="error">{{ error }}</p>{% endfor %}
 
             {# El nombre de la cuenta, sólo si el visible es otro. #}
             {% if ficha.nombre_visible and ficha.nombre_visible != user.username %}
-                <p class="resumen-cuenta">Cuenta: {{ user.username }}</p>
+                <p class="resumen-cuenta">{% blocktranslate trimmed with cuenta=user.username %}Cuenta: {{ cuenta }}{% endblocktranslate %}</p>
             {% endif %}
 
             <!-- Cumpleaños a la izquierda y el signo a la derecha -->
             <div class="zona-cumple{% if form.fecha_nacimiento.errors %} editando{% endif %}" id="zona-cumple">
                 <button type="button" class="cumple-boton" id="cumple-boton"
-                        title="Pulsa para poner tu cumpleaños">
+                        title="{% translate 'Pulsa para poner tu cumpleaños' %}">
                     {% if ficha.fecha_nacimiento %}
-                        Cumpleaños: {{ ficha.fecha_nacimiento|date:"j \d\e F" }}
+                        {% blocktranslate trimmed with fecha=ficha.fecha_nacimiento|date:"MONTH_DAY_FORMAT" %}Cumpleaños: {{ fecha }}{% endblocktranslate %}
                     {% else %}
-                        Pon tu cumpleaños
+                        {% translate 'Pon tu cumpleaños' %}
                     {% endif %}
                 </button>
                 <div class="editor-cumple">
                     {{ form.fecha_nacimiento }}
-                    <button type="submit" class="boton-icono boton-ok" title="Guardar" aria-label="Guardar">✓</button>
+                    <button type="submit" class="boton-icono boton-ok" title="{% translate 'Guardar' %}" aria-label="{% translate 'Guardar' %}">✓</button>
                 </div>
                 <span class="signo" id="signo" title="{% if ficha.signo %}{{ ficha.signo.nombre }}{% endif %}">
                     <span class="signo-simbolo" id="signo-simbolo">{% if ficha.signo %}{{ ficha.signo.simbolo }}{% endif %}</span>
@@ -139,7 +140,7 @@
 
             <!-- Redes sociales -->
             <div class="zona-redes">
-                <p class="titulo-redes">Redes sociales</p>
+                <p class="titulo-redes">{% translate 'Redes sociales' %}</p>
 
                 {{ redes.management_form }}
                 {% if redes.non_form_errors %}
@@ -163,7 +164,7 @@
                                 </span>
                                 <button type="button" class="boton-icono boton-peligro boton-quitar-red"
                                         data-borrar="{{ fila.DELETE.auto_id }}"
-                                        title="Quitar esta red" aria-label="Quitar esta red">×</button>
+                                        title="{% translate 'Quitar esta red' %}" aria-label="{% translate 'Quitar esta red' %}">×</button>
                                 {# Los campos de la red siguen en el formulario, escondidos, para que se guarde igual. #}
                                 <span class="oculto">
                                     {% for oculto in fila.hidden_fields %}{{ oculto }}{% endfor %}
@@ -174,7 +175,7 @@
                     {% endfor %}
                 </ul>
                 {% if not ficha.redes.all %}
-                    <p class="resumen-vacio" id="sin-redes">Aún no has añadido redes sociales.</p>
+                    <p class="resumen-vacio" id="sin-redes">{% translate 'Aún no has añadido redes sociales.' %}</p>
                 {% endif %}
 
                 {# La fila en blanco del formset: sale al pulsar el "+". #}
@@ -186,9 +187,9 @@
                             {{ fila.identificador }}
                             {# El ✓ sólo sale cuando hay red y usuario; la × siempre, para echarse atrás. #}
                             <button type="submit" class="boton-icono boton-ok" id="guardar-red"
-                                    title="Añadir" aria-label="Añadir" hidden>✓</button>
+                                    title="{% translate 'Añadir' %}" aria-label="{% translate 'Añadir' %}" hidden>✓</button>
                             <button type="button" class="boton-icono boton-peligro" id="cancelar-red"
-                                    title="Cancelar" aria-label="Cancelar">×</button>
+                                    title="{% translate 'Cancelar' %}" aria-label="{% translate 'Cancelar' %}">×</button>
                             {% for campo, errores in fila.errors.items %}
                                 {% for error in errores %}<p class="error">{{ error }}</p>{% endfor %}
                             {% endfor %}
@@ -198,15 +199,15 @@
 
                 {% if ficha.redes.count < max_redes %}
                     <button type="button" class="boton-mas" id="anadir-red"
-                            title="Añadir una red social" aria-label="Añadir una red social">+</button>
+                            title="{% translate 'Añadir una red social' %}" aria-label="{% translate 'Añadir una red social' %}">+</button>
                 {% endif %}
-                <p class="pista-redes">Hasta {{ max_redes }} redes.</p>
+                <p class="pista-redes">{% blocktranslate trimmed with n=max_redes %}Hasta {{ n }} redes.{% endblocktranslate %}</p>
             </div>
         </aside>
 
         <!-- ============================ Derecha ========================= -->
         <section class="panel-formulario">
-            <h3 class="titulo-bloque">Biografía corta</h3>
+            <h3 class="titulo-bloque">{% translate 'Biografía corta' %}</h3>
             {% comment %}
             Como el nombre: se ve como texto y, al pulsarlo, se cambia por la
             caja para escribir. Esta página es siempre la del propio usuario,
@@ -214,16 +215,16 @@
             {% endcomment %}
             <div class="zona-bio{% if form.biografia.errors %} editando{% endif %}" id="zona-bio">
                 <button type="button" class="bio-texto{% if not ficha.biografia %} bio-vacia{% endif %}"
-                        id="bio-boton" title="Pulsa para escribir tu biografía">
-                    {% if ficha.biografia %}{{ ficha.biografia|linebreaksbr }}{% else %}Pulsa aquí para contar algo sobre ti.{% endif %}
+                        id="bio-boton" title="{% translate 'Pulsa para escribir tu biografía' %}">
+                    {% if ficha.biografia %}{{ ficha.biografia|linebreaksbr }}{% else %}{% translate 'Pulsa aquí para contar algo sobre ti.' %}{% endif %}
                     <svg class="lapiz-mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
                 </button>
                 <div class="editor-bio">
                     {{ form.biografia }}
                     <div class="pie-bio">
                         <span class="contador"><span id="contador-bio">0</span>/300</span>
-                        <button type="button" class="boton-bio boton-bio-cancelar" id="bio-cancelar">Cancelar</button>
-                        <button type="submit" class="boton-bio boton-bio-guardar">Guardar</button>
+                        <button type="button" class="boton-bio boton-bio-cancelar" id="bio-cancelar">{% translate 'Cancelar' %}</button>
+                        <button type="submit" class="boton-bio boton-bio-guardar">{% translate 'Guardar' %}</button>
                     </div>
                 </div>
             </div>
@@ -242,25 +243,24 @@
                 <div class="cabecera-musica">
                     <div class="zona-lista{% if form.lista_nombre.errors %} editando{% endif %}" id="zona-lista">
                         <button type="button" class="lista-editable" id="lista-boton"
-                                title="Pulsa para cambiar el nombre de la lista">
+                                title="{% translate 'Pulsa para cambiar el nombre de la lista' %}">
                             <span class="titulo-bloque lista-nombre">{{ ficha.nombre_de_lista }}</span>
                             <svg class="lapiz-mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
                         </button>
                         <div class="editor-lista">
                             {{ form.lista_nombre }}
-                            <button type="submit" class="boton-icono boton-ok" title="Guardar" aria-label="Guardar">✓</button>
+                            <button type="submit" class="boton-icono boton-ok" title="{% translate 'Guardar' %}" aria-label="{% translate 'Guardar' %}">✓</button>
                         </div>
                     </div>
-                    <label class="interruptor-musica" title="Que la lista suene por toda la web (menos en el juego)">
+                    <label class="interruptor-musica" title="{% translate 'Que la lista suene por toda la web (menos en el juego)' %}">
                         {{ form.musica_de_fondo }}
                         <span class="interruptor" aria-hidden="true"></span>
-                        <span>Que suene de fondo</span>
+                        <span>{% translate 'Que suene de fondo' %}</span>
                     </label>
                 </div>
                 {% for error in form.lista_nombre.errors %}<p class="error">{{ error }}</p>{% endfor %}
                 <p class="aviso-musica">
-                    <b>Consejo:</b> mejor canciones de SoundCloud. Las de YouTube
-                    rara vez dejan que se oigan fuera de su web.
+                    {% blocktranslate trimmed %}<b>Consejo:</b> mejor canciones de SoundCloud. Las de YouTube rara vez dejan que se oigan fuera de su web.{% endblocktranslate %}
                 </p>
 
                 {% if canciones %}
@@ -274,57 +274,57 @@
                                 data-cancion="{{ cancion.pk }}" data-origen="{{ cancion.origen }}" data-video="{{ cancion.video_id }}" data-url="{{ cancion.enlace }}"
                                 {% if not cancion.titulo %}data-sin-titulo{% endif %}
                                 {% if cancion.reproducible is None %}data-comprobar{% endif %}
-                                {% if cancion.reproducible is False %}title="No se puede oír desde esta web"{% endif %}>
+                                {% if cancion.reproducible is False %}title="{% translate 'No se puede oír desde esta web' %}"{% endif %}>
                                 <button type="button" class="cancion-tocar" data-musica-tocar="{{ cancion.pk }}"
-                                        title="Escuchar" aria-label="Escuchar {{ cancion.titulo_para_mostrar }}">
+                                        title="{% translate 'Escuchar' %}" aria-label="{% blocktranslate trimmed with titulo=cancion.titulo_para_mostrar %}Escuchar {{ titulo }}{% endblocktranslate %}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
                                 </button>
                                 <span class="cancion-aviso" aria-hidden="true">!</span>
                                 <span class="cancion-titulo" data-titulo-cancion="{{ cancion.pk }}">{{ cancion.titulo_para_mostrar }}</span>
                                 <a class="cancion-yt" href="{{ cancion.enlace }}" target="_blank" rel="noopener noreferrer"
-                                   title="Abrir el enlace ({{ cancion.get_origen_display }})" aria-label="Abrir el enlace">
+                                   title="{% blocktranslate trimmed with origen=cancion.get_origen_display %}Abrir el enlace ({{ origen }}){% endblocktranslate %}" aria-label="{% translate 'Abrir el enlace' %}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                 </a>
                                 <button type="button" class="boton-icono" data-editar-cancion
-                                        title="Cambiar el título o el enlace"
-                                        aria-label="Editar {{ cancion.titulo_para_mostrar }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+                                        title="{% translate 'Cambiar el título o el enlace' %}"
+                                        aria-label="{% blocktranslate trimmed with titulo=cancion.titulo_para_mostrar %}Editar {{ titulo }}{% endblocktranslate %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
                                 <button type="submit" form="form-quitar-cancion"
                                         formaction="{% url 'quitar_cancion' cancion.pk %}"
-                                        class="boton-icono boton-peligro" title="Quitar de la lista"
-                                        aria-label="Quitar {{ cancion.titulo_para_mostrar }}">×</button>
+                                        class="boton-icono boton-peligro" title="{% translate 'Quitar de la lista' %}"
+                                        aria-label="{% blocktranslate trimmed with titulo=cancion.titulo_para_mostrar %}Quitar {{ titulo }}{% endblocktranslate %}">×</button>
                                 {# Editor de la canción: sus campos van al formulario de esta canción, debajo. #}
                                 <div class="editor-cancion">
                                     <input type="text" name="titulo" form="form-editar-{{ cancion.pk }}" class="campo"
-                                           value="{{ cancion.titulo }}" placeholder="Título (opcional)" maxlength="100" autocomplete="off">
+                                           value="{{ cancion.titulo }}" placeholder="{% translate 'Título (opcional)' %}" maxlength="100" autocomplete="off">
                                     <input type="text" name="enlace" form="form-editar-{{ cancion.pk }}" class="campo"
-                                           value="{{ cancion.enlace }}" placeholder="Enlace de la canción" maxlength="500" autocomplete="off" required>
+                                           value="{{ cancion.enlace }}" placeholder="{% translate 'Enlace de la canción' %}" maxlength="500" autocomplete="off" required>
                                     <button type="submit" form="form-editar-{{ cancion.pk }}" class="boton-icono boton-ok"
-                                            title="Guardar" aria-label="Guardar">✓</button>
+                                            title="{% translate 'Guardar' %}" aria-label="{% translate 'Guardar' %}">✓</button>
                                     <button type="button" class="boton-icono boton-peligro" data-cancelar-edicion
-                                            title="Cancelar" aria-label="Cancelar">×</button>
+                                            title="{% translate 'Cancelar' %}" aria-label="{% translate 'Cancelar' %}">×</button>
                                 </div>
                             </li>
                         {% endfor %}
                     </ol>
                 {% else %}
-                    <p class="musica-vacia">Todavía no hay canciones. Añade un enlace de YouTube, de SoundCloud o de un audio con el «+».</p>
+                    <p class="musica-vacia">{% translate 'Todavía no hay canciones. Añade un enlace de YouTube, de SoundCloud o de un audio con el «+».' %}</p>
                 {% endif %}
 
                 {% if canciones|length < max_canciones %}
                     <div class="nueva-cancion" id="nueva-cancion">
                         <input type="text" name="titulo" form="form-cancion" class="campo" id="cancion-titulo"
-                               placeholder="Título (opcional)" maxlength="100" autocomplete="off">
+                               placeholder="{% translate 'Título (opcional)' %}" maxlength="100" autocomplete="off">
                         <input type="text" name="enlace" form="form-cancion" class="campo" id="cancion-enlace"
-                               placeholder="Enlace de la canción" maxlength="500" autocomplete="off">
+                               placeholder="{% translate 'Enlace de la canción' %}" maxlength="500" autocomplete="off">
                         <button type="submit" form="form-cancion" class="boton-icono boton-ok" id="guardar-cancion"
-                                title="Añadir" aria-label="Añadir canción" hidden>✓</button>
+                                title="Añadir" aria-label="{% translate 'Añadir canción' %}" hidden>✓</button>
                         <button type="button" class="boton-icono boton-peligro" id="cancelar-cancion"
-                                title="Cancelar" aria-label="Cancelar">×</button>
+                                title="{% translate 'Cancelar' %}" aria-label="{% translate 'Cancelar' %}">×</button>
                     </div>
                     <button type="button" class="boton-mas" id="anadir-cancion"
-                            title="Añadir una canción" aria-label="Añadir una canción">+</button>
+                            title="{% translate 'Añadir una canción' %}" aria-label="{% translate 'Añadir una canción' %}">+</button>
                 {% endif %}
-                <p class="pista-redes">Hasta {{ max_canciones }} canciones: de YouTube, de SoundCloud o enlaces de audio (.mp3, .ogg…).</p>
+                <p class="pista-redes">{% blocktranslate trimmed with n=max_canciones %}Hasta {{ n }} canciones: de YouTube, de SoundCloud o enlaces de audio (.mp3, .ogg…).{% endblocktranslate %}</p>
             </div>
         </section>
     </form>
@@ -1256,7 +1256,7 @@
         }
         if (borrarFoto && casillaQuitar) {
             borrarFoto.addEventListener('click', function () {
-                if (!window.confirm('¿Quitar tu foto de perfil?')) { return; }
+                if (!window.confirm('{{ _("¿Quitar tu foto de perfil?")|escapejs }}')) { return; }
                 if (campoFoto) { campoFoto.value = ''; }
                 casillaQuitar.checked = true;
                 guardar();
@@ -1509,7 +1509,7 @@
                 fila.removeAttribute('data-comprobar');
                 if (resultado === false) {
                     fila.classList.add('cancion-rota');
-                    fila.title = 'No se puede oír desde esta web';
+                    fila.title = '{{ _("No se puede oír desde esta web")|escapejs }}';
                     apuntarCancion(fila, { reproducible: false });
                 } else if (resultado === true) {
                     var titulo = fila.querySelector('.cancion-titulo');

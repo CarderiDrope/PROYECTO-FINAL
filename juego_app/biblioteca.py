@@ -34,10 +34,11 @@ from django.contrib.staticfiles import finders
 from django.template.defaultfilters import linebreaksbr
 from django.templatetags.static import static
 from django.utils.html import escape
+from django.utils.translation import gettext_lazy
 from django.utils.safestring import mark_safe
 
 from .capitulos import posicion_del_jugador
-from .models import (CapituloCompletado, EntradaBiblioteca,
+from .models import (CapituloCompletado, DecisionAprecio, EntradaBiblioteca,
                      EntradaDescubierta, EtapaDescubierta, EtapaEntrada,
                      PartidaUsuario)
 
@@ -58,39 +59,39 @@ CATEGORIAS = [
     {
         'clave': LUGAR,
         'slug': 'lugares',
-        'nombre': 'Lugares',
-        'singular': 'lugar',
+        'nombre': gettext_lazy('Lugares'),
+        'singular': gettext_lazy('lugar'),
         # El plural va escrito, no se forma con un sufijo: en español no se
         # construye igual en las tres palabras (lugar -> lugares, pero
         # personaje -> personajes), y el filtro pluralize de Django sólo sabe
         # añadir siempre la misma terminación.
-        'plural': 'lugares',
+        'plural': gettext_lazy('lugares'),
         'icono': '🗺️',
-        'pie': 'Los sitios por los que has pasado',
-        'vacio': 'No se ha descubierto aún ningún lugar. Los sitios que '
-                 'visites en la historia se irán guardando aquí.',
+        'pie': gettext_lazy('Los sitios por los que has pasado'),
+        'vacio': gettext_lazy('No se ha descubierto aún ningún lugar. Los sitios que '
+                 'visites en la historia se irán guardando aquí.'),
     },
     {
         'clave': PERSONAJE,
         'slug': 'personajes',
-        'nombre': 'Personajes',
-        'singular': 'personaje',
-        'plural': 'personajes',
+        'nombre': gettext_lazy('Personajes'),
+        'singular': gettext_lazy('personaje'),
+        'plural': gettext_lazy('personajes'),
         'icono': '👤',
-        'pie': 'La gente que te has ido encontrando',
-        'vacio': 'No se ha descubierto aún ningún personaje. Quien vayas '
-                 'conociendo aparecerá en esta ficha.',
+        'pie': gettext_lazy('La gente que te has ido encontrando'),
+        'vacio': gettext_lazy('No se ha descubierto aún ningún personaje. Quien vayas '
+                 'conociendo aparecerá en esta ficha.'),
     },
     {
         'clave': ARCHIVO,
         'slug': 'archivos',
-        'nombre': 'Archivos',
-        'singular': 'archivo',
-        'plural': 'archivos',
+        'nombre': gettext_lazy('Archivos'),
+        'singular': gettext_lazy('archivo'),
+        'plural': gettext_lazy('archivos'),
         'icono': '📄',
-        'pie': 'Notas, cartas y documentos que has encontrado',
-        'vacio': 'No se ha descubierto aún ningún archivo. Los documentos que '
-                 'encuentres se podrán releer desde aquí.',
+        'pie': gettext_lazy('Notas, cartas y documentos que has encontrado'),
+        'vacio': gettext_lazy('No se ha descubierto aún ningún archivo. Los documentos que '
+                 'encuentres se podrán releer desde aquí.'),
     },
 ]
 
@@ -191,11 +192,11 @@ class _Progreso:
         llegan ya ordenadas por capítulo y orden (Meta de EtapaEntrada), así
         que la última aplicada es la más avanzada.
         """
-        nombre, descripcion = entrada.nombre, entrada.descripcion
+        nombre, descripcion = entrada.traducido('nombre'), entrada.traducido('descripcion')
         for etapa in entrada.etapas.all():
             if etapa.pk in self.etapas:
-                nombre = etapa.nombre or nombre
-                descripcion = etapa.descripcion
+                nombre = etapa.traducido('nombre') or nombre
+                descripcion = etapa.traducido('descripcion')
         return nombre, descripcion
 
 
@@ -261,7 +262,61 @@ def olvidar_desde_capitulo(usuario, numero):
                  .filter(usuario=usuario,
                          etapa__capitulo__numero__gte=numero)
                  .delete())
+    # Y lo decidido en esos capítulos deja de contar en el Love-o-metro:
+    # se volverá a decidir al pasar otra vez por ahí.
+    DecisionAprecio.objects.filter(
+        usuario=usuario, capitulo__numero__gte=numero
+    ).delete()
     return fichas + etapas
+
+
+# --- Love-o-metro ------------------------------------------------------------
+
+# Hasta dónde llega la barra a cada lado. Los puntos pueden pasarse (la cifra
+# lo dice), pero la barra se queda llena.
+LOVE_O_METRO_MAXIMO = 50
+
+
+def apuntar_decision_de_aprecio(usuario, personaje, decision, puntos):
+    """Apunta (o cambia) una decisión del Love-o-metro.
+
+    El capítulo es en el que está el jugador ahora: es lo que permite
+    olvidarla si lo repite desde cero.
+    """
+    partida = PartidaUsuario.objects.filter(usuario=usuario).first()
+    capitulo = partida.capitulo_actual if partida else None
+    fila, _ = DecisionAprecio.objects.update_or_create(
+        usuario=usuario, decision=decision,
+        defaults={'personaje': personaje, 'puntos': puntos, 'capitulo': capitulo},
+    )
+    return fila
+
+
+def love_o_metro_de(usuario):
+    """{clave del personaje: puntos} con lo que lleva este jugador."""
+    from django.db.models import Sum
+
+    return dict(DecisionAprecio.objects
+                .filter(usuario=usuario)
+                .values_list('personaje')
+                .annotate(total=Sum('puntos'))
+                .values_list('personaje', 'total'))
+
+
+def _barra_love_o_metro(puntos):
+    """Lo que necesita la plantilla para pintar la barra.
+
+    Se enseña en porcentaje: LOVE_O_METRO_MAXIMO puntos es el 100 %. Por
+    debajo de cero el porcentaje sale negativo (así se dice, sin rodeos, que
+    le caes mal) y la barra se queda vacía; "ancho" es lo que se rellena.
+    """
+    porcentaje = int(puntos * 100 / LOVE_O_METRO_MAXIMO)
+    return {
+        'puntos': puntos,
+        'porcentaje': porcentaje,
+        'ancho': max(0, min(100, porcentaje)),
+        'sentido': 'positivo' if puntos > 0 else 'negativo' if puntos < 0 else 'neutro',
+    }
 
 
 def _entradas_publicadas(clave=None):
@@ -326,6 +381,7 @@ def entradas_de_categoria(usuario, clave):
     seguir jugando sin contar nada.
     """
     progreso = _Progreso(usuario)
+    aprecio = love_o_metro_de(usuario) if clave == EntradaBiblioteca.PERSONAJE else {}
 
     descubiertas = []
     por_descubrir = 0
@@ -338,8 +394,12 @@ def entradas_de_categoria(usuario, clave):
                 'descripcion': descripcion,
                 'descripcion_html': _descripcion_en_html(descripcion),
                 'capitulo_numero': entrada.capitulo.numero,
-                'capitulo_titulo': entrada.capitulo.titulo,
+                'capitulo_titulo': entrada.capitulo.traducido('titulo'),
                 'imagen': _imagen_de_ficha(entrada),
+                # Sólo los personajes tienen Love-o-metro.
+                'love_o_metro': (_barra_love_o_metro(aprecio.get(entrada.clave, 0))
+                                 if entrada.categoria == EntradaBiblioteca.PERSONAJE
+                                 else None),
             })
         else:
             por_descubrir += 1

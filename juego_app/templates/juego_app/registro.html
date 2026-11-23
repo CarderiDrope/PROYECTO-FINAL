@@ -1,10 +1,11 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="es">
+{% get_current_language as IDIOMA %}
+<html lang="{{ IDIOMA }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Crear una cuenta - La Botica</title>
+    <title>{% translate 'Crear una cuenta' %} - La Botica</title>
     <!-- Icono de la pestaña: el frasco de La Botica sin letras
          (Arte/logo_sinletras.png, hecho cuadrado y a los tamaños que piden
          los navegadores). -->
@@ -16,12 +17,14 @@
 </head>
 
 <body class="acceso">
+    {# El idioma, arriba a la derecha (como en el resto de la web). #}
+    <div class="selector-flotante">{% include 'juego_app/_selector_idioma.html' %}</div>
     <div class="panel-acceso">
         <div class="contenido-acceso">
             <img class="logo-acceso" src="{% static 'juego_app/img/logo.png' %}"
                  alt="La Botica">
-            <h1 class="titulo-acceso">Crear una cuenta</h1>
-            <a class="otra-pagina" href="{% url 'login' %}">Iniciar sesión</a>
+            <h1 class="titulo-acceso">{% translate 'Crear una cuenta' %}</h1>
+            <a class="otra-pagina" href="{% url 'login' %}">{% translate 'Iniciar sesión' %}</a>
 
             <form method="post">
                 {% csrf_token %}
@@ -49,7 +52,7 @@
                     </p>
                 {% endfor %}
 
-                <button type="submit">Registrarse</button>
+                <button type="submit">{% translate 'Registrarse' %}</button>
             </form>
         </div>
     </div>

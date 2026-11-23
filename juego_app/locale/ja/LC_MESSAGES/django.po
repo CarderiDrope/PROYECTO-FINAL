@@ -1,0 +1,1555 @@
+# Traduccion de La Botica: 日本語 (ja).
+# Se genera con "python manage.py traducciones extraer";
+# las traducciones (msgstr) se escriben a mano.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ja\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Recoge tus %(n)s PA de hoy"
+msgstr "今日の%(n)s APを受け取る"
+
+msgid "Recoger los %(n)s PA de hoy"
+msgstr "今日の%(n)s APを受け取る"
+
+msgid "Pulsa para cambiar el saldo (modo de pruebas)"
+msgstr "クリックして残高を変更（テストモード）"
+
+msgid "Puntos de Acción: cada paso de la historia cuesta 1"
+msgstr "アクションポイント：物語を1歩進めるごとに1消費します"
+
+msgid "PA"
+msgstr "AP"
+
+msgid "Lista de música"
+msgstr "音楽プレイリスト"
+
+msgid "Cargando…"
+msgstr "読み込み中…"
+
+msgid "Orden aleatorio"
+msgstr "シャッフル"
+
+msgid "Anterior"
+msgstr "前へ"
+
+msgid "Canción anterior"
+msgstr "前の曲"
+
+msgid "Reproducir"
+msgstr "再生"
+
+msgid "Siguiente"
+msgstr "次へ"
+
+msgid "Canción siguiente"
+msgstr "次の曲"
+
+msgid "Repetir la lista"
+msgstr "プレイリストをリピート"
+
+msgid "Silenciar"
+msgstr "ミュート"
+
+msgid "Volumen"
+msgstr "音量"
+
+msgid "El enlace del vídeo no es válido"
+msgstr "動画のリンクが無効です"
+
+msgid "Tu navegador no puede reproducirlo"
+msgstr "お使いのブラウザでは再生できません"
+
+msgid "El vídeo ya no existe o es privado"
+msgstr "動画が存在しないか、非公開です"
+
+msgid "Su autor no deja oírlo fuera de YouTube"
+msgstr "投稿者がYouTube以外での再生を許可していません"
+
+msgid "YouTube no reconoce esta web"
+msgstr "YouTubeがこのサイトを認識できません"
+
+msgid "No se puede reproducir"
+msgstr "再生できません"
+
+msgid "SoundCloud no deja oírla aquí"
+msgstr "SoundCloudがここでの再生を許可していません"
+
+msgid "Se ha cortado la carga"
+msgstr "読み込みが中断されました"
+
+msgid "No se ha podido descargar"
+msgstr "ダウンロードできませんでした"
+
+msgid "El audio está estropeado"
+msgstr "音声ファイルが壊れています"
+
+msgid "Ese enlace no es un audio que se pueda oír"
+msgstr "このリンクは再生できる音声ではありません"
+
+msgid "Vídeo de YouTube"
+msgstr "YouTube動画"
+
+msgid "Canción de SoundCloud"
+msgstr "SoundCloudの曲"
+
+msgid "Enlace de audio"
+msgstr "音声リンク"
+
+msgid "Pausar"
+msgstr "一時停止"
+
+msgid "Repetir esta canción"
+msgstr "この曲をリピート"
+
+msgid "Sin repetir"
+msgstr "リピートなし"
+
+msgid "Orden aleatorio (puesto)"
+msgstr "シャッフル（オン）"
+
+msgid "Quitar el silencio"
+msgstr "ミュート解除"
+
+msgid "Cambiar de idioma"
+msgstr "言語を変更"
+
+msgid "Ayuda"
+msgstr "ヘルプ"
+
+msgid "Buscar: PA, foto, guardar, objetos..."
+msgstr "検索：AP、写真、保存、アイテム…"
+
+msgid "Buscar en las preguntas frecuentes"
+msgstr "よくある質問を検索"
+
+msgid "Ninguna pregunta coincide con lo que buscas."
+msgstr "検索に一致する質問はありません。"
+
+msgid "¿No encuentras lo que buscabas? Esta web es un proyecto de fin de grado, así que lo más probable es que eso todavía no exista."
+msgstr "お探しのものが見つかりませんか？ このサイトは卒業制作なので、おそらくまだ存在しない機能です。"
+
+msgid "Ir al inicio"
+msgstr "ホームへ"
+
+msgid "Hola,"
+msgstr "こんにちは、"
+
+msgid "Ir a tu perfil (cuenta: %(cuenta)s)"
+msgstr "プロフィールへ（アカウント：%(cuenta)s）"
+
+msgid "Cambiar a modo diurno"
+msgstr "昼モードに切り替え"
+
+msgid "Ayuda: cómo funciona la web"
+msgstr "ヘルプ：サイトの使い方"
+
+msgid "Cerrar sesión"
+msgstr "ログアウト"
+
+msgid "Inicio"
+msgstr "ホーム"
+
+msgid "Jugar"
+msgstr "プレイ"
+
+msgid "Capítulos"
+msgstr "章"
+
+msgid "Biblioteca"
+msgstr "ライブラリ"
+
+msgid "Inventario"
+msgstr "持ち物"
+
+msgid "Perfil"
+msgstr "プロフィール"
+
+msgid "Tienda"
+msgstr "ショップ"
+
+msgid "Créditos"
+msgstr "クレジット"
+
+msgid "Hemos tocado tu capítulo"
+msgstr "あなたの章を変更しました"
+
+msgid "Hemos cambiado el capítulo que tenías a medias. El punto por el que ibas dentro de ese capítulo ya no encaja con la versión nueva, así que tendrás que empezarlo otra vez."
+msgstr "途中だった章を変更しました。章の中で進んでいた地点が新しいバージョンと合わなくなったため、もう一度最初から始める必要があります。"
+
+msgid "<b>No pierdes nada más.</b> Los capítulos que ya tenías terminados, tus objetos y tu biblioteca siguen igual, y tus PA tampoco se han tocado."
+msgstr "<b>ほかに失うものはありません。</b>クリア済みの章、アイテム、ライブラリはそのままで、APにも変更はありません。"
+
+msgid "por las molestias, ya en tu cuenta"
+msgstr "お詫びとして、アカウントに付与済み"
+
+msgid "Entendido"
+msgstr "わかりました"
+
+msgid "Hay novedades en un capítulo"
+msgstr "章に新しい内容があります"
+
+msgid "Hemos cambiado un capítulo que tú ya tenías terminado, así que hay cosas que no has llegado a ver."
+msgstr "クリア済みの章を変更したため、まだ見ていない内容があります。"
+
+msgid "<b>Tu partida no se ha tocado.</b> Puedes seguir adelante como si nada: esto es sólo para que lo sepas."
+msgstr "<b>セーブデータには変更ありません。</b>このまま続けて大丈夫です。お知らせまでに。"
+
+msgid "Si decides rejugarlo, te damos <b>+500 PA</b> por las molestias."
+msgstr "もう一度プレイすると、お詫びとして<b>+500 AP</b>を差し上げます。"
+
+msgid "Ver capítulos"
+msgstr "章を見る"
+
+msgid "Ahora no"
+msgstr "あとで"
+
+msgid "Capítulo"
+msgstr "章"
+
+msgid "Tu partida guardada era de una versión anterior."
+msgstr "セーブデータは以前のバージョンのものでした。"
+
+msgid "Cambiar a modo nocturno"
+msgstr "夜モードに切り替え"
+
+msgid "Sin descubrir"
+msgstr "未発見"
+
+msgid "%(n)s de %(total)s descubierto"
+msgstr "%(total)s件中%(n)s件発見"
+
+msgid "%(n)s de %(total)s descubiertos"
+msgstr "%(total)s件中%(n)s件発見"
+
+msgid "Pulsa un documento para ver lo que dice."
+msgstr "書類をクリックすると内容を読めます。"
+
+msgid "Capítulo %(numero)s: %(titulo)s"
+msgstr "第%(numero)s章：%(titulo)s"
+
+msgid "Love-o-metro de %(nombre)s"
+msgstr "%(nombre)sのラブ・オ・メーター"
+
+msgid "%(puntos)s puntos con %(nombre)s"
+msgstr "%(nombre)sとの好感度 %(puntos)s"
+
+msgid "love-o-metro: %(porcentaje)s%%"
+msgstr "ラブ・オ・メーター：%(porcentaje)s%%"
+
+msgid "Seguir jugando"
+msgstr "プレイを続ける"
+
+msgid "<b>Tienes una relectura a medias</b> del capítulo %(numero)s: %(titulo)s."
+msgstr "第%(numero)s章「%(titulo)s」の<b>読み返しが途中です</b>。"
+
+msgid "No cuenta para tu partida. Puedes seguirla cuando quieras o tirarla y no pasa nada."
+msgstr "セーブデータには影響しません。いつでも続きを読めますし、破棄しても問題ありません。"
+
+msgid "Continuar relectura"
+msgstr "読み返しを続ける"
+
+msgid "En pausa mientras repites otro capítulo"
+msgstr "別の章をやり直している間は一時停止中"
+
+msgid "Vas a descartar la relectura del capítulo %(numero)s. Tu partida no se toca. ¿Seguro?"
+msgstr "第%(numero)s章の読み返しを破棄します。セーブデータには影響しません。よろしいですか？"
+
+msgid "Descartar"
+msgstr "破棄"
+
+msgid "Capítulo %(numero)s"
+msgstr "第%(numero)s章"
+
+msgid "Releer capítulo (Sin PAs)"
+msgstr "章を読み返す（AP不要）"
+
+msgid "Todavía no hay capítulos publicados."
+msgstr "公開されている章はまだありません。"
+
+msgid "Ya tienes una relectura a medias del capítulo"
+msgstr "すでに読み返し中の章があります：章"
+
+msgid "Empezar otra la sustituye y se pierde por dónde ibas en ella. Tu partida no se toca."
+msgstr "新しく始めると上書きされ、どこまで読んだかは失われます。セーブデータには影響しません。"
+
+msgid "¿Quieres continuar?"
+msgstr "続けますか？"
+
+msgid "Vas a repetir este capítulo."
+msgstr "この章をやり直します。"
+
+msgid "Tu partida guardada actual se sustituirá por la nueva. Los capítulos que ya has terminado seguirán marcados como completados."
+msgstr "現在のセーブデータは新しいものに置き換わります。クリア済みの章はクリア済みのままです。"
+
+msgid "Las fichas de la biblioteca que descubriste en este capítulo y en los siguientes se volverán a tapar hasta que pases otra vez por ellas, y el inventario volverá a como lo tenías al empezar este capítulo."
+msgstr "この章とそれ以降で見つけたライブラリの項目は、もう一度その場面を通るまで隠れた状態に戻り、持ち物もこの章を始めた時点の状態に戻ります。"
+
+msgid "Sobre este proyecto"
+msgstr "このプロジェクトについて"
+
+msgid "Mi nombre es Cinta Manrique del Pino, y esta página web es mi proyecto final del curso de Python, de la escuela Tokio School. En este apartado quiero aprovechar para señalar qué partes he hecho yo, en qué web me he inspirado, y de dónde he sacado el arte de la web."
+msgstr "私の名前はシンタ・マンリケ・デル・ピノです。このサイトは、Tokio SchoolのPythonコースの卒業制作です。このページでは、私が自分で作った部分、参考にしたサイト、そしてサイトのアートの出典を紹介します。"
+
+msgid "Diseño y programación"
+msgstr "デザインとプログラミング"
+
+msgid "<b>Diseño de la página web:</b> está inspirada en Eldarya y Corazón de Melón, ambas pertenecientes a la compañía francesa Beemoov. Respecto al apartado de la programación, decir que la he hecho valiéndome de Python y HTML, usando como apoyo la técnica del vibe coding con Claude Code: Open."
+msgstr "<b>サイトのデザイン：</b>フランスのBeemoov社によるEldaryaと「Amour Sucré」を参考にしています。プログラミングはPythonとHTMLで行い、Claude Code: Openを使ったバイブコーディングの手法を取り入れました。"
+
+msgid "Captura de la web de Eldarya"
+msgstr "Eldaryaのサイトのスクリーンショット"
+
+msgid "Captura de la web de Corazón de Melón"
+msgstr "Amour Sucréのサイトのスクリーンショット"
+
+msgid "Corazón de Melón"
+msgstr "Amour Sucré"
+
+msgid "Arte del videojuego"
+msgstr "ゲームのアート"
+
+msgid "El videojuego otome incorporado en la web es de invención mía, tanto la historia como el diseño de los personajes. Sin embargo, los fondos son de diversos artistas que os dejo aquí abajo:"
+msgstr "サイトに組み込まれた乙女ゲームは、物語もキャラクターデザインも私のオリジナルです。ただし、背景はさまざまなアーティストの作品です。以下にご紹介します："
+
+msgid "Artistas"
+msgstr "アーティスト"
+
+msgid "Arte generado con IA"
+msgstr "AI生成アート"
+
+msgid "Banda sonora"
+msgstr "サウンドトラック"
+
+msgid "En cuanto a la banda sonora del mismo, he usado las piezas compuestas por estos artistas:"
+msgstr "サウンドトラックには、以下のアーティストが作曲した曲を使用しています："
+
+msgid "de %(autor)s"
+msgstr "作：%(autor)s"
+
+msgid "Juego"
+msgstr "ゲーム"
+
+msgid "Relectura - Capítulo %(numero)s"
+msgstr "読み返し - 第%(numero)s章"
+
+msgid "Tu aventura"
+msgstr "あなたの冒険"
+
+msgid "Te has quedado sin PA"
+msgstr "APがなくなりました"
+
+msgid "No puedes avanzar más en la historia por hoy. Vuelve a conectarte mañana y recibirás tus Puntos de Acción del día."
+msgstr "今日はこれ以上物語を進められません。明日また来ると、その日のアクションポイントを受け取れます。"
+
+msgid "No se ha podido cargar tu partida."
+msgstr "セーブデータを読み込めませんでした。"
+
+msgid "No se ha podido guardar tu progreso. Reintentando..."
+msgstr "進行状況を保存できませんでした。再試行中…"
+
+msgid "No se ha podido cargar tu partida. Recarga la página."
+msgstr "セーブデータを読み込めませんでした。ページを再読み込みしてください。"
+
+msgid "No se ha podido restaurar tu partida."
+msgstr "セーブデータを復元できませんでした。"
+
+msgid "No se ha podido cargar el juego. Recarga la página."
+msgstr "ゲームを読み込めませんでした。ページを再読み込みしてください。"
+
+msgid "<b>Repetición libre</b> — estás releyendo el capítulo %(numero)s. Nada de lo que hagas aquí afecta a tu partida: ni el progreso, ni los objetos, ni lo descubierto. <b>Y no gasta PA</b>, porque ya lo pagaste al jugarlo."
+msgstr "<b>自由リプレイ</b> — 第%(numero)s章を読み返しています。ここで何をしてもセーブデータには影響しません。進行状況も、アイテムも、発見した内容もそのままです。<b>APも消費しません</b>。プレイした時にすでに支払っているからです。"
+
+msgid "Volver a mi partida"
+msgstr "自分のゲームに戻る"
+
+msgid "Cargando tu partida..."
+msgstr "セーブデータを読み込み中…"
+
+msgid "Ajustes de sonido"
+msgstr "サウンド設定"
+
+msgid "Ajustes"
+msgstr "設定"
+
+msgid "Música"
+msgstr "音楽"
+
+msgid "Silenciar la música"
+msgstr "音楽をミュート"
+
+msgid "Disponible cuando cargue el juego."
+msgstr "ゲームの読み込み後に利用できます。"
+
+msgid "Tu progreso se guarda solo y va ligado a tu cuenta: puedes cerrar la pestaña y seguir desde otro ordenador donde lo dejaste."
+msgstr "進行状況は自動で保存され、アカウントに紐づいています。タブを閉じても、別のパソコンから続きを遊べます。"
+
+msgid "a las"
+msgstr "時刻"
+
+msgid "Partida recuperada: continúas donde lo dejaste."
+msgstr "セーブデータを復元しました：前回の続きから再開します。"
+
+msgid "Partida nueva: tu progreso se guardará solo."
+msgstr "新しいゲーム：進行状況は自動で保存されます。"
+
+msgid "Guardando progreso..."
+msgstr "保存中…"
+
+msgid "Progreso guardado en tu cuenta"
+msgstr "アカウントに進行状況を保存しました"
+
+msgid "Has entrado con otra cuenta en este navegador: recarga la página para jugar con la cuenta actual."
+msgstr "このブラウザで別のアカウントにログインしました。現在のアカウントでプレイするには、ページを再読み込みしてください。"
+
+msgid "Tu sesión ha caducado: vuelve a iniciar sesión para guardar."
+msgstr "セッションの有効期限が切れました。保存するには再度ログインしてください。"
+
+msgid "Problema al guardar tu progreso."
+msgstr "進行状況の保存中に問題が発生しました。"
+
+msgid "Activar la música"
+msgstr "音楽をオン"
+
+msgid "No se pudieron cargar los ajustes de sonido."
+msgstr "サウンド設定を読み込めませんでした。"
+
+msgid "En tu mochila"
+msgstr "カバンの中"
+
+msgid "Ya utilizados"
+msgstr "使用済み"
+
+msgid "Todos"
+msgstr "すべて"
+
+msgid "Usado el %(fecha)s"
+msgstr "%(fecha)sに使用"
+
+msgid "Pulsa un objeto para ver de dónde salió y qué es."
+msgstr "アイテムをクリックすると、入手場所と詳細が見られます。"
+
+msgid "Tu inventario está vacío."
+msgstr "持ち物は空です。"
+
+msgid "Los objetos que encuentres o que te den por el camino aparecerán aquí."
+msgstr "道中で見つけたり、もらったりしたアイテムはここに表示されます。"
+
+msgid "No llevas ningún objeto encima ahora mismo."
+msgstr "今はアイテムを何も持っていません。"
+
+msgid "Todavía no has gastado ningún objeto."
+msgstr "まだアイテムを使っていません。"
+
+msgid "No tienes ningún objeto."
+msgstr "アイテムを持っていません。"
+
+msgid "Iniciar sesión"
+msgstr "ログイン"
+
+msgid "Crear una cuenta"
+msgstr "アカウントを作成"
+
+msgid "Entrar al juego"
+msgstr "ゲームを始める"
+
+msgid "Tu perfil"
+msgstr "あなたのプロフィール"
+
+msgid "Foto de perfil de %(nombre)s"
+msgstr "%(nombre)sのプロフィール写真"
+
+msgid "Cambiar la foto"
+msgstr "写真を変更"
+
+msgid "Quitar la foto"
+msgstr "写真を削除"
+
+msgid "JPG, PNG, WEBP o GIF, hasta 5 MB."
+msgstr "JPG、PNG、WEBP、GIF（5MBまで）"
+
+msgid "Pulsa para cambiar tu nombre"
+msgstr "クリックして名前を変更"
+
+msgid "Guardar"
+msgstr "保存"
+
+msgid "Cuenta: %(cuenta)s"
+msgstr "アカウント：%(cuenta)s"
+
+msgid "Pulsa para poner tu cumpleaños"
+msgstr "クリックして誕生日を設定"
+
+msgid "Cumpleaños: %(fecha)s"
+msgstr "誕生日：%(fecha)s"
+
+msgid "Pon tu cumpleaños"
+msgstr "誕生日を設定"
+
+msgid "Redes sociales"
+msgstr "SNS"
+
+msgid "Quitar esta red"
+msgstr "このSNSを削除"
+
+msgid "Aún no has añadido redes sociales."
+msgstr "まだSNSを追加していません。"
+
+msgid "Añadir"
+msgstr "追加"
+
+msgid "Cancelar"
+msgstr "キャンセル"
+
+msgid "Añadir una red social"
+msgstr "SNSを追加"
+
+msgid "Hasta %(n)s redes."
+msgstr "最大%(n)s件まで。"
+
+msgid "Biografía corta"
+msgstr "ひとこと自己紹介"
+
+msgid "Pulsa para escribir tu biografía"
+msgstr "クリックして自己紹介を書く"
+
+msgid "Pulsa aquí para contar algo sobre ti."
+msgstr "ここをクリックして自己紹介を書きましょう。"
+
+msgid "Pulsa para cambiar el nombre de la lista"
+msgstr "クリックしてプレイリスト名を変更"
+
+msgid "Que la lista suene por toda la web (menos en el juego)"
+msgstr "サイト全体でプレイリストを流す（ゲーム中を除く）"
+
+msgid "Que suene de fondo"
+msgstr "BGMとして流す"
+
+msgid "<b>Consejo:</b> mejor canciones de SoundCloud. Las de YouTube rara vez dejan que se oigan fuera de su web."
+msgstr "<b>ヒント：</b>SoundCloudの曲がおすすめです。YouTubeの曲は、YouTube以外での再生が許可されていないことがほとんどです。"
+
+msgid "No se puede oír desde esta web"
+msgstr "このサイトでは再生できません"
+
+msgid "Escuchar"
+msgstr "聴く"
+
+msgid "Escuchar %(titulo)s"
+msgstr "%(titulo)sを聴く"
+
+msgid "Abrir el enlace (%(origen)s)"
+msgstr "リンクを開く（%(origen)s）"
+
+msgid "Abrir el enlace"
+msgstr "リンクを開く"
+
+msgid "Cambiar el título o el enlace"
+msgstr "タイトルまたはリンクを変更"
+
+msgid "Editar %(titulo)s"
+msgstr "%(titulo)sを編集"
+
+msgid "Quitar de la lista"
+msgstr "プレイリストから削除"
+
+msgid "Quitar %(titulo)s"
+msgstr "%(titulo)sを削除"
+
+msgid "Título (opcional)"
+msgstr "タイトル（任意）"
+
+msgid "Enlace de la canción"
+msgstr "曲のリンク"
+
+msgid "Todavía no hay canciones. Añade un enlace de YouTube, de SoundCloud o de un audio con el «+»."
+msgstr "まだ曲がありません。「＋」からYouTube、SoundCloud、または音声のリンクを追加してください。"
+
+msgid "Añadir canción"
+msgstr "曲を追加"
+
+msgid "Añadir una canción"
+msgstr "曲を追加する"
+
+msgid "Hasta %(n)s canciones: de YouTube, de SoundCloud o enlaces de audio (.mp3, .ogg…)."
+msgstr "最大%(n)s曲まで：YouTube、SoundCloud、または音声リンク（.mp3、.ogg…）。"
+
+msgid "¿Quitar tu foto de perfil?"
+msgstr "プロフィール写真を削除しますか？"
+
+msgid "Capítulo anterior"
+msgstr "前の章"
+
+msgid "Capítulo siguiente"
+msgstr "次の章"
+
+msgid "Sigue tu historia donde la dejaste"
+msgstr "物語の続きから再開"
+
+msgid "Elige por dónde quieres jugar"
+msgstr "どこからプレイするか選ぶ"
+
+msgid "Lugares, personajes y archivos que has descubierto"
+msgstr "発見した場所、キャラクター、記録"
+
+msgid "Tu nombre y tu signo"
+msgstr "名前と星座"
+
+msgid "Lo que llevas encima"
+msgstr "持っているもの"
+
+msgid "Paquetes de PA (maqueta)"
+msgstr "APパック（見本）"
+
+msgid "Quién ha hecho La Botica"
+msgstr "La Boticaの制作者"
+
+msgid "Registrarse"
+msgstr "登録する"
+
+msgid "Esta tienda es una maqueta"
+msgstr "このショップは見本です"
+
+msgid "No se puede comprar nada: no hay pasarela de pago ni forma de que estos paquetes sumen PA a tu cuenta. Está aquí para enseñar cómo quedaría la sección. Los PA se siguen consiguiendo gratis, con el regalo de cada día."
+msgstr "購入はできません。決済機能はなく、これらのパックでアカウントにAPが追加されることもありません。このページがどのようになるかを見せるためのものです。APは引き続き、毎日のプレゼントで無料で手に入ります。"
+
+msgid "El más<br>popular"
+msgstr "一番<br>人気"
+
+msgid "Mejor<br>precio"
+msgstr "最安<br>価格"
+
+msgid "Comprar %(pa)s PA por %(precio)s euros"
+msgstr "%(pa)s APを%(precio)sユーロで購入"
+
+msgid "Todavía no hay paquetes a la venta."
+msgstr "販売中のパックはまだありません。"
+
+msgid "Resumen de tu compra"
+msgstr "ご注文内容"
+
+msgid "Paquete"
+msgstr "パック"
+
+msgid "Recibirías"
+msgstr "受け取るAP"
+
+msgid "Total"
+msgstr "合計"
+
+msgid "La pasarela de pago no está disponible en esta versión del proyecto. Ningún importe se va a cobrar y no se añadirá ningún PA a tu cuenta."
+msgstr "このバージョンのプロジェクトでは決済機能を利用できません。料金が請求されることはなく、アカウントにAPが追加されることもありません。"
+
+msgid "Pagar (no disponible)"
+msgstr "支払う（利用不可）"
+
+msgid "Volver a la tienda"
+msgstr "ショップに戻る"
+
+msgid "Los PA (Puntos de Acción)"
+msgstr "AP（アクションポイント）"
+
+msgid "Jugar y guardar"
+msgstr "プレイと保存"
+
+msgid "Releer capítulos (sin que cuente)"
+msgstr "章の読み返し（カウントされません）"
+
+msgid "Biblioteca e inventario"
+msgstr "ライブラリと持ち物"
+
+msgid "Modo diurno y nocturno"
+msgstr "昼モードと夜モード"
+
+msgid "Idioma"
+msgstr "言語"
+
+msgid "Si algo no va bien"
+msgstr "うまくいかないとき"
+
+msgid "¿Qué son los PA?"
+msgstr "APとは何ですか？"
+
+msgid ""
+"Son la energía con la que avanzas en la historia. Cada paso que das en el juego cuesta 1 PA, así que marcan cuánto puedes jugar de una sentada.\n"
+"\n"
+"Los tienes siempre a la vista en el contador de PA: en Inicio, arriba a la derecha; en la pantalla de Jugar, en la misma línea que el aviso de guardado; y en las demás secciones, justo debajo del menú."
+msgstr ""
+"物語を進めるためのエネルギーです。ゲーム内で1歩進むごとに1 AP消費するので、一度にどれだけ遊べるかが決まります。\n"
+"\n"
+"APはいつでもAPカウンターで確認できます。ホームでは右上、プレイ画面では保存のお知らせと同じ行、その他のページではメニューのすぐ下にあります。"
+
+msgid "¿Cómo consigo PA?"
+msgstr "APはどうやって手に入れますか？"
+
+msgid ""
+"Gratis, cada día. A la izquierda del contador de PA aparece un paquete de regalo: púlsalo y se te ingresan 1000 PA de golpe.\n"
+"\n"
+"Sólo hay un regalo por día: después de recogerlo desaparece hasta el día siguiente. Si no lo pulsas, te sigue esperando. Y lo que no gastes no se pierde, se suma a lo del día siguiente."
+msgstr ""
+"毎日無料で手に入ります。APカウンターの左にプレゼントの箱が表示されるので、クリックすると1000 APが一度に追加されます。\n"
+"\n"
+"プレゼントは1日1回だけです。受け取ると翌日まで消えます。クリックしなければ、そのまま待っていてくれます。使わなかったAPは失われず、翌日の分に加算されます。"
+
+msgid "¿Qué me gasta PA exactamente?"
+msgstr "具体的に何でAPを消費しますか？"
+
+msgid ""
+"Dos cosas, y las dos son decisiones tuyas: pasar de una línea de diálogo a la siguiente, y elegir una respuesta cuando el juego te pregunta. Cada una cuesta 1 PA.\n"
+"\n"
+"No cuesta nada abrir un capítulo, ni hacer clic en el escenario, ni los clics que se te escapen mientras piensas una respuesta. Sólo pagas por avanzar.\n"
+"\n"
+"Y releer un capítulo terminado tampoco cuesta: ya lo pagaste la primera vez."
+msgstr ""
+"2つあり、どちらもあなたの選択です。セリフを1行進めることと、ゲームに質問されたときに答えを選ぶことです。それぞれ1 AP消費します。\n"
+"\n"
+"章を開くこと、背景をクリックすること、答えを考えている間のうっかりクリックではAPは減りません。お金を払うのは、物語を進めるときだけです。\n"
+"\n"
+"クリア済みの章の読み返しも無料です。最初のプレイで支払い済みだからです。"
+
+msgid "¿Qué pasa si me quedo sin PA?"
+msgstr "APがなくなるとどうなりますか？"
+
+msgid ""
+"El juego deja de responder y aparece un aviso explicándolo. No pierdes nada: tu partida queda guardada donde estabas.\n"
+"\n"
+"Vuelve mañana y recoge el regalo de PA del día, junto al contador."
+msgstr ""
+"ゲームが反応しなくなり、理由を説明するお知らせが表示されます。何も失いません。セーブデータはその地点に保存されたままです。\n"
+"\n"
+"明日また来て、カウンターの横にあるその日のAPプレゼントを受け取ってください。"
+
+msgid "¿Por qué me han aparecido 500 PA de golpe?"
+msgstr "なぜ急に500 APもらえたのですか？"
+
+msgid ""
+"Es una compensación. Cuando cambiamos un capítulo que tenías a medias, tu punto de guardado dentro de ese capítulo deja de servir y tienes que empezarlo otra vez. No es culpa tuya, así que te abonamos 500 PA por las molestias.\n"
+"\n"
+"Sólo pasa con el capítulo en el que te quedaste: lo que ya tengas terminado, tus objetos y tu biblioteca no se tocan.\n"
+"\n"
+"Se paga una sola vez por cada capítulo que te hayamos estropeado, así que recargar la página no suma más."
+msgstr ""
+"お詫びの補償です。途中だった章を私たちが変更すると、その章の中のセーブ地点が使えなくなり、最初からやり直す必要があります。あなたのせいではないので、お詫びとして500 APを差し上げています。\n"
+"\n"
+"対象は途中だった章だけです。クリア済みの内容、アイテム、ライブラリには影響しません。\n"
+"\n"
+"私たちが壊してしまった章ごとに1回だけ支払われるので、ページを再読み込みしても増えません。"
+
+msgid "¿Puedo comprar PA?"
+msgstr "APは購入できますか？"
+
+msgid ""
+"No. La Tienda existe, pero es una maqueta: enseña cómo quedaría la sección y nada más, y lo avisa arriba del todo. Los paquetes, con sus frascos y su precio en euros en el botón, son de muestra: no hay forma de pagar ni de que un paquete sume PA a tu cuenta.\n"
+"\n"
+"Todos los PA de este proyecto se consiguen gratis, conectándote cada día."
+msgstr ""
+"いいえ。ショップはありますが、見本です。ページがどのようになるかを見せるだけで、そのことは一番上にも書かれています。小瓶の絵とボタンのユーロ価格が付いたパックはサンプルで、支払う方法も、パックでアカウントにAPが追加されることもありません。\n"
+"\n"
+"このプロジェクトのAPはすべて、毎日ログインすることで無料で手に入ります。"
+
+msgid "¿Tengo que guardar la partida?"
+msgstr "ゲームを保存する必要はありますか？"
+
+msgid ""
+"No. Se guarda sola mientras juegas, y va ligada a tu cuenta, no al navegador. Encima del juego verás el aviso «Progreso guardado en tu cuenta» con la hora del último guardado.\n"
+"\n"
+"Eso quiere decir que puedes cerrar la pestaña, entrar desde otro ordenador y seguir exactamente donde lo dejaste."
+msgstr ""
+"いいえ。プレイ中に自動で保存され、ブラウザではなくアカウントに紐づいています。ゲームの上に「アカウントに進行状況を保存しました」というお知らせと、最後に保存された時刻が表示されます。\n"
+"\n"
+"つまり、タブを閉じても、別のパソコンからログインしてちょうど前回の続きから遊べます。"
+
+msgid "¿Puedo repetir un capítulo que ya terminé?"
+msgstr "クリアした章をもう一度遊べますか？"
+
+msgid ""
+"Sí, y de dos formas distintas. En la sección Capítulos verás dos botones en cada capítulo terminado.\n"
+"\n"
+"«Repetir capítulo» lo juega otra vez de forma oficial: la partida guardada que tengas ahora se sustituye por la nueva, porque tu cuenta tiene una sola ranura, y los capítulos siguientes se cierran hasta que lo termines. Lo que no se pierde son los capítulos que ya constan como completados: ésos siguen marcados pase lo que pase.\n"
+"\n"
+"«Releer capítulo (Sin PAs)» no toca nada de eso. Tienes la diferencia en la pregunta de abajo, y toda la explicación en la sección «Releer capítulos»."
+msgstr ""
+"はい、2つの方法があります。「章」のページでは、クリア済みの各章に2つのボタンが表示されます。\n"
+"\n"
+"「章をやり直す」は、正式にもう一度プレイします。アカウントのセーブ枠は1つだけなので、現在のセーブデータは新しいものに置き換わり、その章をクリアするまで以降の章はロックされます。クリア済みとして記録された章は、何があってもクリア済みのままです。\n"
+"\n"
+"「章を読み返す（AP不要）」はそのどれにも影響しません。違いは下の質問で、詳しい説明は「章の読み返し」のセクションで確認できます。"
+
+msgid "¿Qué diferencia hay entre «Repetir capítulo» y «Releer capítulo»?"
+msgstr "「章をやり直す」と「章を読み返す」の違いは何ですか？"
+
+msgid ""
+"«Repetir capítulo» lo juegas otra vez de forma oficial. Tu partida guardada actual se sustituye por la nueva, así que dejas atrás por donde ibas, y los capítulos siguientes se cierran hasta que termines éste. Los que ya tenías completados siguen marcados, eso no se pierde nunca. Las fichas de la biblioteca que descubriste en este capítulo y en los siguientes se vuelven a tapar, y reaparecen al pasar otra vez por ellas. Y el inventario vuelve a como lo tenías al empezar este capítulo.\n"
+"\n"
+"«Releer capítulo (Sin PAs)» lo vuelves a leer sin tocar nada: ni tu partida, ni por dónde vas, ni los objetos, ni lo que llevas descubierto, y no cierra ningún capítulo. Se guarda aparte, así que puedes dejarlo a medias y seguir otro día. Y no gasta PA, porque ya lo pagaste al jugarlo."
+msgstr ""
+"「章をやり直す」は、正式にもう一度プレイします。現在のセーブデータは新しいものに置き換わるので、それまで進んでいた地点は失われ、この章をクリアするまで以降の章はロックされます。クリア済みの章はクリア済みのままで、これが失われることはありません。この章とそれ以降で見つけたライブラリの項目は再び隠れ、もう一度その場面を通ると再表示されます。持ち物も、この章を始めた時点の状態に戻ります。\n"
+"\n"
+"「章を読み返す（AP不要）」は、何も変えずにもう一度読めます。セーブデータも、今いる地点も、アイテムも、発見した内容もそのままで、章がロックされることもありません。別に保存されるので、途中でやめて別の日に続きを読めます。プレイした時に支払い済みなので、APも消費しません。"
+
+msgid "Estoy repitiendo un capítulo y los siguientes se han cerrado"
+msgstr "章をやり直していたら、以降の章がロックされました"
+
+msgid ""
+"Es a propósito. Mientras repites un capítulo de forma oficial, los que vienen después se cierran hasta que lo termines.\n"
+"\n"
+"El motivo es que tu cuenta guarda una sola partida. Si pudieras saltar al siguiente capítulo con la repetición a medias, lo que llevaras de ella se perdería sin avisarte. Termínala y se abrirán solos.\n"
+"\n"
+"Mientras dure, esos capítulos tampoco se pueden releer: su botón desaparece hasta que vuelvan a abrirse. Y si tenías una relectura empezada en uno de ellos, no se pierde: se queda en pausa y podrás retomarla después.\n"
+"\n"
+"Si lo que querías era echar un vistazo a un capítulo sin liarte con todo esto, usa «Releer capítulo (Sin PAs)» en uno que siga abierto: ésa no cierra nada."
+msgstr ""
+"仕様です。章を正式にやり直している間は、その章をクリアするまで以降の章がロックされます。\n"
+"\n"
+"理由は、アカウントにはセーブデータが1つしか保存されないからです。やり直しの途中で次の章に進めてしまうと、それまでの進行が予告なく失われてしまいます。クリアすれば自動でロックが解除されます。\n"
+"\n"
+"その間は、それらの章を読み返すこともできません。ロックが解除されるまでボタンが表示されなくなります。それらの章で読み返しを始めていた場合も失われず、一時停止して後で再開できます。\n"
+"\n"
+"こうした手間なしに章を少しのぞきたいだけなら、ロックされていない章で「章を読み返す（AP不要）」を使ってください。こちらは何もロックしません。"
+
+msgid "Le doy a Jugar y me lleva a la lista de capítulos"
+msgstr "「プレイ」を押すと章の一覧に移動します"
+
+msgid "Es lo normal cuando no tienes nada a medias. Si terminaste el capítulo que tenías entre manos, no hay nada que continuar, así que se te lleva a elegir el siguiente en vez de dejarte en la última línea de lo que ya jugaste."
+msgstr "途中の章がないときは正常な動作です。プレイ中の章をクリアしていれば続きはないので、すでにプレイした最後の行に残す代わりに、次の章を選ぶ画面へご案内しています。"
+
+msgid "¿Qué es «Releer capítulo (Sin PAs)»?"
+msgstr "「章を読み返す（AP不要）」とは何ですか？"
+
+msgid ""
+"Una forma de volver a un capítulo que ya terminaste sin que nada de lo que hagas afecte a tu partida. Sirve para ver una respuesta que no elegiste, releer una escena o buscar algo que se te pasó.\n"
+"\n"
+"No es canon: para la historia de tu cuenta, esa lectura no ha ocurrido."
+msgstr ""
+"クリア済みの章に、セーブデータへの影響なしで戻れる機能です。選ばなかった答えを見たり、場面を読み返したり、見逃したものを探したりするのに使えます。\n"
+"\n"
+"正史ではありません。アカウントの物語としては、その読み返しはなかったことになります。"
+
+msgid "¿Qué NO cambia al releer?"
+msgstr "読み返しで「変わらない」ものは何ですか？"
+
+msgid ""
+"Nada de lo tuyo. Ni tu partida guardada, ni por qué capítulo vas, ni los capítulos que constan como completados, ni los objetos del inventario, ni las fichas de la biblioteca.\n"
+"\n"
+"Tampoco cierra ningún capítulo: los demás siguen accesibles mientras relees, al contrario que en la repetición oficial.\n"
+"\n"
+"Se guarda en un sitio aparte del de tu partida, así que no hay forma de que una cosa pise la otra."
+msgstr ""
+"あなたのものは何も変わりません。セーブデータ、今いる章、クリア済みとして記録された章、持ち物のアイテム、ライブラリの項目、すべてそのままです。\n"
+"\n"
+"章がロックされることもありません。正式なやり直しとは違い、読み返し中も他の章は利用できます。\n"
+"\n"
+"セーブデータとは別の場所に保存されるので、片方がもう片方を上書きすることはありません。"
+
+msgid "¿Gasta PA?"
+msgstr "APを消費しますか？"
+
+msgid ""
+"No. Ese capítulo ya lo pagaste al jugarlo por primera vez, y no tiene sentido cobrarlo dos veces.\n"
+"\n"
+"De hecho puedes releer aunque te hayas quedado a cero: quedarte sin PA no te impide volver a algo que ya está pagado."
+msgstr ""
+"いいえ。その章は最初にプレイした時に支払い済みなので、二重に請求するのは筋が通りません。\n"
+"\n"
+"APがゼロでも読み返せます。APがなくても、支払い済みのものに戻ることはできます。"
+
+msgid "¿Puedo dejarla a medias y seguir otro día?"
+msgstr "途中でやめて別の日に続けられますか？"
+
+msgid ""
+"Sí. La relectura tiene su propio guardado, así que puedes salir cuando quieras y retomarla donde la dejaste.\n"
+"\n"
+"Mientras haya una a medias, la sección Capítulos te lo avisa arriba del todo, con un botón para continuarla y otro para descartarla."
+msgstr ""
+"はい。読み返しには専用のセーブがあるので、いつでもやめて、やめたところから再開できます。\n"
+"\n"
+"途中の読み返しがある間は、「章」のページの一番上にお知らせが表示され、続けるボタンと破棄するボタンがあります。"
+
+msgid "¿Puedo tener varias relecturas abiertas?"
+msgstr "読み返しを複数開いておけますか？"
+
+msgid ""
+"No, sólo una. Si empiezas la de otro capítulo, sustituye a la anterior y se pierde por dónde ibas en ella. La web te pregunta antes de hacerlo.\n"
+"\n"
+"Es a propósito: son un borrador, y tener varios abiertos convertiría en un rompecabezas algo que existe para ser cómodo."
+msgstr ""
+"いいえ、1つだけです。別の章の読み返しを始めると前のものと置き換わり、どこまで読んだかは失われます。その前にサイトが確認します。\n"
+"\n"
+"これは仕様です。読み返しは下書きのようなもので、複数開けると、便利にするための機能がパズルのようになってしまいます。"
+
+msgid "¿Cómo sé que estoy releyendo y no jugando de verdad?"
+msgstr "読み返しなのか本番のプレイなのか、どうやって見分けますか？"
+
+msgid ""
+"Por el título de la pantalla de juego: en vez de «Jugar» pone «Relectura - Capítulo X». Justo debajo tienes el aviso «Repetición libre», que te recuerda que nada de lo que hagas cuenta.\n"
+"\n"
+"Durante una relectura no aparece el aviso de «Progreso guardado», porque tu partida no se está tocando."
+msgstr ""
+"ゲーム画面のタイトルでわかります。「プレイ」の代わりに「読み返し - 第X章」と表示されます。そのすぐ下に「自由リプレイ」のお知らせがあり、何をしてもカウントされないことを知らせてくれます。\n"
+"\n"
+"読み返し中は「保存しました」のお知らせは表示されません。セーブデータに変更がないからです。"
+
+msgid "¿Qué pasa cuando la termino?"
+msgstr "読み返しを終えるとどうなりますか？"
+
+msgid ""
+"Vuelves a la sección de capítulos y su guardado desaparece, para que la próxima vez empiece limpia.\n"
+"\n"
+"No se marca ningún capítulo ni se te mueve de sitio: tu partida sigue exactamente donde la dejaste."
+msgstr ""
+"「章」のページに戻り、読み返しのセーブは消えるので、次回はまっさらな状態から始まります。\n"
+"\n"
+"章がクリア扱いになったり、別の場所に移動させられたりすることはありません。セーブデータはそのままです。"
+
+msgid "¿Por qué hay dos nombres distintos?"
+msgstr "なぜ名前が2つあるのですか？"
+
+msgid ""
+"Porque hacen cosas distintas. El de la cuenta es con el que inicias sesión y no cambia nunca: es tu llave.\n"
+"\n"
+"El de tu perfil es con el que te ve la web, y lo cambias cuando quieras en Perfil, pulsando sobre él. Es el que aparece en el saludo de arriba y el que usa el juego para dirigirse a ti. Si lo dejas vacío, se usa el de la cuenta.\n"
+"\n"
+"Cuando los dos no coinciden, el de la cuenta aparece en pequeño justo debajo del de tu perfil, para que no se te olvide con cuál entras."
+msgstr ""
+"役割が違うからです。アカウント名はログインに使う名前で、決して変わりません。いわば鍵です。\n"
+"\n"
+"プロフィール名はサイト上で表示される名前で、「プロフィール」でクリックすればいつでも変更できます。上部のあいさつに表示され、ゲームでもこの名前で呼ばれます。空欄にすると、アカウント名が使われます。\n"
+"\n"
+"2つが違う場合は、どちらでログインするか忘れないよう、プロフィール名のすぐ下にアカウント名が小さく表示されます。"
+
+msgid "¿Para qué sirve poner mi cumpleaños?"
+msgstr "誕生日を設定すると何ができますか？"
+
+msgid ""
+"Para calcular tu signo del zodiaco, que aparece en tu ficha. En Perfil, pulsa «Pon tu cumpleaños», elige el día en el calendario y el signo sale solo a su derecha. Se guarda con Intro o con el ✓.\n"
+"\n"
+"No se usa para nada más."
+msgstr ""
+"星座を計算して、あなたのカードに表示します。「プロフィール」で「誕生日を設定」をクリックし、カレンダーで日付を選ぶと、その右に星座が自動で表示されます。Enterキーまたは✓で保存されます。\n"
+"\n"
+"それ以外の用途には使いません。"
+
+msgid "¿Qué pasa con la foto que subo?"
+msgstr "アップロードした写真はどうなりますか？"
+
+msgid ""
+"Se recorta en cuadrado por el centro y se reduce sola, así que no hace falta que la prepares antes. Admite JPG, PNG, WEBP y GIF, hasta 5 MB.\n"
+"\n"
+"Se guarda una única foto por cuenta: al subir otra sustituye a la anterior. Se cambia con el lápiz que hay junto a la foto, y se quita con la papelera. La nueva se ve al momento, sin recargar la página."
+msgstr ""
+"中央から正方形に切り抜かれ、自動で縮小されるので、事前に加工する必要はありません。JPG、PNG、WEBP、GIF（5MBまで）に対応しています。\n"
+"\n"
+"写真はアカウントごとに1枚だけ保存され、新しくアップロードすると前の写真と置き換わります。写真の横の鉛筆で変更、ゴミ箱で削除できます。新しい写真は、ページを再読み込みしなくてもすぐに表示されます。"
+
+msgid "¿Cómo añado mis redes sociales?"
+msgstr "SNSはどうやって追加しますか？"
+
+msgid ""
+"En Perfil, debajo de tu cumpleaños, pulsa el «+». Elige la red (YouTube, Instagram, TikTok, Twitch, X, Discord, Bluesky, Tumblr, itch.io u otra) y escribe tu usuario o el enlace. El ✓ para guardarla sólo aparece cuando has rellenado las dos cosas; si te arrepientes, cancélalo con la ×.\n"
+"\n"
+"Puedes tener hasta 5. Para quitar una, pulsa la × que tiene al lado."
+msgstr ""
+"「プロフィール」の誕生日の下にある「＋」をクリックします。SNS（YouTube、Instagram、TikTok、Twitch、X、Discord、Bluesky、Tumblr、itch.io、その他）を選び、ユーザー名またはリンクを入力します。保存用の✓は両方を入力すると表示されます。やめる場合は×でキャンセルできます。\n"
+"\n"
+"最大5件まで登録できます。削除するには、横にある×をクリックしてください。"
+
+msgid "¿Dónde escribo algo sobre mí?"
+msgstr "自己紹介はどこに書きますか？"
+
+msgid "En el recuadro de la derecha del Perfil, «Biografía corta». Pulsa sobre el texto y se abrirá la caja para escribir. Admite hasta 300 caracteres y se guarda con «Guardar» (o Ctrl+Intro); «Cancelar» o Escape la dejan como estaba."
+msgstr "「プロフィール」の右側にある「ひとこと自己紹介」の枠です。テキストをクリックすると入力欄が開きます。300文字まで入力でき、「保存」（またはCtrl+Enter）で保存されます。「キャンセル」またはEscキーで元に戻ります。"
+
+msgid "¿Y la lista de música?"
+msgstr "音楽プレイリストは？"
+
+msgid "Está en el Perfil, debajo de la biografía. Tiene su propia sección en esta ayuda: «Lista de música»."
+msgstr "「プロフィール」の自己紹介の下にあります。このヘルプにも専用のセクション「音楽プレイリスト」があります。"
+
+msgid "He cambiado mi nombre y el juego sigue con el viejo"
+msgstr "名前を変更したのに、ゲームでは古い名前のままです"
+
+msgid "El juego lee tu nombre al empezar cada capítulo. Sal del juego y vuelve a entrar, y ya te llamará por el nuevo."
+msgstr "ゲームは各章の開始時に名前を読み込みます。ゲームを一度終了してから入り直すと、新しい名前で呼ばれます。"
+
+msgid "¿Qué guarda la Biblioteca?"
+msgstr "ライブラリには何が記録されますか？"
+
+msgid ""
+"Los lugares que visitas, los personajes que conoces y los archivos que encuentras. Cada ficha se desbloquea sola en cuanto aparece en la historia: algunas al llegar al capítulo, y otras justo en el momento en que pasas por ese sitio.\n"
+"\n"
+"Los lugares y los personajes tienen cada uno su ficha, con su imagen, su descripción y el capítulo en el que aparecen."
+msgstr ""
+"訪れた場所、出会ったキャラクター、見つけた記録です。各項目は物語に登場した時点で自動的に解放されます。章に到達した時に解放されるものもあれば、その場所を通った瞬間に解放されるものもあります。\n"
+"\n"
+"場所とキャラクターにはそれぞれカードがあり、画像、説明、登場する章が載っています。"
+
+msgid "¿Cómo leo un archivo?"
+msgstr "記録はどうやって読みますか？"
+
+msgid ""
+"En Biblioteca, entra en «Archivos». Cada sobre de la cuadrícula es un documento que has encontrado: púlsalo y su contenido aparece en el panel de la derecha.\n"
+"\n"
+"Las casillas grises con una interrogación son los que todavía no has descubierto."
+msgstr ""
+"ライブラリで「記録」を開きます。グリッドの封筒はそれぞれ見つけた書類で、クリックすると右側のパネルに内容が表示されます。\n"
+"\n"
+"「？」の付いた灰色のマスは、まだ見つけていないものです。"
+
+msgid "¿Qué es el Love-o-metro?"
+msgstr "ラブ・オ・メーターとは何ですか？"
+
+msgid ""
+"Es la pastilla rosa con un porcentaje que sale en la ficha de cada personaje, en Biblioteca > Personajes, a la derecha del capítulo en el que lo conociste: lo que ese personaje te aprecia según lo que vas decidiendo en el juego. Algunas respuestas le gustan y otras no, y cada una mueve la barra un 10 %.\n"
+"\n"
+"Puede quedar por debajo de cero: entonces la barra se queda vacía y el porcentaje sale en negativo. No a todo el mundo se le cae bien a la primera.\n"
+"\n"
+"Si repites un capítulo, lo que decidiste en él deja de contar hasta que vuelvas a decidirlo. Lo que elijas en una relectura no cuenta nunca."
+msgstr ""
+"ライブラリ＞キャラクターの各キャラクターのカードで、出会った章の右側に表示される、パーセント入りのピンクの丸いバーです。ゲーム内での選択によって、そのキャラクターがどれだけあなたを好いているかを表します。気に入られる答えもあれば、そうでない答えもあり、それぞれバーを10%動かします。\n"
+"\n"
+"ゼロを下回ることもあり、その場合はバーが空になり、割合がマイナスで表示されます。誰もが最初から好いてくれるわけではありません。\n"
+"\n"
+"章をやり直すと、その章での選択は再び選ぶまでカウントされなくなります。読み返しでの選択は一切カウントされません。"
+
+msgid "¿Cómo sé qué respuestas le gustan a cada personaje?"
+msgstr "どの答えが各キャラクターに好かれるか、どうすれば分かりますか？"
+
+msgid "El juego no te lo dice: igual que en la vida real, tendrás que ir conociéndolos. Después de un capítulo, pásate por Biblioteca > Personajes y mira cómo ha cambiado su Love-o-metro."
+msgstr "ゲームは教えてくれません。現実と同じように、少しずつ知っていくしかありません。章を終えたら、ライブラリ＞キャラクターを開いて、Love-o-metroがどう変わったか見てみましょう。"
+
+msgid "¿Por qué no veo lo que me falta por descubrir?"
+msgstr "なぜ未発見のものが見られないのですか？"
+
+msgid ""
+"Para no destriparte la historia. Enseñar los títulos de lo que todavía no ha salido sería contarte media trama por adelantado.\n"
+"\n"
+"Por eso sólo se te dice cuántas fichas te quedan, no cuáles."
+msgstr ""
+"ネタバレを防ぐためです。まだ登場していないもののタイトルを見せてしまうと、物語の半分を先に明かすことになります。\n"
+"\n"
+"そのため、残りの項目は「何件あるか」だけをお知らせし、「どれか」は伏せています。"
+
+msgid "¿Cómo funciona el inventario?"
+msgstr "持ち物はどう使いますか？"
+
+msgid ""
+"Tus objetos se ven en una cuadrícula de 5 × 5. Pulsa cualquiera y a la derecha verás qué es, si lo tienes o ya lo usaste, y en qué capítulo lo conseguiste.\n"
+"\n"
+"Arriba tienes tres pestañas: «En tu mochila» enseña lo que llevas encima, «Ya utilizados» lo que ya has gastado y «Todos», todo junto. La cuadrícula cambia según la pestaña que elijas."
+msgstr ""
+"アイテムは5×5のグリッドに表示されます。どれかをクリックすると、右側にそれが何か、まだ持っているか使用済みか、どの章で手に入れたかが表示されます。\n"
+"\n"
+"上部には3つのタブがあります。「カバンの中」は持っているもの、「使用済み」は使ったもの、「すべて」は全部をまとめて表示します。選んだタブに応じてグリッドが変わります。"
+
+msgid "Repito un capítulo, ¿qué pasa con mis objetos?"
+msgstr "章をやり直すと、アイテムはどうなりますか？"
+
+msgid ""
+"Tu inventario vuelve a como lo tenías al empezar ese capítulo: lo que conseguiste en él (o en los siguientes) desaparece hasta que lo vuelvas a conseguir, y lo que gastaste vuelve sin gastar.\n"
+"\n"
+"Nunca se duplica nada: cada objeto lo tienes una sola vez, por muchas veces que repitas el capítulo."
+msgstr ""
+"持ち物はその章を始めた時点の状態に戻ります。その章（またはそれ以降）で手に入れたものは再び手に入れるまで消え、使ったものは未使用に戻ります。\n"
+"\n"
+"アイテムが増えることはありません。章を何度やり直しても、各アイテムは1つだけです。"
+
+msgid "He perdido un objeto que tenía"
+msgstr "持っていたアイテムがなくなりました"
+
+msgid ""
+"Recarga la página del inventario. Quien manda sobre lo que llevas es tu cuenta, no la partida guardada, así que un objeto que se pierda por un fallo vuelve solo.\n"
+"\n"
+"Lo único que no vuelve es lo que ya has gastado: eso aparece en la pestaña «Ya utilizados»."
+msgstr ""
+"持ち物のページを再読み込みしてください。持ち物を管理しているのはセーブデータではなくアカウントなので、不具合でなくなったアイテムは自動で戻ってきます。\n"
+"\n"
+"戻ってこないのはすでに使ったものだけで、それは「使用済み」タブに表示されます。"
+
+msgid "¿Qué es la lista de música?"
+msgstr "音楽プレイリストとは何ですか？"
+
+msgid ""
+"Una lista de canciones tuyas que puede sonar de fondo mientras navegas por la web. La montas en el Perfil, debajo de la biografía, y se escucha con el reproductor de la barra de arriba, a la izquierda.\n"
+"\n"
+"Pulsa su nombre (en negrita) para cambiárselo. Si lo dejas vacío, se llama «Mi lista de música»."
+msgstr ""
+"サイトを見ている間にBGMとして流せる、あなたの曲のリストです。「プロフィール」の自己紹介の下で作成し、上部バーの左側にあるプレーヤーで聴けます。\n"
+"\n"
+"名前（太字）をクリックすると変更できます。空欄にすると「マイ音楽プレイリスト」という名前になります。"
+
+msgid "¿Cómo añado una canción?"
+msgstr "曲はどうやって追加しますか？"
+
+msgid ""
+"Pulsa el «+» de la lista, escribe el título si quieres y pega el enlace. Valen tres tipos:\n"
+"\n"
+"- SoundCloud (soundcloud.com/...): es lo más recomendable, casi siempre se pueden oír.\n"
+"- Un audio de cualquier web: el enlace directo al archivo (.mp3, .ogg, .wav, .m4a...) o a una emisora de radio online.\n"
+"- YouTube: se pueden poner, pero muchas no suenan (mira la pregunta de las canciones en rojo).\n"
+"\n"
+"El título es opcional: si no lo pones, se coge el de SoundCloud o YouTube, o el nombre del archivo. Caben hasta 20 canciones."
+msgstr ""
+"プレイリストの「＋」をクリックし、お好みでタイトルを入力してリンクを貼り付けます。使えるのは3種類です：\n"
+"\n"
+"- SoundCloud（soundcloud.com/...）：一番おすすめで、ほとんどの場合再生できます。\n"
+"- 任意のサイトの音声：ファイル（.mp3、.ogg、.wav、.m4a...）やネットラジオへの直接リンク。\n"
+"- YouTube：追加はできますが、再生できないものが多いです（赤く表示される曲についての質問をご覧ください）。\n"
+"\n"
+"タイトルは任意です。入力しない場合は、SoundCloudやYouTubeのタイトル、またはファイル名が使われます。最大20曲まで登録できます。"
+
+msgid "¿Puedo poner canciones de Spotify o de otras webs?"
+msgstr "Spotifyや他のサイトの曲を追加できますか？"
+
+msgid ""
+"No. Spotify, Apple Music, Bandcamp y similares sólo dejan escuchar su música dentro de su propia web o aplicación: no hay forma de que suene desde aquí.\n"
+"\n"
+"Si pegas un enlace así (o el de una página cualquiera, que no es un audio), la web lo acepta, pero al probarlo lo marcará en rojo."
+msgstr ""
+"いいえ。Spotify、Apple Music、Bandcampなどは、自分たちのサイトやアプリの中でしか音楽を聴けないようにしているため、ここから再生する方法はありません。\n"
+"\n"
+"そうしたリンク（または音声ではない普通のページのリンク）を貼り付けても受け付けますが、テストの段階で赤く表示されます。"
+
+msgid "¿Cómo cambio o quito una canción?"
+msgstr "曲の変更や削除はどうやりますか？"
+
+msgid ""
+"Cada canción tiene tres botones a la derecha: el de la flecha abre su enlace original, el lápiz deja cambiar el título o el enlace (se guarda con el ✓ o Intro, y la × o Escape lo dejan como estaba) y la × la quita de la lista.\n"
+"\n"
+"Si cambias el enlace, la canción se vuelve a comprobar."
+msgstr ""
+"各曲の右側に3つのボタンがあります。矢印は元のリンクを開き、鉛筆ではタイトルやリンクを変更でき（✓またはEnterで保存、×またはEscで元に戻ります）、×でプレイリストから削除します。\n"
+"\n"
+"リンクを変更すると、曲はもう一度チェックされます。"
+
+msgid "Una canción sale en rojo, «no se puede oír desde aquí»"
+msgstr "曲が赤く「ここでは再生できません」と表示されます"
+
+msgid ""
+"Al añadir una canción, el Perfil la prueba en silencio unos segundos (mientras, pone «comprobando…»). Si no puede sonar desde esta web, se queda marcada en rojo y el reproductor se la salta.\n"
+"\n"
+"Pasa sobre todo con YouTube: muchas discográficas no dejan que sus vídeos suenen fuera de youtube.com. También con enlaces que no son un audio, o con vídeos y canciones que se han borrado.\n"
+"\n"
+"Prueba con la misma canción en SoundCloud, con otro vídeo (un videoclip o una versión con letra) o con el enlace directo al archivo de audio. Edítala con el lápiz y se volverá a comprobar."
+msgstr ""
+"曲を追加すると、プロフィールが数秒間、無音でテストします（その間は「確認中…」と表示されます）。このサイトから再生できない場合は赤く表示され、プレーヤーはその曲を飛ばします。\n"
+"\n"
+"特にYouTubeでよく起こります。多くのレコード会社が、youtube.com以外での動画の再生を許可していないためです。音声ではないリンクや、削除された動画・曲でも起こります。\n"
+"\n"
+"同じ曲をSoundCloudで探すか、別の動画（MVや歌詞付きバージョン）、または音声ファイルへの直接リンクを試してください。鉛筆で編集すると、もう一度チェックされます。"
+
+msgid "¿Dónde suena la música?"
+msgstr "音楽はどこで流れますか？"
+
+msgid ""
+"Depende del interruptor «Que suene de fondo», al lado del nombre de la lista:\n"
+"\n"
+"- Encendido: suena por toda la web, y no se corta al cambiar de página.\n"
+"- Apagado: sólo en el Perfil, cuando pulsas el ▶ de una canción. Al salir del Perfil, se para.\n"
+"\n"
+"En Jugar nunca suena, porque el juego tiene su propia música. Al salir del juego, la canción que sonaba vuelve a empezar desde el principio (o sigue en pausa, si la tenías pausada)."
+msgstr ""
+"プレイリスト名の横にある「BGMとして流す」スイッチによります：\n"
+"\n"
+"- オン：サイト全体で流れ、ページを移動しても途切れません。\n"
+"- オフ：「プロフィール」で曲の▶をクリックしたときだけ流れます。「プロフィール」を離れると止まります。\n"
+"\n"
+"「プレイ」ではゲームに専用の音楽があるため流れません。ゲームを終えると、流れていた曲は最初から再生されます（一時停止していた場合は一時停止のままです）。"
+
+msgid "¿Qué hace cada botón del reproductor?"
+msgstr "プレーヤーの各ボタンの役割は？"
+
+msgid ""
+"De izquierda a derecha, después del nombre de la lista y de la canción:\n"
+"\n"
+"- Flechas cruzadas: orden aleatorio. En rosa, puesto. Suenan todas antes de repetir ninguna.\n"
+"- Anterior: si la canción lleva más de 3 segundos, vuelve a su principio; si no, va a la que sonó antes.\n"
+"- Reproducir / pausa.\n"
+"- Siguiente.\n"
+"- Repetir: cada vez que lo pulsas cambia entre repetir la lista (al acabar la última, vuelve a la primera), repetir la canción (sale un «1») y no repetir (apagado: al acabar la lista, se para).\n"
+"- Altavoz y barra: el volumen. El altavoz silencia y quita el silencio.\n"
+"\n"
+"El aleatorio, el repetir y el volumen se recuerdan en tu navegador, también para otro día."
+msgstr ""
+"プレイリスト名と曲名の後ろに、左から順に並んでいます：\n"
+"\n"
+"- 交差した矢印：シャッフル。ピンク色ならオンです。すべての曲が流れるまで、同じ曲は繰り返されません。\n"
+"- 前へ：曲が3秒以上再生されていればその曲の最初に戻り、そうでなければ前に流れた曲に戻ります。\n"
+"- 再生／一時停止。\n"
+"- 次へ。\n"
+"- リピート：クリックするたびに、プレイリストをリピート（最後の曲の後は最初に戻る）、曲をリピート（「1」が表示される）、リピートなし（オフ：プレイリストが終わると停止）の順に切り替わります。\n"
+"- スピーカーとバー：音量です。スピーカーでミュートとミュート解除ができます。\n"
+"\n"
+"シャッフル、リピート、音量はブラウザに記憶され、別の日にもそのまま使えます。"
+
+msgid "Tengo la música de fondo encendida y no suena"
+msgstr "BGMをオンにしているのに音が流れません"
+
+msgid ""
+"Muchos navegadores no dejan que una web empiece a sonar sola sin que hayas pulsado nada. Si pasa, el botón de reproducir del reproductor se ilumina con un halo rosa: púlsalo una vez y ya seguirá sonando.\n"
+"\n"
+"Si tampoco así, mira que el volumen no esté a cero o en silencio, y que la canción no esté marcada en rojo en el Perfil."
+msgstr ""
+"多くのブラウザでは、何もクリックしていない状態でサイトが勝手に音を鳴らすことを許可していません。その場合、プレーヤーの再生ボタンがピンク色に光るので、一度クリックすれば再生が続きます。\n"
+"\n"
+"それでも流れない場合は、音量がゼロやミュートになっていないか、プロフィールで曲が赤く表示されていないか確認してください。"
+
+msgid "¿Otra persona puede ver u oír mi lista?"
+msgstr "他の人に私のプレイリストを見られたり聴かれたりしますか？"
+
+msgid "No. La lista es tuya y sólo suena en tu sesión: nadie más la ve ni la oye, y sólo tú puedes cambiarla."
+msgstr "いいえ。プレイリストはあなただけのもので、あなたのセッションでしか流れません。他の人が見たり聴いたりすることはなく、変更できるのもあなただけです。"
+
+msgid "¿Cómo cambio entre el modo diurno y el nocturno?"
+msgstr "昼モードと夜モードはどうやって切り替えますか？"
+
+msgid ""
+"Con el botón del sol y la luna de la barra de arriba, entre tu saludo y el botón de ayuda. De noche enseña el sol (pulsa para pasar a día) y de día, la luna (pulsa para volver a noche).\n"
+"\n"
+"El modo nocturno pone los paneles en azul marino con letras claras; el diurno, en blanco con un toque lavanda y letras oscuras."
+msgstr ""
+"上部バーの、あいさつとヘルプボタンの間にある太陽と月のボタンを使います。夜は太陽が表示され（クリックで昼へ）、昼は月が表示されます（クリックで夜へ）。\n"
+"\n"
+"夜モードではパネルが紺色で文字が明るく、昼モードでは白にほんのりラベンダー色が入り、文字が暗くなります。"
+
+msgid "¿Qué partes de la web cambian?"
+msgstr "サイトのどこが変わりますか？"
+
+msgid "Los paneles del Perfil, el Inventario, las secciones de la Biblioteca, la Tienda, los Créditos y esta Ayuda, y el contador de PA (blanco de día, azul de noche). La barra de arriba con el reproductor de música, el resto de la web y el propio juego se ven siempre igual."
+msgstr "プロフィール、持ち物、ライブラリの各セクション、ショップ、クレジット、このヘルプのパネルと、APカウンター（昼は白、夜は青）です。音楽プレーヤーのある上部バー、サイトのその他の部分、ゲーム自体の見た目は変わりません。"
+
+msgid "¿Por qué en otro ordenador me sale el otro modo?"
+msgstr "別のパソコンだと違うモードになるのはなぜですか？"
+
+msgid "Porque el modo se recuerda en el navegador, no en tu cuenta. Cada navegador guarda su elección: cámbialo una vez en el nuevo y se quedará así."
+msgstr "モードはアカウントではなくブラウザに記憶されるからです。ブラウザごとに選択が保存されるので、新しいブラウザで一度切り替えれば、そのまま保持されます。"
+
+msgid "¿Cómo cambio el idioma?"
+msgstr "言語はどうやって変更しますか？"
+
+msgid ""
+"Con la bandera de la barra de arriba, entre el botón del sol y la luna y el de ayuda (en el inicio de sesión y el registro, arriba a la derecha). Enseña la bandera del idioma en el que estás; púlsala y se despliegan los demás.\n"
+"\n"
+"Hay ocho: español, inglés, francés, portugués, alemán, italiano, japonés y élfico (el sindarin de Tolkien). Cada uno sale con su nombre en su propio idioma. Al elegir uno, la web se recarga ya en ese idioma, y el juego también se pone en él."
+msgstr ""
+"上部バーの、太陽と月のボタンとヘルプボタンの間にある国旗を使います（ログインと登録のページでは右上）。現在の言語の国旗が表示されており、クリックすると他の言語が一覧で表示されます。\n"
+"\n"
+"言語は8つあります。スペイン語、英語、フランス語、ポルトガル語、ドイツ語、イタリア語、日本語、エルフ語（トールキンのシンダール語）です。それぞれの言語名は、その言語自身で書かれています。選ぶとサイトがその言語で再読み込みされ、ゲームもその言語に切り替わります。"
+
+msgid "¿Por qué el élfico sale con unas letras que no entiendo?"
+msgstr "エルフ語が読めない文字で書かれているのはなぜですか？"
+
+msgid ""
+"Porque está escrito en tengwar, el alfabeto que Tolkien inventó para sus elfos: el mismo de la inscripción de la Puerta de Moria. Es un guiño, así que no hace falta entenderlo.\n"
+"\n"
+"Los números, tu nombre, los PA y los nombres de marcas se quedan en letras normales. Si te pierdes, la bandera sigue en el mismo sitio: púlsala y vuelve a tu idioma."
+msgstr ""
+"テングワールで書かれているからです。トールキンがエルフのために考えた文字で、モリアの門の銘文と同じものです。ちょっとした遊び心なので、読めなくても大丈夫です。\n"
+"\n"
+"数字、あなたの名前、PA、ブランド名は普通の文字のままです。迷ったときは、国旗はいつも同じ場所にあるので、クリックして自分の言語に戻ってください。"
+
+msgid "¿Se cambia también el juego?"
+msgstr "ゲームも切り替わりますか？"
+
+msgid ""
+"Sí: la historia, los menús y las respuestas del juego salen en el idioma que tengas elegido en la web. Si lo cambias con un capítulo a medias, sal del juego y vuelve a entrar para verlo en el idioma nuevo.\n"
+"\n"
+"Los nombres propios (La Botica, Celnaria, Glen, Oliver...) se quedan igual en todos los idiomas."
+msgstr ""
+"はい。ゲームの物語、メニュー、選択肢は、サイトで選んだ言語で表示されます。章の途中で言語を変更した場合は、一度ゲームを終了して入り直すと新しい言語で表示されます。\n"
+"\n"
+"固有名詞（La Botica、セルナリア、グレン、オリバーなど）は、どの言語でも同じです。"
+
+msgid "¿Por qué el élfico no está traducido del todo bien?"
+msgstr "なぜエルフ語の翻訳は完璧ではないのですか？"
+
+msgid "El sindarin es una lengua que inventó Tolkien, y tiene el vocabulario que él dejó escrito: no existen palabras para muchas cosas de hoy (contraseña, navegador, enlace...). La traducción al élfico es una adaptación, con palabras que lo imitan cuando no hay otras, así que tómatela como un guiño más que como una traducción exacta."
+msgstr "シンダール語はトールキンが作った言語で、語彙は彼が書き残したものに限られます。現代の多くのもの（パスワード、ブラウザ、リンクなど）を表す言葉は存在しません。エルフ語訳は、言葉がない部分をそれらしい言葉で補った翻案なので、正確な翻訳というより遊び心として楽しんでください。"
+
+msgid "¿El idioma se guarda en mi cuenta?"
+msgstr "言語はアカウントに保存されますか？"
+
+msgid "No, en el navegador, como el modo diurno y nocturno. Así sirve también antes de iniciar sesión. En otro ordenador tendrás que elegirlo una vez."
+msgstr "いいえ、昼モード・夜モードと同じくブラウザに保存されます。そのため、ログイン前から使えます。別のパソコンでは一度選び直す必要があります。"
+
+msgid "El juego no carga o se queda en negro"
+msgstr "ゲームが読み込まれない、または真っ黒のままです"
+
+msgid "Recarga la página forzando la actualización, con Ctrl+F5. Eso obliga al navegador a descargar el juego de nuevo en vez de reutilizar lo que tuviera guardado."
+msgstr "Ctrl+F5で強制的にページを再読み込みしてください。ブラウザが保存していたデータを再利用せず、ゲームを再ダウンロードするようになります。"
+
+msgid "Veo cuadraditos en vez de letras"
+msgstr "文字の代わりに四角が表示されます"
+
+msgid "Pasa en élfico o en japonés cuando el navegador todavía no tiene la fuente con esas letras. Recarga la página con Ctrl+F5 para que la descargue de nuevo."
+msgstr "エルフ語や日本語で、ブラウザがまだその文字のフォントを持っていないときに起こります。Ctrl+F5でページを再読み込みして、もう一度ダウンロードさせてください。"
+
+msgid "El contador de PA no se mueve mientras juego"
+msgstr "プレイ中にAPカウンターが減りません"
+
+msgid ""
+"Debería bajar con cada línea que pasas. Si se queda quieto, recarga con Ctrl+F5.\n"
+"\n"
+"Tu saldo real lo lleva el servidor, así que aunque el número de la pantalla se atasque, no vas a perder ni a ganar PA por ello."
+msgstr ""
+"セリフを1行進めるごとに減るはずです。止まったままの場合は、Ctrl+F5で再読み込みしてください。\n"
+"\n"
+"本当の残高はサーバーが管理しているので、画面上の数字が止まっても、それでAPが減ったり増えたりすることはありません。"
+
+msgid "Me sale que mi partida es de otra cuenta"
+msgstr "セーブデータが別のアカウントのものだと表示されます"
+
+msgid ""
+"Pasa si has entrado con otra cuenta en el mismo navegador mientras tenías el juego abierto en otra pestaña. Recarga la página y seguirás con la cuenta actual.\n"
+"\n"
+"Es una protección: evita que el progreso de una cuenta acabe escrito en otra."
+msgstr ""
+"別のタブでゲームを開いたまま、同じブラウザで別のアカウントにログインすると起こります。ページを再読み込みすれば、現在のアカウントで続けられます。\n"
+"\n"
+"これは保護機能で、あるアカウントの進行状況が別のアカウントに書き込まれるのを防いでいます。"
+
+msgid "Lugares"
+msgstr "場所"
+
+msgid "lugar"
+msgstr "場所"
+
+msgid "lugares"
+msgstr "場所"
+
+msgid "Los sitios por los que has pasado"
+msgstr "あなたが訪れた場所"
+
+msgid "No se ha descubierto aún ningún lugar. Los sitios que visites en la historia se irán guardando aquí."
+msgstr "まだ場所を発見していません。物語の中で訪れた場所がここに記録されていきます。"
+
+msgid "Personajes"
+msgstr "キャラクター"
+
+msgid "personaje"
+msgstr "キャラクター"
+
+msgid "personajes"
+msgstr "キャラクター"
+
+msgid "La gente que te has ido encontrando"
+msgstr "これまでに出会った人々"
+
+msgid "No se ha descubierto aún ningún personaje. Quien vayas conociendo aparecerá en esta ficha."
+msgstr "まだキャラクターを発見していません。出会った人物がこのページに表示されます。"
+
+msgid "Archivos"
+msgstr "記録"
+
+msgid "archivo"
+msgstr "記録"
+
+msgid "archivos"
+msgstr "記録"
+
+msgid "Notas, cartas y documentos que has encontrado"
+msgstr "見つけたメモ、手紙、書類"
+
+msgid "No se ha descubierto aún ningún archivo. Los documentos que encuentres se podrán releer desde aquí."
+msgstr "まだ記録を発見していません。見つけた書類は、ここからいつでも読み返せます。"
+
+msgid "Estás repitiendo un capítulo anterior. Termínalo y este volverá a abrirse."
+msgstr "前の章をやり直しています。その章をクリアすると、この章のロックが解除されます。"
+
+msgid "Próximamente"
+msgstr "近日公開"
+
+msgid "Bloqueado"
+msgstr "ロック中"
+
+msgid "Empezar capítulo"
+msgstr "章を始める"
+
+msgid "Repetir capítulo"
+msgstr "章をやり直す"
+
+msgid "Todavía se está escribiendo. Vuelve otro día."
+msgstr "まだ執筆中です。また別の日に来てください。"
+
+msgid "Termina el capítulo anterior para poder abrir éste."
+msgstr "前の章をクリアすると、この章を開けます。"
+
+msgid "Es por donde te toca seguir."
+msgstr "ここから続きをプレイしましょう。"
+
+msgid "Aquí lo dejaste. Puedes volver a jugarlo cuando quieras."
+msgstr "ここで中断しています。いつでもまたプレイできます。"
+
+msgid "Ya lo terminaste. Repetirlo sustituirá tu partida guardada."
+msgstr "クリア済みです。やり直すとセーブデータが置き換わります。"
+
+msgid "Quitar la foto actual"
+msgstr "現在の写真を削除"
+
+msgid "Ese archivo no es una imagen que se pueda leer. Prueba con un JPG, un PNG o un WEBP."
+msgstr "このファイルは読み込める画像ではありません。JPG、PNG、WEBPのいずれかでお試しください。"
+
+msgid "Formato de imagen no admitido (%s). Usa JPG, PNG, WEBP o GIF."
+msgstr "対応していない画像形式です（%s）。JPG、PNG、WEBP、GIFを使用してください。"
+
+msgid "El nombre tiene que tener al menos dos caracteres."
+msgstr "名前は2文字以上にしてください。"
+
+msgid "Usa sólo letras, números, espacios, guiones o puntos."
+msgstr "文字、数字、スペース、ハイフン、ピリオドのみ使用できます。"
+
+msgid "Esa fecha todavía no ha llegado."
+msgstr "その日付はまだ来ていません。"
+
+msgid "Un nombre de usuario no lleva espacios."
+msgstr "ユーザー名にスペースは使えません。"
+
+msgid "Eso no parece un enlace. Copia la dirección entera, empezando por https://"
+msgstr "リンクではないようです。https:// から始まるアドレス全体をコピーしてください"
+
+msgid "desconocido"
+msgstr "不明"
+
+msgid "Comprueba el año: tiene que ser de %d en adelante."
+msgstr "年を確認してください：%d年以降である必要があります。"
+
+msgid "La imagen pesa demasiado (máximo %d MB)."
+msgstr "画像のサイズが大きすぎます（最大%d MB）。"
+
+msgid "Cómo quieres que te llamemos"
+msgstr "呼ばれたい名前"
+
+msgid "Cuéntanos algo sobre ti..."
+msgstr "あなたのことを教えてください…"
+
+msgid "tu_usuario"
+msgstr "ユーザー名"
+
+msgid "Mi lista de música"
+msgstr "マイ音楽プレイリスト"
+
+msgid "Capítulo %(numero)d: %(titulo)s"
+msgstr "第%(numero)d章：%(titulo)s"
+
+msgid "Otra"
+msgstr "その他"
+
+msgid "Se ha descartado la repetición libre."
+msgstr "自由リプレイを破棄しました。"
+
+msgid "Canción quitada de tu lista."
+msgstr "プレイリストから曲を削除しました。"
+
+msgid "La contraseña es demasiado larga."
+msgstr "パスワードが長すぎます。"
+
+msgid "No tienes ninguna repetición libre abierta."
+msgstr "開いている自由リプレイはありません。"
+
+msgid "Esta partida es de otra cuenta. Recarga la página."
+msgstr "このセーブデータは別のアカウントのものです。ページを再読み込みしてください。"
+
+msgid "Revisa los campos marcados en rojo."
+msgstr "赤く表示された項目を確認してください。"
+
+msgid "Canción actualizada."
+msgstr "曲を更新しました。"
+
+msgid "Esa canción no está en tu lista."
+msgstr "その曲はプレイリストにありません。"
+
+msgid "No se ha podido leer tu partida guardada."
+msgstr "セーブデータを読み込めませんでした。"
+
+msgid "Tu perfil se ha guardado."
+msgstr "プロフィールを保存しました。"
+
+msgid "La lista ya tiene %d canciones, que es el máximo. Quita alguna para añadir otra."
+msgstr "プレイリストにはすでに%d曲あり、これが上限です。別の曲を追加するには、どれかを削除してください。"
+
+msgid "Canción añadida a tu lista."
+msgstr "プレイリストに曲を追加しました。"
+
+msgid "Aries"
+msgstr "牡羊座"
+
+msgid "Fuego"
+msgstr "火"
+
+msgid "del 21 de marzo al 19 de abril"
+msgstr "3月21日～4月19日"
+
+msgid "Tauro"
+msgstr "牡牛座"
+
+msgid "Tierra"
+msgstr "地"
+
+msgid "del 20 de abril al 20 de mayo"
+msgstr "4月20日～5月20日"
+
+msgid "Géminis"
+msgstr "双子座"
+
+msgid "Aire"
+msgstr "風"
+
+msgid "del 21 de mayo al 20 de junio"
+msgstr "5月21日～6月20日"
+
+msgid "Cáncer"
+msgstr "蟹座"
+
+msgid "Agua"
+msgstr "水"
+
+msgid "del 21 de junio al 22 de julio"
+msgstr "6月21日～7月22日"
+
+msgid "Leo"
+msgstr "獅子座"
+
+msgid "del 23 de julio al 22 de agosto"
+msgstr "7月23日～8月22日"
+
+msgid "Virgo"
+msgstr "乙女座"
+
+msgid "del 23 de agosto al 22 de septiembre"
+msgstr "8月23日～9月22日"
+
+msgid "Libra"
+msgstr "天秤座"
+
+msgid "del 23 de septiembre al 22 de octubre"
+msgstr "9月23日～10月22日"
+
+msgid "Escorpio"
+msgstr "蠍座"
+
+msgid "del 23 de octubre al 21 de noviembre"
+msgstr "10月23日～11月21日"
+
+msgid "Sagitario"
+msgstr "射手座"
+
+msgid "del 22 de noviembre al 21 de diciembre"
+msgstr "11月22日～12月21日"
+
+msgid "Capricornio"
+msgstr "山羊座"
+
+msgid "del 22 de diciembre al 19 de enero"
+msgstr "12月22日～1月19日"
+
+msgid "Acuario"
+msgstr "水瓶座"
+
+msgid "del 20 de enero al 18 de febrero"
+msgstr "1月20日～2月18日"
+
+msgid "Piscis"
+msgstr "魚座"
+
+msgid "del 19 de febrero al 20 de marzo"
+msgstr "2月19日～3月20日"
+

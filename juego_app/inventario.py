@@ -185,11 +185,11 @@ def inventario_de(usuario, sincronizar=True):
             # Hace falta para poder reordenar la lista despues de juntar lo
             # que se lleva con lo gastado (ver inventario_en_rejilla).
             'orden': fila.objeto.orden,
-            'nombre': fila.objeto.nombre,
-            'descripcion': fila.objeto.descripcion,
+            'nombre': fila.objeto.traducido('nombre'),
+            'descripcion': fila.objeto.traducido('descripcion'),
             'icono': fila.objeto.icono or '🎒',
             'capitulo_numero': fila.objeto.capitulo_obtencion.numero,
-            'capitulo_titulo': fila.objeto.capitulo_obtencion.titulo,
+            'capitulo_titulo': fila.objeto.capitulo_obtencion.traducido('titulo'),
             'obtenido_en': fila.obtenido_en,
             'usado_en': fila.usado_en,
         }

@@ -1,6 +1,7 @@
 {% extends 'juego_app/base.html' %}
+{% load i18n %}
 
-{% block title %}Tienda - La Botica{% endblock %}
+{% block title %}{% translate 'Tienda' %} - La Botica{% endblock %}
 
 {% load static %}
 {% block fondo_pagina %}
@@ -20,19 +21,21 @@
 
 {% block content %}
 
-    <h2 class="titulo-pagina">Tienda</h2>
+    <h2 class="titulo-pagina">{% translate 'Tienda' %}</h2>
 
     <!-- Aviso permanente y bien visible. La tienda se ve real a propósito,
          así que hay que dejar clarísimo que no lo es antes de que nadie se
          plantee sacar la tarjeta. -->
     <div class="aviso-maqueta">
         <div>
-            <p class="aviso-titulo">Esta tienda es una maqueta</p>
+            <p class="aviso-titulo">{% translate 'Esta tienda es una maqueta' %}</p>
             <p class="aviso-texto">
+                {% blocktranslate trimmed %}
                 No se puede comprar nada: no hay pasarela de pago ni forma de
                 que estos paquetes sumen PA a tu cuenta. Está aquí para enseñar
                 cómo quedaría la sección. Los PA se siguen consiguiendo gratis,
                 con el regalo de cada día.
+                {% endblocktranslate %}
             </p>
         </div>
     </div>
@@ -57,12 +60,12 @@
                 {% if paquete.destacado %}
                     <span class="medalla">
                         <svg class="medalla-orla" viewBox="0 0 100 100" aria-hidden="true"><use href="#forma-orla"/></svg>
-                        <span class="medalla-texto">El más<br>popular</span>
+                        <span class="medalla-texto">{% translate 'El más<br>popular' %}</span>
                     </span>
                 {% elif paquete.mejor_precio %}
                     <span class="medalla medalla-precio">
                         <svg class="medalla-orla" viewBox="0 0 100 100" aria-hidden="true"><use href="#forma-orla"/></svg>
-                        <span class="medalla-texto">Mejor<br>precio</span>
+                        <span class="medalla-texto">{% translate 'Mejor<br>precio' %}</span>
                     </span>
                 {% endif %}
 
@@ -110,7 +113,7 @@
                 {% endwith %}
 
                 <p class="paquete-cantidad">
-                    <b>{{ paquete.cantidad_pa }}</b> PA
+                    <b>{{ paquete.cantidad_pa }}</b> {% translate 'PA' %}
                 </p>
 
 
@@ -120,12 +123,12 @@
                         data-nombre="{{ paquete.cantidad_pa }} PA"
                         data-pa="{{ paquete.cantidad_pa }}"
                         data-precio="{{ paquete.precio }} €"
-                        aria-label="Comprar {{ paquete.cantidad_pa }} PA por {{ paquete.precio }} euros">
+                        aria-label="{% blocktranslate trimmed with pa=paquete.cantidad_pa precio=paquete.precio %}Comprar {{ pa }} PA por {{ precio }} euros{% endblocktranslate %}">
                     {{ paquete.precio }} €
                 </button>
             </article>
         {% empty %}
-            <p class="sin-paquetes">Todavía no hay paquetes a la venta.</p>
+            <p class="sin-paquetes">{% translate 'Todavía no hay paquetes a la venta.' %}</p>
         {% endfor %}
     </div>
 
@@ -134,29 +137,31 @@
     <div class="fondo-resumen" id="fondo-resumen" hidden>
         <div class="resumen" role="dialog" aria-modal="true"
              aria-labelledby="resumen-titulo">
-            <h3 class="resumen-titulo" id="resumen-titulo">Resumen de tu compra</h3>
+            <h3 class="resumen-titulo" id="resumen-titulo">{% translate 'Resumen de tu compra' %}</h3>
 
             <dl class="resumen-lineas">
-                <dt>Paquete</dt>
+                <dt>{% translate 'Paquete' %}</dt>
                 <dd id="resumen-nombre">—</dd>
-                <dt>Recibirías</dt>
+                <dt>{% translate 'Recibirías' %}</dt>
                 <dd id="resumen-pa">—</dd>
-                <dt>Total</dt>
+                <dt>{% translate 'Total' %}</dt>
                 <dd id="resumen-precio">—</dd>
             </dl>
 
             <p class="resumen-aviso">
+                {% blocktranslate trimmed %}
                 La pasarela de pago no está disponible en esta versión del
                 proyecto. Ningún importe se va a cobrar y no se añadirá ningún
                 PA a tu cuenta.
+                {% endblocktranslate %}
             </p>
 
             <div class="resumen-botones">
                 <button type="button" class="boton-pagar" disabled>
-                    Pagar (no disponible)
+                    {% translate 'Pagar (no disponible)' %}
                 </button>
                 <button type="button" class="boton-cerrar" id="cerrar-resumen">
-                    Volver a la tienda
+                    {% translate 'Volver a la tienda' %}
                 </button>
             </div>
         </div>

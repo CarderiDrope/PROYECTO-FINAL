@@ -1,0 +1,216 @@
+{
+ "_info": "Traducciones del contenido de la base de datos (capítulos, fichas, objetos, noticias y paquetes). Las carga la migración 0047 en el campo 'traducciones' de cada registro. Claves: Modelo:identificador (número del capítulo, clave de la ficha/etapa/objeto, id de la noticia, PA del paquete).",
+
+ "Capitulo:1": {
+  "en": {"titulo": "The Arrival", "descripcion": "You arrive in the city for the first time. What secrets might it hold?"},
+  "fr": {"titulo": "L'arrivée", "descripcion": "Tu arrives en ville pour la première fois. Quels secrets t'y attendent ?"},
+  "pt": {"titulo": "A chegada", "descripcion": "Chegas à cidade pela primeira vez. Que segredos haverá?"},
+  "de": {"titulo": "Die Ankunft", "descripcion": "Du kommst zum ersten Mal in die Stadt. Welche Geheimnisse sie wohl birgt?"},
+  "it": {"titulo": "L'arrivo", "descripcion": "Arrivi in città per la prima volta. Quali segreti nasconderà?"},
+  "ja": {"titulo": "到着", "descripcion": "初めて街にやって来た。どんな秘密が待っているのだろう？"},
+  "sjn": {"titulo": "I Thoniad", "descripcion": "Tolil na i ost an i gwaith minui. Man thuin hûr ennas?"}
+ },
+ "Capitulo:2": {
+  "en": {"titulo": "The Companion", "descripcion": "Who is that strange boy? And what could he want?"},
+  "fr": {"titulo": "Le compagnon", "descripcion": "Qui est ce garçon étrange ? Et que peut-il bien vouloir ?"},
+  "pt": {"titulo": "O companheiro", "descripcion": "Quem é aquele rapaz estranho? E o que quererá?"},
+  "de": {"titulo": "Der Gefährte", "descripcion": "Wer ist dieser seltsame Junge? Und was will er wohl?"},
+  "it": {"titulo": "Il compagno", "descripcion": "Chi è quello strano ragazzo? E cosa vorrà?"},
+  "ja": {"titulo": "相棒", "descripcion": "あの不思議な少年は誰？ いったい何が目的なのだろう？"},
+  "sjn": {"titulo": "I Mellon", "descripcion": "Man i ion hen, i edwen? Ar man aníra?"}
+ },
+ "Capitulo:3": {
+  "en": {"titulo": "The City", "descripcion": "You decide to go with Oliver. Where will he take you?"},
+  "fr": {"titulo": "La ville", "descripcion": "Tu décides de suivre Oliver. Où va-t-il t'emmener ?"},
+  "pt": {"titulo": "A cidade", "descripcion": "Decides ir com o Oliver. Para onde te quererá levar?"},
+  "de": {"titulo": "Die Stadt", "descripcion": "Du beschließt, mit Oliver zu gehen. Wohin wird er dich bringen?"},
+  "it": {"titulo": "La città", "descripcion": "Decidi di andare con Oliver. Dove vorrà portarti?"},
+  "ja": {"titulo": "街", "descripcion": "オリバーと一緒に行くことにした。どこへ連れて行ってくれるのだろう？"},
+  "sjn": {"titulo": "I Ost", "descripcion": "Tolil ah Oliver. Na man le tegitha?"}
+ },
+
+ "EntradaBiblioteca:carta_glen": {
+  "en": {"nombre": "Uncle Glen's Letter", "descripcion": "Uncle Glen's latest letter. I keep it with special affection, because it is the letter in which he officially invited me to live with him."},
+  "fr": {"nombre": "Lettre de l'oncle Glen", "descripcion": "La dernière missive de l'oncle Glen. Je la garde avec une tendresse particulière : c'est la lettre où il m'a officiellement invitée à vivre avec lui."},
+  "pt": {"nombre": "Carta do tio Glen", "descripcion": "A última missiva do tio Glen. Guardo-a com especial carinho, pois foi a carta em que me convidou oficialmente a viver com ele."},
+  "de": {"nombre": "Onkel Glens Brief", "descripcion": "Onkel Glens letzter Brief. Ich hüte ihn ganz besonders, denn darin hat er mich offiziell eingeladen, bei ihm zu wohnen."},
+  "it": {"nombre": "Lettera dello zio Glen", "descripcion": "L'ultima missiva dello zio Glen. La conservo con particolare affetto, perché è la lettera in cui mi ha invitata ufficialmente a vivere con lui."},
+  "ja": {"nombre": "グレンおじさんの手紙", "descripcion": "グレンおじさんからの最新の手紙。一緒に暮らそうと正式に誘ってくれた手紙だから、特に大切にしている。"},
+  "sjn": {"nombre": "Teithant Glen", "descripcion": "I teithant gwedh o Glen, i thôr nîn. Tirin hi ne meleth, an ennas Glen ni gelia na dhorthad ah hen."}
+ },
+ "EntradaBiblioteca:cochero": {
+  "en": {"nombre": "The Coachman", "descripcion": "A man of few words who drives the cart carrying our heroine to Celnaria. He doesn't seem very fond of witches."},
+  "fr": {"nombre": "Le cocher", "descripcion": "Un homme peu bavard qui conduit la charrette emmenant notre héroïne à Celnaria. Il ne semble pas porter les sorcières dans son cœur."},
+  "pt": {"nombre": "O cocheiro", "descripcion": "Homem de poucas palavras que conduz a carroça que leva a nossa protagonista até Celnaria. Não parece grande amigo de bruxas."},
+  "de": {"nombre": "Der Kutscher", "descripcion": "Ein wortkarger Mann, der den Karren lenkt, der unsere Heldin nach Celnaria bringt. Hexen scheint er nicht besonders zu mögen."},
+  "it": {"nombre": "Il cocchiere", "descripcion": "Uomo di poche parole che guida il carro che porta la nostra protagonista fino a Celnaria. Non sembra molto amico delle streghe."},
+  "ja": {"nombre": "御者", "descripcion": "主人公をセルナリアまで運ぶ馬車の御者。口数が少なく、魔女があまり好きではないようだ。"},
+  "sjn": {"nombre": "I Revedir", "descripcion": "Adan o pith nedh, i revia i rach na Celnaria ah i hiril vîn. Ú-vela i mbelegdrui."}
+ },
+ "EntradaBiblioteca:campos_celnaria": {
+  "en": {"nombre": "The Fields of Celnaria", "descripcion": "The vast landscape surrounding the beautiful, magical city of Celnaria. Our heroine had to cross it at the start of her adventure."},
+  "fr": {"nombre": "Les champs de Celnaria", "descripcion": "Le vaste paysage qui entoure la belle et magique cité de Celnaria. Notre héroïne a dû le traverser au début de son aventure."},
+  "pt": {"nombre": "Os campos de Celnaria", "descripcion": "Vasta paisagem que rodeia a bela e mágica cidade de Celnaria. A nossa protagonista teve de os atravessar no início da sua aventura."},
+  "de": {"nombre": "Die Felder von Celnaria", "descripcion": "Die weite Landschaft rund um die schöne, magische Stadt Celnaria. Unsere Heldin musste sie zu Beginn ihres Abenteuers durchqueren."},
+  "it": {"nombre": "I campi di Celnaria", "descripcion": "Il vasto paesaggio che circonda la bella e magica città di Celnaria. La nostra protagonista ha dovuto attraversarlo all'inizio della sua avventura."},
+  "ja": {"nombre": "セルナリアの野原", "descripcion": "美しく魔法に満ちた街セルナリアを囲む広大な風景。主人公は冒険の始まりにここを越えなければならなかった。"},
+  "sjn": {"nombre": "Talath Celnaria", "descripcion": "I dôr band i dinna os i ost vain a ngolwen Celnaria. I hiril vîn ha hant ned i govaded e lend dîn."}
+ },
+ "EntradaBiblioteca:celnaria": {
+  "en": {"nombre": "Celnaria", "descripcion": "A small, new city. A place of amusement for the nobility and home to sorcerers and mages."},
+  "fr": {"nombre": "Celnaria", "descripcion": "Une petite ville récente. Lieu de divertissement des nobles et foyer des sorciers et des mages."},
+  "pt": {"nombre": "Celnaria", "descripcion": "Cidade pequena e nova. Lugar de entretenimento dos nobres e lar de bruxos e magos."},
+  "de": {"nombre": "Celnaria", "descripcion": "Eine kleine, junge Stadt. Vergnügungsort des Adels und Heimat von Hexern und Magiern."},
+  "it": {"nombre": "Celnaria", "descripcion": "Città piccola e nuova. Luogo di svago dei nobili e dimora di stregoni e maghi."},
+  "ja": {"nombre": "セルナリア", "descripcion": "小さく新しい街。貴族たちの娯楽の場であり、魔法使いや魔導士たちの住まう地。"},
+  "sjn": {"nombre": "Celnaria", "descripcion": "Ost dithen a garn. Sad gelir i gerin a bar i istarion a i ngolodhrim."}
+ },
+ "EntradaBiblioteca:tio_glen": {
+  "en": {"nombre": "Uncle Glen", "descripcion": "Our heroine's maternal uncle, a sorcerer and renowned apothecary of Celnaria. He promises to teach us magic and wants to leave us his business.\n\n**He seems to work alone**"},
+  "fr": {"nombre": "Oncle Glen", "descripcion": "L'oncle maternel de notre héroïne, sorcier et apothicaire réputé de Celnaria. Il s'engage à nous enseigner la magie et veut nous léguer son commerce.\n\n**Il semble travailler seul**"},
+  "pt": {"nombre": "Tio Glen", "descripcion": "O tio materno da nossa protagonista, bruxo e prestigiado boticário de Celnaria. Compromete-se a ensinar-nos magia e quer deixar-nos o seu negócio.\n\n**Parece que trabalha sozinho**"},
+  "de": {"nombre": "Onkel Glen", "descripcion": "Der Onkel mütterlicherseits unserer Heldin, Hexer und angesehener Apotheker von Celnaria. Er verspricht, uns Magie beizubringen, und will uns sein Geschäft vermachen.\n\n**Er scheint allein zu arbeiten**"},
+  "it": {"nombre": "Zio Glen", "descripcion": "Lo zio materno della nostra protagonista, stregone e rinomato speziale di Celnaria. Promette di insegnarci la magia e vuole lasciarci la sua bottega.\n\n**Sembra che lavori da solo**"},
+  "ja": {"nombre": "グレンおじさん", "descripcion": "主人公の母方のおじで、魔法使いにしてセルナリアで名高い薬屋。魔法を教えてくれると約束し、店を継がせたいと思っている。\n\n**一人で働いているようだ**"},
+  "sjn": {"nombre": "Glen, i Thôr", "descripcion": "I thôr o naneth i hiril vîn, istar a nestadren veleg o Celnaria. Gweria ammen i ngûl istui, ar aníra anno ammen i vachad dîn.\n\n**Cenin i dagra erui**"}
+ },
+ "EntradaBiblioteca:oliver": {
+  "en": {"nombre": "???", "descripcion": "A mysterious, attractive boy who has turned up at the shop. I wonder what he wants."},
+  "fr": {"nombre": "???", "descripcion": "Un garçon mystérieux et séduisant qui est apparu à la boutique. Je me demande ce qu'il veut."},
+  "pt": {"nombre": "???", "descripcion": "Um rapaz misterioso e atraente que apareceu na loja. Pergunto-me o que quererá."},
+  "de": {"nombre": "???", "descripcion": "Ein geheimnisvoller, attraktiver Junge, der im Laden aufgetaucht ist. Was er wohl will?"},
+  "it": {"nombre": "???", "descripcion": "Un ragazzo misterioso e affascinante che è comparso in bottega. Chissà cosa vorrà."},
+  "ja": {"nombre": "？？？", "descripcion": "店に現れた、謎めいた魅力的な少年。何が目的なのだろう。"},
+  "sjn": {"nombre": "???", "descripcion": "Ion dholen a vain, i thênt na i vachad. Man aníra, ú-istan."}
+ },
+ "EntradaBiblioteca:barrio_principal": {
+  "en": {"nombre": "Main District", "descripcion": "The heart of Celnaria. Glen's shop and many other businesses are in this area."},
+  "fr": {"nombre": "Quartier principal", "descripcion": "Le cœur de Celnaria. La boutique de Glen et bien d'autres commerces se trouvent dans ce quartier."},
+  "pt": {"nombre": "Bairro principal", "descripcion": "O coração de Celnaria. A loja do Glen e muitos outros comércios ficam nesta zona."},
+  "de": {"nombre": "Hauptviertel", "descripcion": "Das Herz von Celnaria. Glens Laden und viele andere Geschäfte liegen in diesem Viertel."},
+  "it": {"nombre": "Quartiere principale", "descripcion": "Il cuore di Celnaria. La bottega di Glen e molti altri negozi si trovano in questa zona."},
+  "ja": {"nombre": "中心街", "descripcion": "セルナリアの中心部。グレンの店をはじめ、多くの商店がこの界隈に並んでいる。"},
+  "sjn": {"nombre": "Ened Ost", "descripcion": "I gûr o Celnaria. I vachad o Glen a lain vachaid erin sad hen."}
+ },
+ "EntradaBiblioteca:la_botica": {
+  "en": {"nombre": "La Botica", "descripcion": "Uncle Glen's magic shop. This is where our heroine and her relative live, and where all kinds of remedies and potions are sold to customers."},
+  "fr": {"nombre": "La Botica", "descripcion": "La boutique magique de l'oncle Glen. C'est là que vivent notre héroïne et son parent, et qu'on vend à la clientèle toutes sortes de remèdes et de potions."},
+  "pt": {"nombre": "La Botica", "descripcion": "A loja mágica do tio Glen. É aqui que vivem a nossa protagonista e o seu familiar, e onde se vendem à clientela todo o tipo de remédios e poções."},
+  "de": {"nombre": "La Botica", "descripcion": "Onkel Glens Zauberladen. Hier wohnen unsere Heldin und ihr Verwandter, und hier werden den Kunden allerlei Heilmittel und Tränke verkauft."},
+  "it": {"nombre": "La Botica", "descripcion": "La bottega magica dello zio Glen. È qui che vivono la nostra protagonista e il suo parente, e dove si vendono ai clienti rimedi e pozioni di ogni genere."},
+  "ja": {"nombre": "ラ・ボティカ", "descripcion": "グレンおじさんの魔法の店。主人公とおじが暮らし、客にあらゆる薬や霊薬を売っている場所。"},
+  "sjn": {"nombre": "La Botica", "descripcion": "I vachad istui o Glen, i thôr. Ennas dorthar i hiril vîn a i nîr dîn, ar ennas i nestad a i ylf istui bennir."}
+ },
+ "EntradaBiblioteca:el_dormitorio": {
+  "en": {"nombre": "The Bedroom", "descripcion": "The upstairs room at La Botica. Glen has rearranged it to give his niece some privacy, providing her with a bed and a chest to keep her belongings in."},
+  "fr": {"nombre": "La chambre", "descripcion": "La pièce à l'étage de La Botica. Glen l'a aménagée pour offrir un peu d'intimité à sa nièce, avec un lit et un coffre où ranger ses affaires."},
+  "pt": {"nombre": "O quarto", "descripcion": "O quarto de cima de La Botica. O Glen modificou-o para dar privacidade à sobrinha, com uma cama e uma arca onde guardar os seus pertences."},
+  "de": {"nombre": "Das Schlafzimmer", "descripcion": "Das Zimmer im Obergeschoss von La Botica. Glen hat es umgestaltet, um seiner Nichte etwas Privatsphäre zu geben: mit einem Bett und einer Truhe für ihre Habseligkeiten."},
+  "it": {"nombre": "La camera", "descripcion": "La stanza al piano di sopra di La Botica. Glen l'ha sistemata per dare un po' di intimità a sua nipote, con un letto e una cassapanca dove riporre le sue cose."},
+  "ja": {"nombre": "寝室", "descripcion": "ラ・ボティカの二階の部屋。グレンは姪のためにプライバシーを確保しようと手を加え、ベッドと持ち物をしまう長持を用意した。"},
+  "sjn": {"nombre": "I Sant Lôr", "descripcion": "I sant orthor e-La Botica. Glen hi ceria an i dôl dîn, ah haust a sam an i vaid dîn."}
+ },
+
+ "EtapaEntrada:glen_tiene_ayudante": {
+  "en": {"nombre": "", "descripcion": "Our heroine's maternal uncle, a sorcerer and renowned apothecary of Celnaria. He promises to teach us magic and wants to leave us his business.\n\nGlen has an assistant called Oliver, and he wants him to help us settle in."},
+  "fr": {"nombre": "", "descripcion": "L'oncle maternel de notre héroïne, sorcier et apothicaire réputé de Celnaria. Il s'engage à nous enseigner la magie et veut nous léguer son commerce.\n\nGlen a un apprenti nommé Oliver, et il veut qu'il nous aide à nous adapter."},
+  "pt": {"nombre": "", "descripcion": "O tio materno da nossa protagonista, bruxo e prestigiado boticário de Celnaria. Compromete-se a ensinar-nos magia e quer deixar-nos o seu negócio.\n\nO Glen tem um ajudante chamado Oliver e quer que ele nos ajude a adaptar-nos."},
+  "de": {"nombre": "", "descripcion": "Der Onkel mütterlicherseits unserer Heldin, Hexer und angesehener Apotheker von Celnaria. Er verspricht, uns Magie beizubringen, und will uns sein Geschäft vermachen.\n\nGlen hat einen Gehilfen namens Oliver, der uns beim Eingewöhnen helfen soll."},
+  "it": {"nombre": "", "descripcion": "Lo zio materno della nostra protagonista, stregone e rinomato speziale di Celnaria. Promette di insegnarci la magia e vuole lasciarci la sua bottega.\n\nGlen ha un aiutante di nome Oliver, e vuole che ci aiuti ad ambientarci."},
+  "ja": {"nombre": "", "descripcion": "主人公の母方のおじで、魔法使いにしてセルナリアで名高い薬屋。魔法を教えてくれると約束し、店を継がせたいと思っている。\n\nグレンにはオリバーという助手がいて、私たちが慣れるのを手伝ってほしいと考えている。"},
+  "sjn": {"nombre": "", "descripcion": "I thôr o naneth i hiril vîn, istar a nestadren veleg o Celnaria. Gweria ammen i ngûl istui, ar aníra anno ammen i vachad dîn.\n\nGlen sevia ceredir estannen Oliver, ar aníra i ammen nathatha."}
+ },
+ "EtapaEntrada:oliver_presentado": {
+  "en": {"nombre": "Oliver", "descripcion": "A young, attractive mage who turns out to be Uncle Glen's assistant. Bad-tempered and clear-minded, he seems to respect his mentor, though he isn't afraid to disagree with him. He doesn't like us, and will be our watcher against his will, at Glen's wish."},
+  "fr": {"nombre": "Oliver", "descripcion": "Un jeune mage séduisant qui s'avère être l'apprenti de l'oncle Glen. Mauvais caractère et idées bien arrêtées, il semble respecter son mentor, sans craindre de le contredire. Il ne nous apprécie pas et sera notre surveillant contre son gré, par la volonté de Glen."},
+  "pt": {"nombre": "Oliver", "descripcion": "Um mago jovem e atraente que afinal é o ajudante do tio Glen. De mau feitio e ideias claras, parece respeitar o seu mentor, embora não tenha medo de discordar dele. Não gosta de nós e será o nosso vigilante contra a sua vontade, por desejo do Glen."},
+  "de": {"nombre": "Oliver", "descripcion": "Ein junger, attraktiver Magier, der sich als Onkel Glens Gehilfe entpuppt. Aufbrausend und mit klaren Vorstellungen scheint er seinen Mentor zu respektieren, scheut sich aber nicht, ihm zu widersprechen. Er mag uns nicht und wird auf Glens Wunsch gegen seinen Willen unser Aufpasser."},
+  "it": {"nombre": "Oliver", "descripcion": "Un giovane mago affascinante che si rivela essere l'aiutante dello zio Glen. Di cattivo carattere e con le idee chiare, sembra rispettare il suo mentore, anche se non teme di contraddirlo. Non gli stiamo simpatici e sarà il nostro sorvegliante contro la sua volontà, per volere di Glen."},
+  "ja": {"nombre": "オリバー", "descripcion": "グレンおじさんの助手だと判明した、若く魅力的な魔導士。気難しく考えのはっきりした性格で、師を敬っているようだが、反論することも恐れない。私たちのことを快く思っておらず、グレンの頼みで不本意ながら見張り役を務めることになる。"},
+  "sjn": {"nombre": "Oliver", "descripcion": "Istar neth a vain, i ceredir o Glen, i thôr. Ruthui a dîr-hannen, cenin i vela i thaur dîn, ach ú-gosta i drasta hen. Ú-mela ammen, ar tiritha ammen ú-nírannen, an Glen aníra."}
+ },
+
+ "Objeto:hatillo": {
+  "en": {"nombre": "Bundle", "descripcion": "The bundle of clothes she brought from home: her best dress and her new shoes. It isn't much, but it's all hers."},
+  "fr": {"nombre": "Baluchon", "descripcion": "Le baluchon avec les vêtements apportés de chez elle : sa plus belle robe et ses chaussures neuves. Ce n'est pas grand-chose, mais c'est tout ce qu'elle possède."},
+  "pt": {"nombre": "Trouxa", "descripcion": "A trouxa com a roupa que trouxe de casa: o seu melhor vestido e os sapatos novos. Não é muito, mas é tudo o que tem."},
+  "de": {"nombre": "Bündel", "descripcion": "Das Bündel mit der Kleidung, die sie von zu Hause mitgebracht hat: ihr bestes Kleid und ihre neuen Schuhe. Es ist nicht viel, aber es ist alles, was sie besitzt."},
+  "it": {"nombre": "Fagotto", "descripcion": "Il fagotto con i vestiti che si è portata da casa: il suo abito migliore e le scarpe nuove. Non è molto, ma è tutto ciò che ha."},
+  "ja": {"nombre": "包み", "descripcion": "家から持ってきた衣服の包み。一番いいドレスと新しい靴。たいしたものではないけれど、彼女のすべてだ。"},
+  "sjn": {"nombre": "Hammath", "descripcion": "I hammath tôg o bar dîn: i hammad dîn maer a i habr dîn ceven. Ú-ovor, ach ilphen dîn."}
+ },
+ "Objeto:llave_arcon": {
+  "en": {"nombre": "Chest key", "descripcion": "A small iron key Uncle Glen gave her so she can keep her things in the chest in her bedroom. She always carries it with her."},
+  "fr": {"nombre": "Clé du coffre", "descripcion": "Une petite clé en fer que l'oncle Glen lui a donnée pour ranger ses affaires dans le coffre de sa chambre. Elle la porte toujours sur elle."},
+  "pt": {"nombre": "Chave da arca", "descripcion": "Uma pequena chave de ferro que o tio Glen lhe deu para guardar as suas coisas na arca do quarto. Anda sempre com ela."},
+  "de": {"nombre": "Truhenschlüssel", "descripcion": "Ein kleiner eiserner Schlüssel, den Onkel Glen ihr gegeben hat, damit sie ihre Sachen in der Truhe ihres Zimmers aufbewahren kann. Sie trägt ihn immer bei sich."},
+  "it": {"nombre": "Chiave della cassapanca", "descripcion": "Una piccola chiave di ferro che lo zio Glen le ha dato per riporre le sue cose nella cassapanca della camera. La porta sempre con sé."},
+  "ja": {"nombre": "長持の鍵", "descripcion": "寝室の長持に持ち物をしまえるよう、グレンおじさんがくれた小さな鉄の鍵。いつも肌身離さず持ち歩いている。"},
+  "sjn": {"nombre": "Lanc i Sam", "descripcion": "Lanc dithen o ang, i anant Glen, i thôr, an i vaid dîn i sam e-sant dîn. Cola hi ennas ilaurui."}
+ },
+
+ "Noticia:1": {
+  "en": {"titulo": "You can now choose a chapter", "cuerpo": "The Chapters section lets you replay what you've already played or jump to the next one. Careful: when you replay a chapter, your current saved game is replaced by the new one."},
+  "fr": {"titulo": "Tu peux maintenant choisir un chapitre", "cuerpo": "La section Chapitres te permet de rejouer ce que tu as déjà joué ou de passer au suivant. Attention : en rejouant un chapitre, ta partie sauvegardée actuelle est remplacée par la nouvelle."},
+  "pt": {"titulo": "Já podes escolher o capítulo", "cuerpo": "A secção Capítulos deixa-te repetir o que já jogaste ou saltar para o seguinte. Atenção: ao repetir um capítulo, o teu jogo guardado atual é substituído pelo novo."},
+  "de": {"titulo": "Du kannst jetzt ein Kapitel wählen", "cuerpo": "Im Bereich Kapitel kannst du Gespieltes wiederholen oder zum nächsten springen. Achtung: Wenn du ein Kapitel wiederholst, wird dein aktueller Spielstand durch den neuen ersetzt."},
+  "it": {"titulo": "Ora puoi scegliere il capitolo", "cuerpo": "La sezione Capitoli ti permette di rigiocare ciò che hai già giocato o di passare al successivo. Attenzione: rigiocando un capitolo, la partita salvata attuale viene sostituita dalla nuova."},
+  "ja": {"titulo": "章を選べるようになりました", "cuerpo": "「章」のページで、プレイ済みの章をやり直したり次の章へ進んだりできます。注意：章をやり直すと、現在のセーブデータは新しいものに置き換わります。"},
+  "sjn": {"titulo": "Sí cilil i ran", "cuerpo": "Ned i Rain, ceril dant i dagnel, egor ceril i ran aphado. Tiro: ir ceril dant ran, i dagnath lîn heria nedh i vinui."}
+ },
+ "Noticia:2": {
+  "en": {"titulo": "Your progress travels with your account", "cuerpo": "You don't have to save anything by hand. The game saves itself and is linked to your user, so you can close the tab and carry on from another computer right where you left off."},
+  "fr": {"titulo": "Ta progression voyage avec ton compte", "cuerpo": "Tu n'as rien à sauvegarder à la main. La partie se sauvegarde toute seule et est liée à ton utilisateur : tu peux fermer l'onglet et reprendre sur un autre ordinateur là où tu t'étais arrêtée."},
+  "pt": {"titulo": "O teu progresso viaja com a tua conta", "cuerpo": "Não tens de guardar nada à mão. O jogo guarda-se sozinho e fica ligado ao teu utilizador, por isso podes fechar o separador e continuar noutro computador onde o deixaste."},
+  "de": {"titulo": "Dein Fortschritt reist mit deinem Konto", "cuerpo": "Du musst nichts von Hand speichern. Das Spiel speichert sich selbst und ist an deinen Benutzer gebunden – du kannst den Tab schließen und an einem anderen Computer genau dort weitermachen, wo du aufgehört hast."},
+  "it": {"titulo": "I tuoi progressi viaggiano con il tuo account", "cuerpo": "Non devi salvare niente a mano. La partita si salva da sola ed è legata al tuo utente, quindi puoi chiudere la scheda e continuare da un altro computer da dove avevi lasciato."},
+  "ja": {"titulo": "進行状況はアカウントと一緒に", "cuerpo": "手動で保存する必要はありません。ゲームは自動で保存され、あなたのユーザーに紐づいているので、タブを閉じても別のパソコンから続きを遊べます。"},
+  "sjn": {"titulo": "I lend lîn padra ah i eneth lîn", "cuerpo": "Ú-baur i dirad dim ned i chamm lîn. I dagnath tiria erui ar nestar na i eneth lîn: ceril hollo a gerio ned hen na adan dant."}
+ },
+
+ "PaquetePA:500": {
+  "en": {"nombre": "Handful of AP", "descripcion": "To round off an afternoon left half-finished."},
+  "fr": {"nombre": "Poignée de PA", "descripcion": "Pour terminer un après-midi resté inachevé."},
+  "pt": {"nombre": "Punhado de PA", "descripcion": "Para rematar uma tarde que ficou a meio."},
+  "de": {"nombre": "Handvoll AP", "descripcion": "Um einen halb fertigen Nachmittag abzuschließen."},
+  "it": {"nombre": "Manciata di PA", "descripcion": "Per concludere un pomeriggio rimasto a metà."},
+  "ja": {"nombre": "ひとつかみのAP", "descripcion": "やりかけの午後を締めくくるのに。"},
+  "sjn": {"nombre": "Maw PA", "descripcion": "An dadwen i aduial perannen."}
+ },
+ "PaquetePA:1200": {
+  "en": {"nombre": "Bag of AP", "descripcion": "Twice the AP for little more than twice the price."},
+  "fr": {"nombre": "Bourse de PA", "descripcion": "Deux fois plus de PA pour à peine plus du double du prix."},
+  "pt": {"nombre": "Saco de PA", "descripcion": "O dobro dos PA por pouco mais do dobro do preço."},
+  "de": {"nombre": "Beutel voll AP", "descripcion": "Doppelt so viele AP für kaum mehr als den doppelten Preis."},
+  "it": {"nombre": "Borsa di PA", "descripcion": "Il doppio dei PA per poco più del doppio del prezzo."},
+  "ja": {"nombre": "APの袋", "descripcion": "倍のAPが、倍より少し高いだけの値段で。"},
+  "sjn": {"nombre": "Sam Dithen PA", "descripcion": "Tad-PA an tad-annad ah pîn."}
+ },
+ "PaquetePA:3500": {
+  "en": {"nombre": "Chest of AP", "descripcion": "The balance between what it costs and how far it goes."},
+  "fr": {"nombre": "Coffret de PA", "descripcion": "L'équilibre entre ce qu'il coûte et ce qu'il rapporte."},
+  "pt": {"nombre": "Cofre de PA", "descripcion": "O equilíbrio entre o que custa e o que rende."},
+  "de": {"nombre": "Kästchen voll AP", "descripcion": "Das Gleichgewicht zwischen Preis und Ertrag."},
+  "it": {"nombre": "Scrigno di PA", "descripcion": "L'equilibrio tra quanto costa e quanto rende."},
+  "ja": {"nombre": "APの小箱", "descripcion": "値段と使い勝手のちょうどいいバランス。"},
+  "sjn": {"nombre": "Sam PA", "descripcion": "I nestad imbe i annad a i ngûr."}
+ },
+ "PaquetePA:8000": {
+  "en": {"nombre": "Trunk of AP", "descripcion": "For several weeks of story without looking at the counter."},
+  "fr": {"nombre": "Malle de PA", "descripcion": "Pour plusieurs semaines d'histoire sans regarder le compteur."},
+  "pt": {"nombre": "Baú de PA", "descripcion": "Para várias semanas de história sem olhar para o contador."},
+  "de": {"nombre": "Truhe voll AP", "descripcion": "Für mehrere Wochen Geschichte, ohne auf den Zähler zu schauen."},
+  "it": {"nombre": "Baule di PA", "descripcion": "Per diverse settimane di storia senza guardare il contatore."},
+  "ja": {"nombre": "APの長持", "descripcion": "カウンターを気にせず、何週間も物語を楽しむために。"},
+  "sjn": {"nombre": "Sam Veleg PA", "descripcion": "An lain lyr o narn ú-tirad i nediad."}
+ },
+ "PaquetePA:12000": {
+  "en": {"nombre": "Hoard of AP", "descripcion": "The best price per point. For those who don't want to stop."},
+  "fr": {"nombre": "Trésor de PA", "descripcion": "Le meilleur prix par point. Pour qui ne veut pas s'arrêter."},
+  "pt": {"nombre": "Tesouro de PA", "descripcion": "O melhor preço por ponto. Para quem não quer parar."},
+  "de": {"nombre": "Schatz voller AP", "descripcion": "Der beste Preis pro Punkt. Für alle, die nicht aufhören wollen."},
+  "it": {"nombre": "Tesoro di PA", "descripcion": "Il miglior prezzo per punto. Per chi non vuole fermarsi."},
+  "ja": {"nombre": "APの宝の山", "descripcion": "1ポイントあたり最もお得。止まりたくない人に。"},
+  "sjn": {"nombre": "Mîr PA", "descripcion": "I annad maer an i bant. An i ú-aníra daro."}
+ }
+}

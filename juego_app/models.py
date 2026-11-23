@@ -6,8 +6,43 @@ from django.core.files.storage import FileSystemStorage
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import get_language, gettext, gettext_lazy
 
 from .zodiaco import signo_de
+
+
+class Traducible(models.Model):
+    """Contenido que se ve en varios idiomas (capítulos, fichas, objetos...).
+
+    El texto de cada campo es el español, el idioma de la web. Las
+    traducciones van en "traducciones", por idioma y por campo:
+
+        {"en": {"nombre": "The Coachman", "descripcion": "..."},
+         "fr": {...}}
+
+    Lo que falte en un idioma se ve en español. Se rellenan con la migración
+    de datos 0047 (desde traducciones_contenido.json) y se pueden retocar a
+    mano desde el panel de administración.
+    """
+
+    traducciones = models.JSONField(
+        default=dict, blank=True,
+        help_text='Por idioma y campo, p. ej. {"en": {"nombre": "..."}}. Lo '
+                  'que falte se ve en español.',
+    )
+
+    class Meta:
+        abstract = True
+
+    def traducido(self, campo):
+        """El campo en el idioma activo de la web (o en español)."""
+        idioma = (get_language() or '').split('-')[0]
+        valor = (self.traducciones or {}).get(idioma, {}).get(campo)
+        if valor and idioma == 'sjn':
+            # El élfico se guarda en letras latinas y se enseña en tengwar.
+            from .tengwar import transcribir
+            valor = transcribir(valor)
+        return valor or getattr(self, campo)
 
 
 class AlmacenSobrescribible(FileSystemStorage):
@@ -181,7 +216,7 @@ class PartidaLibre(models.Model):
         self.save()
 
 
-class Capitulo(models.Model):
+class Capitulo(Traducible):
     """Un capítulo de la historia. El catálogo es igual para todos los jugadores."""
 
     numero = models.PositiveIntegerField(unique=True)
@@ -201,7 +236,12 @@ class Capitulo(models.Model):
         verbose_name_plural = 'capítulos'
 
     def __str__(self):
-        return "Capítulo %d: %s" % (self.numero, self.titulo)
+        return gettext('Capítulo %(numero)d: %(titulo)s') % {
+            'numero': self.numero, 'titulo': self.traducido('titulo')}
+
+    @property
+    def titulo_traducido(self):
+        return self.traducido('titulo')
 
 
 class CapituloCompletado(models.Model):
@@ -245,7 +285,7 @@ class CapituloCompletado(models.Model):
                                               self.capitulo.numero)
 
 
-class Noticia(models.Model):
+class Noticia(Traducible):
     """Aviso para los jugadores, que se muestra en la portada.
 
     Se escribe desde el panel de administración: la idea es poder contar
@@ -319,7 +359,7 @@ class PerfilUsuario(models.Model):
     )
     actualizado_en = models.DateTimeField(auto_now=True)
 
-    NOMBRE_LISTA_POR_DEFECTO = 'Mi lista de música'
+    NOMBRE_LISTA_POR_DEFECTO = gettext_lazy('Mi lista de música')
 
     class Meta:
         verbose_name = 'perfil de usuario'
@@ -385,7 +425,7 @@ class RedSocial(models.Model):
         ('bluesky', 'Bluesky'),
         ('tumblr', 'Tumblr'),
         ('itchio', 'itch.io'),
-        ('otra', 'Otra'),
+        ('otra', gettext_lazy('Otra')),
     ]
 
     # Con qué se construye el enlace a partir del nombre de usuario. Discord y
@@ -470,7 +510,7 @@ class CancionLista(models.Model):
     ORIGENES = [
         (YOUTUBE, 'YouTube'),
         (SOUNDCLOUD, 'SoundCloud'),
-        (AUDIO, 'Enlace de audio'),
+        (AUDIO, gettext_lazy('Enlace de audio')),
     ]
 
     perfil = models.ForeignKey(
@@ -504,13 +544,13 @@ class CancionLista(models.Model):
         if self.titulo:
             return self.titulo
         if self.origen == self.YOUTUBE:
-            return 'Vídeo de YouTube'
+            return gettext('Vídeo de YouTube')
         if self.origen == self.SOUNDCLOUD:
-            return 'Canción de SoundCloud'
+            return gettext('Canción de SoundCloud')
         # Un audio suelto: el nombre del fichero, si lo tiene.
         from urllib.parse import unquote, urlparse
         nombre = unquote(urlparse(self.url).path.rstrip('/').rsplit('/', 1)[-1])
-        return nombre[:100] or 'Enlace de audio'
+        return nombre[:100] or gettext('Enlace de audio')
 
     @property
     def enlace(self):
@@ -529,7 +569,7 @@ class CancionLista(models.Model):
         }
 
 
-class EntradaBiblioteca(models.Model):
+class EntradaBiblioteca(Traducible):
     """Una ficha de la biblioteca: un lugar, un personaje o un archivo.
 
     El catálogo es igual para todos los jugadores, como el de capítulos. Lo que
@@ -600,7 +640,7 @@ class EntradaBiblioteca(models.Model):
         return "%s: %s" % (self.get_categoria_display(), self.nombre)
 
 
-class EtapaEntrada(models.Model):
+class EtapaEntrada(Traducible):
     """Una actualización de una ficha, que se destapa más adelante.
 
     Una ficha puede cambiar a medida que avanza la historia: de un personaje
@@ -717,7 +757,50 @@ class EntradaDescubierta(models.Model):
         return "%s: %s" % (self.usuario, self.entrada)
 
 
-class Objeto(models.Model):
+class DecisionAprecio(models.Model):
+    """Una decisión del jugador que ha cambiado lo que le aprecia un personaje.
+
+    Es lo que alimenta el Love-o-metro de las fichas de personajes de la
+    biblioteca: lo que marca cada personaje es la suma de los puntos de sus
+    decisiones (+5, -5...). Puede quedar por debajo de cero.
+
+    Se guarda la decisión y no un total, por dos motivos:
+
+    - Pasar dos veces por la misma decisión no suma dos veces: "decision" es
+      única por jugador, y la segunda vez sólo cambia los puntos (por si
+      eligió otra respuesta).
+    - Repetir un capítulo desde cero borra lo decidido en él y en los
+      siguientes, como pasa con las fichas y el inventario (ver
+      olvidar_desde_capitulo en biblioteca.py), y para eso hay que saber en
+      qué capítulo se tomó cada una.
+
+    En una relectura libre no se apunta nada: no es canon.
+    """
+
+    usuario = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='decisiones_aprecio'
+    )
+    # La clave de la ficha del personaje en la biblioteca ("tio_glen").
+    personaje = models.CharField(max_length=60)
+    # Qué decisión es ("glen_cuarto"): la pone el guion del juego.
+    decision = models.CharField('decisión', max_length=60)
+    puntos = models.IntegerField()
+    capitulo = models.ForeignKey(
+        'Capitulo', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='+',
+    )
+    tomada_en = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('usuario', 'decision')
+        verbose_name = 'decisión de aprecio'
+        verbose_name_plural = 'decisiones de aprecio (Love-o-metro)'
+
+    def __str__(self):
+        return "%s: %s %+d (%s)" % (self.usuario, self.personaje, self.puntos, self.decision)
+
+
+class Objeto(Traducible):
     """Un objeto que el jugador puede llevar encima. El catálogo es común.
 
     Como el de capítulos y el de la biblioteca: describe qué objetos existen,
@@ -868,7 +951,7 @@ class PuntosAccion(models.Model):
         return self.saldo <= 0
 
 
-class PaquetePA(models.Model):
+class PaquetePA(Traducible):
     """Un lote de PA a la venta en la tienda.
 
     OJO: la tienda es una maqueta. Aquí sólo se describe qué se ofrecería y a

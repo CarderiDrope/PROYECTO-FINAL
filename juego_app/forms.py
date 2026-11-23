@@ -8,6 +8,7 @@ from django import forms
 from django.core.files.base import ContentFile
 from django.forms import inlineformset_factory
 from django.utils import timezone
+from django.utils.translation import gettext, gettext_lazy
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .models import CancionLista, PerfilUsuario, RedSocial
@@ -73,15 +74,15 @@ def preparar_foto(subida):
         subida.seek(0)
         imagen = Image.open(subida)
     except (UnidentifiedImageError, OSError, ValueError, SyntaxError):
-        raise forms.ValidationError(
+        raise forms.ValidationError(gettext(
             'Ese archivo no es una imagen que se pueda leer. Prueba con un '
             'JPG, un PNG o un WEBP.'
-        )
+        ))
 
     if imagen.format not in FORMATOS_ACEPTADOS:
         raise forms.ValidationError(
-            'Formato de imagen no admitido (%s). Usa JPG, PNG, WEBP o GIF.'
-            % (imagen.format or 'desconocido')
+            gettext('Formato de imagen no admitido (%s). Usa JPG, PNG, WEBP o GIF.')
+            % (imagen.format or gettext('desconocido'))
         )
 
     # Las fotos de móvil suelen venir tumbadas, con una etiqueta EXIF que dice
@@ -117,7 +118,7 @@ class PerfilForm(forms.ModelForm):
     # aquel se pinta como una casilla suelta con una etiqueta en inglés y la
     # ruta del fichero al lado, que no pega con el resto de la página.
     quitar_foto = forms.BooleanField(
-        required=False, label='Quitar la foto actual'
+        required=False, label=gettext_lazy('Quitar la foto actual')
     )
 
     class Meta:
@@ -144,14 +145,14 @@ class PerfilForm(forms.ModelForm):
             ),
             'nombre_visible': forms.TextInput(attrs={
                 'class': 'campo',
-                'placeholder': 'Cómo quieres que te llamemos',
+                'placeholder': gettext_lazy('Cómo quieres que te llamemos'),
                 'autocomplete': 'nickname',
             }),
             'biografia': forms.Textarea(attrs={
                 'class': 'campo',
                 'rows': 5,
                 'maxlength': 300,
-                'placeholder': 'Cuéntanos algo sobre ti...',
+                'placeholder': gettext_lazy('Cuéntanos algo sobre ti...'),
             }),
             'lista_nombre': forms.TextInput(attrs={
                 'class': 'campo',
@@ -189,13 +190,13 @@ class PerfilForm(forms.ModelForm):
             # Vacío es correcto: el perfil enseñará el nombre de la cuenta.
             return ''
         if len(nombre) < 2:
-            raise forms.ValidationError(
+            raise forms.ValidationError(gettext(
                 'El nombre tiene que tener al menos dos caracteres.'
-            )
+            ))
         if not NOMBRE_VISIBLE_VALIDO.match(nombre):
-            raise forms.ValidationError(
+            raise forms.ValidationError(gettext(
                 'Usa sólo letras, números, espacios, guiones o puntos.'
-            )
+            ))
         return nombre
 
     def clean_fecha_nacimiento(self):
@@ -203,10 +204,10 @@ class PerfilForm(forms.ModelForm):
         if fecha is None:
             return None
         if fecha > timezone.localdate():
-            raise forms.ValidationError('Esa fecha todavía no ha llegado.')
+            raise forms.ValidationError(gettext('Esa fecha todavía no ha llegado.'))
         if fecha.year < ANO_MINIMO:
             raise forms.ValidationError(
-                'Comprueba el año: tiene que ser de %d en adelante.' % ANO_MINIMO
+                gettext('Comprueba el año: tiene que ser de %d en adelante.') % ANO_MINIMO
             )
         return fecha
 
@@ -224,7 +225,7 @@ class PerfilForm(forms.ModelForm):
 
         if subida.size > MAX_BYTES_FOTO:
             raise forms.ValidationError(
-                'La imagen pesa demasiado (máximo %d MB).'
+                gettext('La imagen pesa demasiado (máximo %d MB).')
                 % (MAX_BYTES_FOTO // (1024 * 1024))
             )
 
@@ -268,7 +269,7 @@ class RedSocialForm(forms.ModelForm):
             'plataforma': forms.Select(attrs={'class': 'campo campo-red'}),
             'identificador': forms.TextInput(attrs={
                 'class': 'campo',
-                'placeholder': 'tu_usuario',
+                'placeholder': gettext_lazy('tu_usuario'),
             }),
         }
 
@@ -291,7 +292,7 @@ class RedSocialForm(forms.ModelForm):
         if not valor.lower().startswith(('http://', 'https://')):
             valor = valor.lstrip('@')
         if ' ' in valor:
-            raise forms.ValidationError('Un nombre de usuario no lleva espacios.')
+            raise forms.ValidationError(gettext('Un nombre de usuario no lleva espacios.'))
         return valor
 
     def clean(self):
@@ -416,14 +417,14 @@ class CancionForm(forms.Form):
     enlace = forms.CharField(
         max_length=500,
         widget=forms.TextInput(attrs={
-            'class': 'campo', 'placeholder': 'Enlace de la canción',
+            'class': 'campo', 'placeholder': gettext_lazy('Enlace de la canción'),
             'autocomplete': 'off',
         }),
     )
     titulo = forms.CharField(
         max_length=100, required=False,
         widget=forms.TextInput(attrs={
-            'class': 'campo', 'placeholder': 'Título (opcional)',
+            'class': 'campo', 'placeholder': gettext_lazy('Título (opcional)'),
             'autocomplete': 'off',
         }),
     )
@@ -432,10 +433,10 @@ class CancionForm(forms.Form):
         """Devuelve (origen, video_id, url)."""
         origen = origen_de_enlace(self.cleaned_data.get('enlace'))
         if not origen:
-            raise forms.ValidationError(
+            raise forms.ValidationError(gettext(
                 'Eso no parece un enlace. Copia la dirección entera, '
                 'empezando por https://'
-            )
+            ))
         return origen
 
     def clean_titulo(self):

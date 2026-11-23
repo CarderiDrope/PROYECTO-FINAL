@@ -1,0 +1,1555 @@
+# Traduccion de La Botica: Edhellen (sjn).
+# Se genera con "python manage.py traducciones extraer";
+# las traducciones (msgstr) se escriben a mano.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: sjn\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Recoge tus %(n)s PA de hoy"
+msgstr "Mabo i %(n)s PA lîn o hî aur"
+
+msgid "Recoger los %(n)s PA de hoy"
+msgstr "Mabo i %(n)s PA o hî aur"
+
+msgid "Pulsa para cambiar el saldo (modo de pruebas)"
+msgstr "Nedho an presto i nediad (lammas ceriad)"
+
+msgid "Puntos de Acción: cada paso de la historia cuesta 1"
+msgstr "Pant Cardh: ilphen pad e-narn annant 1"
+
+msgid "PA"
+msgstr "PA"
+
+msgid "Lista de música"
+msgstr "Linnath"
+
+msgid "Cargando…"
+msgstr "Tolthol…"
+
+msgid "Orden aleatorio"
+msgstr "Ned ûnad"
+
+msgid "Anterior"
+msgstr "Ah-dant"
+
+msgid "Canción anterior"
+msgstr "I glîr ah-dant"
+
+msgid "Reproducir"
+msgstr "Lin"
+
+msgid "Siguiente"
+msgstr "Aphado"
+
+msgid "Canción siguiente"
+msgstr "I glîr aphado"
+
+msgid "Repetir la lista"
+msgstr "Ad-lin i linnath"
+
+msgid "Silenciar"
+msgstr "Thinno"
+
+msgid "Volumen"
+msgstr "Beleglamm"
+
+msgid "El enlace del vídeo no es válido"
+msgstr "I dîn e-cened ú-maer"
+
+msgid "Tu navegador no puede reproducirlo"
+msgstr "I cenedril lîn ú-gar linno hen"
+
+msgid "El vídeo ya no existe o es privado"
+msgstr "I cened ú-ennas, egor hen dholen"
+
+msgid "Su autor no deja oírlo fuera de YouTube"
+msgstr "I nathron ú-ganna linno hen ui YouTube"
+
+msgid "YouTube no reconoce esta web"
+msgstr "YouTube ú-ista i bar hen"
+
+msgid "No se puede reproducir"
+msgstr "Ú-ardh linno"
+
+msgid "SoundCloud no deja oírla aquí"
+msgstr "SoundCloud ú-ganna linno hi sí"
+
+msgid "Se ha cortado la carga"
+msgstr "I doltho dannas"
+
+msgid "No se ha podido descargar"
+msgstr "Ú-ardh toltho"
+
+msgid "El audio está estropeado"
+msgstr "I lamm harnant"
+
+msgid "Ese enlace no es un audio que se pueda oír"
+msgstr "I dîn hen ú-lamm i lastar"
+
+msgid "Vídeo de YouTube"
+msgstr "Cened YouTube"
+
+msgid "Canción de SoundCloud"
+msgstr "Glîr SoundCloud"
+
+msgid "Enlace de audio"
+msgstr "Dîn lammen"
+
+msgid "Pausar"
+msgstr "Daro"
+
+msgid "Repetir esta canción"
+msgstr "Ad-lin i glîr hen"
+
+msgid "Sin repetir"
+msgstr "Ú-ad-lin"
+
+msgid "Orden aleatorio (puesto)"
+msgstr "Ned ûnad (cuil)"
+
+msgid "Quitar el silencio"
+msgstr "Edro i lamm"
+
+msgid "Cambiar de idioma"
+msgstr "Presto lam"
+
+msgid "Ayuda"
+msgstr "Nathad"
+
+msgid "Buscar: PA, foto, guardar, objetos..."
+msgstr "Cerio: PA, emmen, beria, nadath..."
+
+msgid "Buscar en las preguntas frecuentes"
+msgstr "Cerio mi govaded laer"
+
+msgid "Ninguna pregunta coincide con lo que buscas."
+msgstr "Ú-govad nîdh i chirel."
+
+msgid "¿No encuentras lo que buscabas? Esta web es un proyecto de fin de grado, así que lo más probable es que eso todavía no exista."
+msgstr "Ú-chiril i nad i gerol? I bar hen gwaith-teitha o thîr, sui i nad hen ú-ennas nauva."
+
+msgid "Ir al inicio"
+msgstr "Na i Var"
+
+msgid "Hola,"
+msgstr "Mae govannen,"
+
+msgid "Ir a tu perfil (cuenta: %(cuenta)s)"
+msgstr "Na i gened lîn (eneth: %(cuenta)s)"
+
+msgid "Cambiar a modo diurno"
+msgstr "Presto na Aur"
+
+msgid "Ayuda: cómo funciona la web"
+msgstr "Nathad: sui i bar gwaith"
+
+msgid "Cerrar sesión"
+msgstr "Gwanno"
+
+msgid "Inicio"
+msgstr "Bar"
+
+msgid "Jugar"
+msgstr "Telio"
+
+msgid "Capítulos"
+msgstr "Rain"
+
+msgid "Biblioteca"
+msgstr "Parmathar"
+
+msgid "Inventario"
+msgstr "Sam"
+
+msgid "Perfil"
+msgstr "Cened"
+
+msgid "Tienda"
+msgstr "Bachad"
+
+msgid "Créditos"
+msgstr "Hannad"
+
+msgid "Hemos tocado tu capítulo"
+msgstr "Prestanem i ran lîn"
+
+msgid "Hemos cambiado el capítulo que tenías a medias. El punto por el que ibas dentro de ese capítulo ya no encaja con la versión nueva, así que tendrás que empezarlo otra vez."
+msgstr "Prestanem i ran i sevel ned enedh. I sad i ristel ú-aníra i ran vinui, sui ceril dant hi ab-gerth."
+
+msgid "<b>No pierdes nada más.</b> Los capítulos que ya tenías terminados, tus objetos y tu biblioteca siguen igual, y tus PA tampoco se han tocado."
+msgstr "<b>Ú-gedhil dim ben.</b> I rain i drannel, i nadath lîn a i barmathar lîn dar, ar i PA lîn ú-bresto."
+
+msgid "por las molestias, ya en tu cuenta"
+msgstr "an i naeth, sí ned i eneth lîn"
+
+msgid "Entendido"
+msgstr "Henion"
+
+msgid "Hay novedades en un capítulo"
+msgstr "Ennas nad vinui ned ran"
+
+msgid "Hemos cambiado un capítulo que tú ya tenías terminado, así que hay cosas que no has llegado a ver."
+msgstr "Prestanem ran i drannel, sui ennas nadath i ú-genel."
+
+msgid "<b>Tu partida no se ha tocado.</b> Puedes seguir adelante como si nada: esto es sólo para que lo sepas."
+msgstr "<b>I dagnath lîn ú-bresto.</b> Ceril aphado sui si: hen erui an istad lîn."
+
+msgid "Si decides rejugarlo, te damos <b>+500 PA</b> por las molestias."
+msgstr "Ir ceril dant hi, anam le <b>+500 PA</b> an i naeth."
+
+msgid "Ver capítulos"
+msgstr "Tiro i rain"
+
+msgid "Ahora no"
+msgstr "Ú-sí"
+
+msgid "Capítulo"
+msgstr "Ran"
+
+msgid "Tu partida guardada era de una versión anterior."
+msgstr "I dagnath lîn o lû iaur."
+
+msgid "Cambiar a modo nocturno"
+msgstr "Presto na Dû"
+
+msgid "Sin descubrir"
+msgstr "Ú-chirn"
+
+msgid "%(n)s de %(total)s descubierto"
+msgstr "%(n)s o %(total)s hirnen"
+
+msgid "%(n)s de %(total)s descubiertos"
+msgstr "%(n)s o %(total)s hirnin"
+
+msgid "Pulsa un documento para ver lo que dice."
+msgstr "Nedho teithant an chenio i dhaer."
+
+msgid "Capítulo %(numero)s: %(titulo)s"
+msgstr "Ran %(numero)s: %(titulo)s"
+
+msgid "Love-o-metro de %(nombre)s"
+msgstr "Love-o-metro o %(nombre)s"
+
+msgid "%(puntos)s puntos con %(nombre)s"
+msgstr "%(puntos)s pent ah %(nombre)s"
+
+msgid "love-o-metro: %(porcentaje)s%%"
+msgstr "love-o-metro: %(porcentaje)s%%"
+
+msgid "Seguir jugando"
+msgstr "Aphado telio"
+
+msgid "<b>Tienes una relectura a medias</b> del capítulo %(numero)s: %(titulo)s."
+msgstr "<b>Sevil ad-lend ned enedh</b> e-ran %(numero)s: %(titulo)s."
+
+msgid "No cuenta para tu partida. Puedes seguirla cuando quieras o tirarla y no pasa nada."
+msgstr "Ú-nedia an i dagnath lîn. Ceril aphado ir aníral, egor hedi; ú-naeth."
+
+msgid "Continuar relectura"
+msgstr "Aphado i ad-lend"
+
+msgid "En pausa mientras repites otro capítulo"
+msgstr "Dartha ir ceril dant ran arall"
+
+msgid "Vas a descartar la relectura del capítulo %(numero)s. Tu partida no se toca. ¿Seguro?"
+msgstr "Hedil i ad-lend e-ran %(numero)s. I dagnath lîn ú-bresto. Sui aníral?"
+
+msgid "Descartar"
+msgstr "Hedo"
+
+msgid "Capítulo %(numero)s"
+msgstr "Ran %(numero)s"
+
+msgid "Releer capítulo (Sin PAs)"
+msgstr "Ad-lend i ran (ú-PA)"
+
+msgid "Todavía no hay capítulos publicados."
+msgstr "Ú-ennas rain teithannen."
+
+msgid "Ya tienes una relectura a medias del capítulo"
+msgstr "Sevil ad-lend ned enedh e-ran"
+
+msgid "Empezar otra la sustituye y se pierde por dónde ibas en ella. Tu partida no se toca."
+msgstr "Ad-lend vinui heria, ar gedhil i sad lîn. I dagnath lîn ú-bresto."
+
+msgid "¿Quieres continuar?"
+msgstr "Aníral aphado?"
+
+msgid "Vas a repetir este capítulo."
+msgstr "Ceril dant i ran hen."
+
+msgid "Tu partida guardada actual se sustituirá por la nueva. Los capítulos que ya has terminado seguirán marcados como completados."
+msgstr "I dagnath lîn heria nedh i vinui. I rain i drannel dar tegilbor sui trann."
+
+msgid "Las fichas de la biblioteca que descubriste en este capítulo y en los siguientes se volverán a tapar hasta que pases otra vez por ellas, y el inventario volverá a como lo tenías al empezar este capítulo."
+msgstr "I lend e-barmathar i hirnel ned i ran hen a ned i rain aphado nathar ad, tenn i bedil ad ennas; ar i sam lîn nadatha sui ned i govaded e-ran hen."
+
+msgid "Sobre este proyecto"
+msgstr "Bo i gwaith hen"
+
+msgid "Mi nombre es Cinta Manrique del Pino, y esta página web es mi proyecto final del curso de Python, de la escuela Tokio School. En este apartado quiero aprovechar para señalar qué partes he hecho yo, en qué web me he inspirado, y de dónde he sacado el arte de la web."
+msgstr "Eneth nîn Cinta Manrique del Pino, ar i bar hen i gwaith-meth nîn ned i ngolu Python e-Tokio School. Sí anírannen tegi i rann i cerin, i vair i genin, a i doltho i gelair e-bar."
+
+msgid "Diseño y programación"
+msgstr "Cened a tegilbor"
+
+msgid "<b>Diseño de la página web:</b> está inspirada en Eldarya y Corazón de Melón, ambas pertenecientes a la compañía francesa Beemoov. Respecto al apartado de la programación, decir que la he hecho valiéndome de Python y HTML, usando como apoyo la técnica del vibe coding con Claude Code: Open."
+msgstr "<b>Cened e-bar:</b> cenin Eldarya a Corazón de Melón, tâd o i maeth Beemoov o Pharad. An i tegilbor, cerin hi ah Python a HTML, ah i ngolu vibe coding ah Claude Code: Open."
+
+msgid "Captura de la web de Eldarya"
+msgstr "Emmen e-bar Eldarya"
+
+msgid "Captura de la web de Corazón de Melón"
+msgstr "Emmen e-bar Corazón de Melón"
+
+msgid "Corazón de Melón"
+msgstr "Corazón de Melón"
+
+msgid "Arte del videojuego"
+msgstr "Celair e-dagnath"
+
+msgid "El videojuego otome incorporado en la web es de invención mía, tanto la historia como el diseño de los personajes. Sin embargo, los fondos son de diversos artistas que os dejo aquí abajo:"
+msgstr "I dagnath otome ned i bar hen nîn: i narn a i cened i chîn. Ach i nadath ned i vedhen o lain gelairion, i deithon dad sí:"
+
+msgid "Artistas"
+msgstr "Celairion"
+
+msgid "Arte generado con IA"
+msgstr "Celair ceriedig ah IA"
+
+msgid "Banda sonora"
+msgstr "Linnath e-dagnath"
+
+msgid "En cuanto a la banda sonora del mismo, he usado las piezas compuestas por estos artistas:"
+msgstr "An i linnath, linnen i glîr o i lindir hîn:"
+
+msgid "de %(autor)s"
+msgstr "o %(autor)s"
+
+msgid "Juego"
+msgstr "Tagnath"
+
+msgid "Relectura - Capítulo %(numero)s"
+msgstr "Ad-lend - Ran %(numero)s"
+
+msgid "Tu aventura"
+msgstr "I lend lîn"
+
+msgid "Te has quedado sin PA"
+msgstr "Ú-sevil PA"
+
+msgid "No puedes avanzar más en la historia por hoy. Vuelve a conectarte mañana y recibirás tus Puntos de Acción del día."
+msgstr "Ú-ardh aphado ned i narn hî aur. Tolo ad thoron, ar mabathal i Pant Cardh lîn."
+
+msgid "No se ha podido cargar tu partida."
+msgstr "Ú-ardh toltho i dagnath lîn."
+
+msgid "No se ha podido guardar tu progreso. Reintentando..."
+msgstr "Ú-ardh beria i lend lîn. Ad-ceriol..."
+
+msgid "No se ha podido cargar tu partida. Recarga la página."
+msgstr "Ú-ardh toltho i dagnath lîn. Ad-toltho i lam."
+
+msgid "No se ha podido restaurar tu partida."
+msgstr "Ú-ardh ad-ceri i dagnath lîn."
+
+msgid "No se ha podido cargar el juego. Recarga la página."
+msgstr "Ú-ardh toltho i dagnath. Ad-toltho i lam."
+
+msgid "<b>Repetición libre</b> — estás releyendo el capítulo %(numero)s. Nada de lo que hagas aquí afecta a tu partida: ni el progreso, ni los objetos, ni lo descubierto. <b>Y no gasta PA</b>, porque ya lo pagaste al jugarlo."
+msgstr "<b>Ad-lend lain</b> — ad-gendil i ran %(numero)s. Ú-nad i gerich sí presta i dagnath lîn: ú-i lend, ú-i nadath, ú-i nad hirnen. <b>Ar ú-annant PA</b>, an annel hi ir hi delil."
+
+msgid "Volver a mi partida"
+msgstr "Ad na i dagnath nîn"
+
+msgid "Cargando tu partida..."
+msgstr "Tolthol i dagnath lîn..."
+
+msgid "Ajustes de sonido"
+msgstr "Lammas lamm"
+
+msgid "Ajustes"
+msgstr "Lammas"
+
+msgid "Música"
+msgstr "Lind"
+
+msgid "Silenciar la música"
+msgstr "Thinno i lind"
+
+msgid "Disponible cuando cargue el juego."
+msgstr "Cuil ir i dagnath tolthannen."
+
+msgid "Tu progreso se guarda solo y va ligado a tu cuenta: puedes cerrar la pestaña y seguir desde otro ordenador donde lo dejaste."
+msgstr "I lend lîn beria erui ar nestar na i eneth lîn: ceril hollo a gerio ned hen na adan dant."
+
+msgid "a las"
+msgstr "na"
+
+msgid "Partida recuperada: continúas donde lo dejaste."
+msgstr "Tagnath ad-cerin: aphadol ned i sad i dhartholl."
+
+msgid "Partida nueva: tu progreso se guardará solo."
+msgstr "Tagnath vinui: i lend lîn beriatha erui."
+
+msgid "Guardando progreso..."
+msgstr "Beriol i lend..."
+
+msgid "Progreso guardado en tu cuenta"
+msgstr "I lend beriannen ned i eneth lîn"
+
+msgid "Has entrado con otra cuenta en este navegador: recarga la página para jugar con la cuenta actual."
+msgstr "Minnol ah eneth arall ned i cenedril hen: ad-toltho i lam an telio ah i eneth sí."
+
+msgid "Tu sesión ha caducado: vuelve a iniciar sesión para guardar."
+msgstr "I lû lîn methant: minno ad an beria."
+
+msgid "Problema al guardar tu progreso."
+msgstr "Naeth ir beria i lend lîn."
+
+msgid "Activar la música"
+msgstr "Edro i lind"
+
+msgid "No se pudieron cargar los ajustes de sonido."
+msgstr "Ú-ardh toltho i lammas lamm."
+
+msgid "En tu mochila"
+msgstr "Ned i sam lîn"
+
+msgid "Ya utilizados"
+msgstr "Ammaethannen"
+
+msgid "Todos"
+msgstr "Pân"
+
+msgid "Usado el %(fecha)s"
+msgstr "Ammaethannen ned %(fecha)s"
+
+msgid "Pulsa un objeto para ver de dónde salió y qué es."
+msgstr "Nedho nad an chenio ias tôl a man hen."
+
+msgid "Tu inventario está vacío."
+msgstr "I sam lîn lost."
+
+msgid "Los objetos que encuentres o que te den por el camino aparecerán aquí."
+msgstr "I nadath i hirnel egor i anar le ned i râd tirnathar sí."
+
+msgid "No llevas ningún objeto encima ahora mismo."
+msgstr "Ú-golel nad sí."
+
+msgid "Todavía no has gastado ningún objeto."
+msgstr "Ú-ammaethel nad."
+
+msgid "No tienes ningún objeto."
+msgstr "Ú-sevil nad."
+
+msgid "Iniciar sesión"
+msgstr "Minno"
+
+msgid "Crear una cuenta"
+msgstr "Cerio eneth"
+
+msgid "Entrar al juego"
+msgstr "Minno na i dagnath"
+
+msgid "Tu perfil"
+msgstr "I gened lîn"
+
+msgid "Foto de perfil de %(nombre)s"
+msgstr "Emmen o %(nombre)s"
+
+msgid "Cambiar la foto"
+msgstr "Presto i emmen"
+
+msgid "Quitar la foto"
+msgstr "Hedo i emmen"
+
+msgid "JPG, PNG, WEBP o GIF, hasta 5 MB."
+msgstr "JPG, PNG, WEBP egor GIF, tenn 5 MB."
+
+msgid "Pulsa para cambiar tu nombre"
+msgstr "Nedho an presto i eneth lîn"
+
+msgid "Guardar"
+msgstr "Beria"
+
+msgid "Cuenta: %(cuenta)s"
+msgstr "Eneth: %(cuenta)s"
+
+msgid "Pulsa para poner tu cumpleaños"
+msgstr "Nedho an teitho i aur onnad lîn"
+
+msgid "Cumpleaños: %(fecha)s"
+msgstr "Aur onnad: %(fecha)s"
+
+msgid "Pon tu cumpleaños"
+msgstr "Teitho i aur onnad lîn"
+
+msgid "Redes sociales"
+msgstr "Gwaith in-ngwaith"
+
+msgid "Quitar esta red"
+msgstr "Hedo i gwaith hen"
+
+msgid "Aún no has añadido redes sociales."
+msgstr "Ú-nabel gwaith in-ngwaith."
+
+msgid "Añadir"
+msgstr "Napo"
+
+msgid "Cancelar"
+msgstr "Avo"
+
+msgid "Añadir una red social"
+msgstr "Napo gwaith"
+
+msgid "Hasta %(n)s redes."
+msgstr "Tenn %(n)s gwaith."
+
+msgid "Biografía corta"
+msgstr "Narn dithen"
+
+msgid "Pulsa para escribir tu biografía"
+msgstr "Nedho an teitho i narn lîn"
+
+msgid "Pulsa aquí para contar algo sobre ti."
+msgstr "Nedho sí an pedo nad bo le."
+
+msgid "Pulsa para cambiar el nombre de la lista"
+msgstr "Nedho an presto i eneth e-linnath"
+
+msgid "Que la lista suene por toda la web (menos en el juego)"
+msgstr "Glîr ned i var pân (ú-ned i dagnath)"
+
+msgid "Que suene de fondo"
+msgstr "Glîr nu i lamm"
+
+msgid "<b>Consejo:</b> mejor canciones de SoundCloud. Las de YouTube rara vez dejan que se oigan fuera de su web."
+msgstr "<b>Gûr:</b> glîr o SoundCloud maer. I glîr o YouTube ú-ganna linnad ui i var dîn."
+
+msgid "No se puede oír desde esta web"
+msgstr "Ú-lastar o i bar hen"
+
+msgid "Escuchar"
+msgstr "Lasto"
+
+msgid "Escuchar %(titulo)s"
+msgstr "Lasto %(titulo)s"
+
+msgid "Abrir el enlace (%(origen)s)"
+msgstr "Edro i dîn (%(origen)s)"
+
+msgid "Abrir el enlace"
+msgstr "Edro i dîn"
+
+msgid "Cambiar el título o el enlace"
+msgstr "Presto i eneth egor i dîn"
+
+msgid "Editar %(titulo)s"
+msgstr "Presto %(titulo)s"
+
+msgid "Quitar de la lista"
+msgstr "Hedo o i linnath"
+
+msgid "Quitar %(titulo)s"
+msgstr "Hedo %(titulo)s"
+
+msgid "Título (opcional)"
+msgstr "Eneth (ú-baur)"
+
+msgid "Enlace de la canción"
+msgstr "Dîn e-glîr"
+
+msgid "Todavía no hay canciones. Añade un enlace de YouTube, de SoundCloud o de un audio con el «+»."
+msgstr "Ú-ennas glîr. Napo dîn o YouTube, o SoundCloud egor o lamm ah i «+»."
+
+msgid "Añadir canción"
+msgstr "Napo glîr"
+
+msgid "Añadir una canción"
+msgstr "Napo glîr vinui"
+
+msgid "Hasta %(n)s canciones: de YouTube, de SoundCloud o enlaces de audio (.mp3, .ogg…)."
+msgstr "Tenn %(n)s glîr: o YouTube, o SoundCloud egor dîn lammen (.mp3, .ogg…)."
+
+msgid "¿Quitar tu foto de perfil?"
+msgstr "Hedo i emmen lîn?"
+
+msgid "Capítulo anterior"
+msgstr "I ran ah-dant"
+
+msgid "Capítulo siguiente"
+msgstr "I ran aphado"
+
+msgid "Sigue tu historia donde la dejaste"
+msgstr "Aphado i narn lîn ias i dharthel"
+
+msgid "Elige por dónde quieres jugar"
+msgstr "Cilo ias aníral telio"
+
+msgid "Lugares, personajes y archivos que has descubierto"
+msgstr "Sedhir, nîdh a teithaint i hirnel"
+
+msgid "Tu nombre y tu signo"
+msgstr "I eneth lîn a i gil lîn"
+
+msgid "Lo que llevas encima"
+msgstr "I nad i golel"
+
+msgid "Paquetes de PA (maqueta)"
+msgstr "Nedhir PA (emmen)"
+
+msgid "Quién ha hecho La Botica"
+msgstr "Man cerinc La Botica"
+
+msgid "Registrarse"
+msgstr "Teitho eneth"
+
+msgid "Esta tienda es una maqueta"
+msgstr "I bachad hen emmen"
+
+msgid "No se puede comprar nada: no hay pasarela de pago ni forma de que estos paquetes sumen PA a tu cuenta. Está aquí para enseñar cómo quedaría la sección. Los PA se siguen consiguiendo gratis, con el regalo de cada día."
+msgstr "Ú-ardh bachad dim: ú-ennas annad, ar i nedhir ú-nathar PA na i eneth lîn. Sí an tegi sui i rann nauva. I PA aphadar ú-annad, ah i ant o ilaurui."
+
+msgid "El más<br>popular"
+msgstr "Mael<br>meleth"
+
+msgid "Mejor<br>precio"
+msgstr "Annad<br>maer"
+
+msgid "Comprar %(pa)s PA por %(precio)s euros"
+msgstr "Bachad %(pa)s PA an %(precio)s euro"
+
+msgid "Todavía no hay paquetes a la venta."
+msgstr "Ú-ennas nedhir an bachad."
+
+msgid "Resumen de tu compra"
+msgstr "Narn e-vachad lîn"
+
+msgid "Paquete"
+msgstr "Nedhir"
+
+msgid "Recibirías"
+msgstr "Mabathal"
+
+msgid "Total"
+msgstr "Pân"
+
+msgid "La pasarela de pago no está disponible en esta versión del proyecto. Ningún importe se va a cobrar y no se añadirá ningún PA a tu cuenta."
+msgstr "I annad ú-gar ned i lû hen e-gwaith. Ú-annathal dim, ar ú-napathar PA na i eneth lîn."
+
+msgid "Pagar (no disponible)"
+msgstr "Anno (ú-gar)"
+
+msgid "Volver a la tienda"
+msgstr "Ad na i bachad"
+
+msgid "Los PA (Puntos de Acción)"
+msgstr "I PA (Pant Cardh)"
+
+msgid "Jugar y guardar"
+msgstr "Telio a beria"
+
+msgid "Releer capítulos (sin que cuente)"
+msgstr "Ad-lend i rain (ú-nedia)"
+
+msgid "Biblioteca e inventario"
+msgstr "Parmathar a sam"
+
+msgid "Modo diurno y nocturno"
+msgstr "Aur a dû"
+
+msgid "Idioma"
+msgstr "Lam"
+
+msgid "Si algo no va bien"
+msgstr "Ir nad ú-maer"
+
+msgid "¿Qué son los PA?"
+msgstr "Man i PA?"
+
+msgid ""
+"Son la energía con la que avanzas en la historia. Cada paso que das en el juego cuesta 1 PA, así que marcan cuánto puedes jugar de una sentada.\n"
+"\n"
+"Los tienes siempre a la vista en el contador de PA: en Inicio, arriba a la derecha; en la pantalla de Jugar, en la misma línea que el aviso de guardado; y en las demás secciones, justo debajo del menú."
+msgstr ""
+"Hen i dûr i aphadal ned i narn. Ilphen pad ned i dagnath annant 1 PA, sui tegir i ardh i delil ned lû erui.\n"
+"\n"
+"Cenil hen ilaurui ned i nediad PA: ned i Var, orthor dafn; ned i Delio, ned i dîn e-veriad; a ned i rain arall, nu i nediad e-thîr."
+
+msgid "¿Cómo consigo PA?"
+msgstr "Sui mabon PA?"
+
+msgid ""
+"Gratis, cada día. A la izquierda del contador de PA aparece un paquete de regalo: púlsalo y se te ingresan 1000 PA de golpe.\n"
+"\n"
+"Sólo hay un regalo por día: después de recogerlo desaparece hasta el día siguiente. Si no lo pulsas, te sigue esperando. Y lo que no gastes no se pierde, se suma a lo del día siguiente."
+msgstr ""
+"Ú-annad, ilaurui. Ned forn i nediad PA thîr ant: nedho hi ar 1000 PA nathar na le.\n"
+"\n"
+"Erui ant ned aur: ir hi mabel, gwanna tenn i aur aphado. Ir ú-nedhol, darthatha le. Ar i nad i ú-annel ú-gedhatha: nathatha na i aur aphado."
+
+msgid "¿Qué me gasta PA exactamente?"
+msgstr "Man annant PA?"
+
+msgid ""
+"Dos cosas, y las dos son decisiones tuyas: pasar de una línea de diálogo a la siguiente, y elegir una respuesta cuando el juego te pregunta. Cada una cuesta 1 PA.\n"
+"\n"
+"No cuesta nada abrir un capítulo, ni hacer clic en el escenario, ni los clics que se te escapen mientras piensas una respuesta. Sólo pagas por avanzar.\n"
+"\n"
+"Y releer un capítulo terminado tampoco cuesta: ya lo pagaste la primera vez."
+msgstr ""
+"Tâd nad, a tâd i gil lîn: aphado o dîn e-bedo na i aphado, a cilo i dhangen ir i dagnath le ninna. Ilphen annant 1 PA.\n"
+"\n"
+"Ú-annant dim edro ran, egor nedho i nadath, egor i nedhad i dhanna ir nauthol. Annal erui an aphado.\n"
+"\n"
+"Ar ad-lend ran drann ú-annant: annel hi i lû minui."
+
+msgid "¿Qué pasa si me quedo sin PA?"
+msgstr "Man ir ú-sevin PA?"
+
+msgid ""
+"El juego deja de responder y aparece un aviso explicándolo. No pierdes nada: tu partida queda guardada donde estabas.\n"
+"\n"
+"Vuelve mañana y recoge el regalo de PA del día, junto al contador."
+msgstr ""
+"I dagnath dartha ar thîr nedh i gened. Ú-gedhil dim: i dagnath lîn beriannen ias i aníel.\n"
+"\n"
+"Tolo ad thoron ar mabo i ant PA e-aur, ab i nediad."
+
+msgid "¿Por qué me han aparecido 500 PA de golpe?"
+msgstr "Man i 500 PA i dolant?"
+
+msgid ""
+"Es una compensación. Cuando cambiamos un capítulo que tenías a medias, tu punto de guardado dentro de ese capítulo deja de servir y tienes que empezarlo otra vez. No es culpa tuya, así que te abonamos 500 PA por las molestias.\n"
+"\n"
+"Sólo pasa con el capítulo en el que te quedaste: lo que ya tengas terminado, tus objetos y tu biblioteca no se tocan.\n"
+"\n"
+"Se paga una sola vez por cada capítulo que te hayamos estropeado, así que recargar la página no suma más."
+msgstr ""
+"Hen ad-annad. Ir prestam ran i sevel ned enedh, i sad e-veriad ned i ran ú-gar, ar ceril dant hi ab-gerth. Ú-ceredir lîn, sui anam le 500 PA an i naeth.\n"
+"\n"
+"Erui ned i ran i dharthel: i nad drann, i nadath lîn a i barmathar lîn ú-brestar.\n"
+"\n"
+"Annar erui lû ned ilphen ran i harnam, sui ad-toltho i lam ú-napatha."
+
+msgid "¿Puedo comprar PA?"
+msgstr "Ceril bachad PA?"
+
+msgid ""
+"No. La Tienda existe, pero es una maqueta: enseña cómo quedaría la sección y nada más, y lo avisa arriba del todo. Los paquetes, con sus frascos y su precio en euros en el botón, son de muestra: no hay forma de pagar ni de que un paquete sume PA a tu cuenta.\n"
+"\n"
+"Todos los PA de este proyecto se consiguen gratis, conectándote cada día."
+msgstr ""
+"Ú. I Vachad ennas, ach emmen: tegi sui i rann nauva, ar dim ben, ar pêd hen orthor. I nedhir, ah i ylf dîn a i annad ned i nediad, emmen erui: ú-ennas annad, ar ú-nathar PA na i eneth lîn.\n"
+"\n"
+"Ilphen PA ned i gwaith hen ú-annad, ir minnol ilaurui."
+
+msgid "¿Tengo que guardar la partida?"
+msgstr "Baur beria i dagnath?"
+
+msgid ""
+"No. Se guarda sola mientras juegas, y va ligada a tu cuenta, no al navegador. Encima del juego verás el aviso «Progreso guardado en tu cuenta» con la hora del último guardado.\n"
+"\n"
+"Eso quiere decir que puedes cerrar la pestaña, entrar desde otro ordenador y seguir exactamente donde lo dejaste."
+msgstr ""
+"Ú. Beria erui ir telil, ar nestar na i eneth lîn, ú-na i cenedril. Or i dagnath cenathal i dîn «I lend beriannen ned i eneth lîn» ah i lû e-veriad meth.\n"
+"\n"
+"Hen pêd i ceril hollo, minno o adan dant a aphado ned i sad i dharthel."
+
+msgid "¿Puedo repetir un capítulo que ya terminé?"
+msgstr "Ceril dant ran i drannel?"
+
+msgid ""
+"Sí, y de dos formas distintas. En la sección Capítulos verás dos botones en cada capítulo terminado.\n"
+"\n"
+"«Repetir capítulo» lo juega otra vez de forma oficial: la partida guardada que tengas ahora se sustituye por la nueva, porque tu cuenta tiene una sola ranura, y los capítulos siguientes se cierran hasta que lo termines. Lo que no se pierde son los capítulos que ya constan como completados: ésos siguen marcados pase lo que pase.\n"
+"\n"
+"«Releer capítulo (Sin PAs)» no toca nada de eso. Tienes la diferencia en la pregunta de abajo, y toda la explicación en la sección «Releer capítulos»."
+msgstr ""
+"E, ned tâd vain. Ned i Rain cenathal tâd nedhir ned ilphen ran drann.\n"
+"\n"
+"«Dant i ran» teli ad sui trann: i dagnath lîn sí heria nedh i vinui, an i eneth lîn sevi sad erui, ar i rain aphado hollar tenn i drannal. Ú-gedhar i rain drann: dartha sui trann.\n"
+"\n"
+"«Ad-lend i ran (ú-PA)» ú-presta dim. I baeth ned i ninnad nu, ar i narn pân ned i rann «Ad-lend i rain»."
+
+msgid "¿Qué diferencia hay entre «Repetir capítulo» y «Releer capítulo»?"
+msgstr "Man i baeth imbe «Dant i ran» a «Ad-lend i ran»?"
+
+msgid ""
+"«Repetir capítulo» lo juegas otra vez de forma oficial. Tu partida guardada actual se sustituye por la nueva, así que dejas atrás por donde ibas, y los capítulos siguientes se cierran hasta que termines éste. Los que ya tenías completados siguen marcados, eso no se pierde nunca. Las fichas de la biblioteca que descubriste en este capítulo y en los siguientes se vuelven a tapar, y reaparecen al pasar otra vez por ellas. Y el inventario vuelve a como lo tenías al empezar este capítulo.\n"
+"\n"
+"«Releer capítulo (Sin PAs)» lo vuelves a leer sin tocar nada: ni tu partida, ni por dónde vas, ni los objetos, ni lo que llevas descubierto, y no cierra ningún capítulo. Se guarda aparte, así que puedes dejarlo a medias y seguir otro día. Y no gasta PA, porque ya lo pagaste al jugarlo."
+msgstr ""
+"«Dant i ran»: teli ad sui trann. I dagnath lîn heria nedh i vinui, sui hedil i sad i ristel, ar i rain aphado hollar tenn i drannal hen. I drann dar trann; hen ú-gedhatha. I lend e-barmathar i hirnel ned i ran hen a ned i rain aphado nathar ad, ar tolar ir pedil ad. Ar i sam nadatha sui ned i govaded e-ran.\n"
+"\n"
+"«Ad-lend i ran (ú-PA)»: gendil ad ú-presto dim: ú-i dagnath lîn, ú-i sad lîn, ú-i nadath, ú-i nad hirnen, ar ú-hollar ran. Beriar ned sad arall, sui ceril dartho ned enedh a aphado aur arall. Ar ú-annant PA, an annel hi ir hi delil."
+
+msgid "Estoy repitiendo un capítulo y los siguientes se han cerrado"
+msgstr "Ceril dant ran ar i rain aphado hollannen"
+
+msgid ""
+"Es a propósito. Mientras repites un capítulo de forma oficial, los que vienen después se cierran hasta que lo termines.\n"
+"\n"
+"El motivo es que tu cuenta guarda una sola partida. Si pudieras saltar al siguiente capítulo con la repetición a medias, lo que llevaras de ella se perdería sin avisarte. Termínala y se abrirán solos.\n"
+"\n"
+"Mientras dure, esos capítulos tampoco se pueden releer: su botón desaparece hasta que vuelvan a abrirse. Y si tenías una relectura empezada en uno de ellos, no se pierde: se queda en pausa y podrás retomarla después.\n"
+"\n"
+"Si lo que querías era echar un vistazo a un capítulo sin liarte con todo esto, usa «Releer capítulo (Sin PAs)» en uno que siga abierto: ésa no cierra nada."
+msgstr ""
+"Hen ned gûr. Ir ceril dant ran sui trann, i rain aphado hollar tenn i drannal.\n"
+"\n"
+"I chûr: i eneth lîn beria dagnath erui. Ir cerel padro na i ran aphado ned enedh e-dant, i nad i sevel gedhatha ú-bedo. Drann hi ar edrathar erui.\n"
+"\n"
+"Ir hen, i rain ú-ad-lennar: i nedhir dîn gwannar tenn edrar ad. Ar ir sevel ad-lend ned ian, ú-gedhatha: dartha, ar ceril aphado hi ab.\n"
+"\n"
+"Ir anírel erui tiro ran ú-dhangen dim, aphado «Ad-lend i ran (ú-PA)» ned ran edrannen: hen ú-holl dim."
+
+msgid "Le doy a Jugar y me lleva a la lista de capítulos"
+msgstr "Nedhon Telio ar toltha nin na i rain"
+
+msgid "Es lo normal cuando no tienes nada a medias. Si terminaste el capítulo que tenías entre manos, no hay nada que continuar, así que se te lleva a elegir el siguiente en vez de dejarte en la última línea de lo que ya jugaste."
+msgstr "Hen maer ir ú-sevil nad ned enedh. Ir drannel i ran i delil, ú-ennas nad an aphado, sui le tegim na cilo i aphado, ú-le hedi ned i dîn meth."
+
+msgid "¿Qué es «Releer capítulo (Sin PAs)»?"
+msgstr "Man «Ad-lend i ran (ú-PA)»?"
+
+msgid ""
+"Una forma de volver a un capítulo que ya terminaste sin que nada de lo que hagas afecte a tu partida. Sirve para ver una respuesta que no elegiste, releer una escena o buscar algo que se te pasó.\n"
+"\n"
+"No es canon: para la historia de tu cuenta, esa lectura no ha ocurrido."
+msgstr ""
+"Râd an dant na ran drann ú-presto i dagnath lîn. Maer an cenio i dhangen i ú-chillel, ad-gendo ned, egor cerio nad i ú-genel.\n"
+"\n"
+"Ú-narn trann: an i narn e-eneth lîn, i lend hen ú-ennas."
+
+msgid "¿Qué NO cambia al releer?"
+msgstr "Man ÚBRESTA ir ad-lennal?"
+
+msgid ""
+"Nada de lo tuyo. Ni tu partida guardada, ni por qué capítulo vas, ni los capítulos que constan como completados, ni los objetos del inventario, ni las fichas de la biblioteca.\n"
+"\n"
+"Tampoco cierra ningún capítulo: los demás siguen accesibles mientras relees, al contrario que en la repetición oficial.\n"
+"\n"
+"Se guarda en un sitio aparte del de tu partida, así que no hay forma de que una cosa pise la otra."
+msgstr ""
+"Ú-nad lîn. Ú-i dagnath lîn, ú-i ran ias dartholl, ú-i rain drann, ú-i nadath e-sam, ú-i lend e-barmathar.\n"
+"\n"
+"Ú-holl ran: i rain arall edrar ir ad-lennal, ú-sui ned i dant trann.\n"
+"\n"
+"Beriar ned sad arall o i dagnath lîn, sui ú-ardh i nad erui heria i arall."
+
+msgid "¿Gasta PA?"
+msgstr "Annant PA?"
+
+msgid ""
+"No. Ese capítulo ya lo pagaste al jugarlo por primera vez, y no tiene sentido cobrarlo dos veces.\n"
+"\n"
+"De hecho puedes releer aunque te hayas quedado a cero: quedarte sin PA no te impide volver a algo que ya está pagado."
+msgstr ""
+"Ú. Annel i ran hen ir hi delil i lû minui, ar ú-maer annad tâd lû.\n"
+"\n"
+"Ceril ad-lend ir ú-sevil PA: ú-PA ú-dartha le o dant na nad annen."
+
+msgid "¿Puedo dejarla a medias y seguir otro día?"
+msgstr "Ceril dartho ned enedh a aphado aur arall?"
+
+msgid ""
+"Sí. La relectura tiene su propio guardado, así que puedes salir cuando quieras y retomarla donde la dejaste.\n"
+"\n"
+"Mientras haya una a medias, la sección Capítulos te lo avisa arriba del todo, con un botón para continuarla y otro para descartarla."
+msgstr ""
+"E. I ad-lend sevi i beriad dîn, sui ceril gwanno ir aníral a aphado ias i dharthel.\n"
+"\n"
+"Ir ennas ian ned enedh, i Rain tegi le orthor, ah nedhir an aphado a nedhir an hedo."
+
+msgid "¿Puedo tener varias relecturas abiertas?"
+msgstr "Ceril sevi lain ad-lend?"
+
+msgid ""
+"No, sólo una. Si empiezas la de otro capítulo, sustituye a la anterior y se pierde por dónde ibas en ella. La web te pregunta antes de hacerlo.\n"
+"\n"
+"Es a propósito: son un borrador, y tener varios abiertos convertiría en un rompecabezas algo que existe para ser cómodo."
+msgstr ""
+"Ú, erui ian. Ir ceriol ian an ran arall, heria i iaur, ar gedhil i sad dîn. I bar le ninna ab.\n"
+"\n"
+"Hen ned gûr: hîn teithant thîr, ar lain edrannen narthar raeg i nad i ennas an i maer lîn."
+
+msgid "¿Cómo sé que estoy releyendo y no jugando de verdad?"
+msgstr "Sui istan i ad-lennon ar ú-telin?"
+
+msgid ""
+"Por el título de la pantalla de juego: en vez de «Jugar» pone «Relectura - Capítulo X». Justo debajo tienes el aviso «Repetición libre», que te recuerda que nada de lo que hagas cuenta.\n"
+"\n"
+"Durante una relectura no aparece el aviso de «Progreso guardado», porque tu partida no se está tocando."
+msgstr ""
+"Ned i eneth e-dagnath: ú-«Telio», ach «Ad-lend - Ran X». Nu ennas i dîn «Ad-lend lain», i le ríha i ú-nedia dim.\n"
+"\n"
+"Ned ad-lend, i dîn «I lend beriannen» ú-thîr, an i dagnath lîn ú-bresto."
+
+msgid "¿Qué pasa cuando la termino?"
+msgstr "Man ir drannon hi?"
+
+msgid ""
+"Vuelves a la sección de capítulos y su guardado desaparece, para que la próxima vez empiece limpia.\n"
+"\n"
+"No se marca ningún capítulo ni se te mueve de sitio: tu partida sigue exactamente donde la dejaste."
+msgstr ""
+"Dolil na i Rain ar i beriad dîn gwanna, sui i lû aphado cerio lost.\n"
+"\n"
+"Ú-dannar ran, ar ú-le padrar: i dagnath lîn dartha ias i dharthel."
+
+msgid "¿Por qué hay dos nombres distintos?"
+msgstr "Man i dâd eneth?"
+
+msgid ""
+"Porque hacen cosas distintas. El de la cuenta es con el que inicias sesión y no cambia nunca: es tu llave.\n"
+"\n"
+"El de tu perfil es con el que te ve la web, y lo cambias cuando quieras en Perfil, pulsando sobre él. Es el que aparece en el saludo de arriba y el que usa el juego para dirigirse a ti. Si lo dejas vacío, se usa el de la cuenta.\n"
+"\n"
+"Cuando los dos no coinciden, el de la cuenta aparece en pequeño justo debajo del de tu perfil, para que no se te olvide con cuál entras."
+msgstr ""
+"An cerir nad arall. I eneth e-eneth i minnal ah hen, ar ú-bresta: hen i lanc lîn.\n"
+"\n"
+"I eneth e-gened i bar cen, ar presto hi ir aníral ned i Gened, ir nedhol hi. Hen ned i mae govannen orthor, ar i dagnath le esta ah hen. Ir hi lost, i eneth e-eneth tolthar.\n"
+"\n"
+"Ir i dâd ú-govar, i eneth e-eneth thîr dithen nu i eneth e-gened, sui ú-dhangel man minnal."
+
+msgid "¿Para qué sirve poner mi cumpleaños?"
+msgstr "Man i aur onnad?"
+
+msgid ""
+"Para calcular tu signo del zodiaco, que aparece en tu ficha. En Perfil, pulsa «Pon tu cumpleaños», elige el día en el calendario y el signo sale solo a su derecha. Se guarda con Intro o con el ✓.\n"
+"\n"
+"No se usa para nada más."
+msgstr ""
+"An gonod i gil lîn, i thîr ned i gened lîn. Ned i Gened, nedho «Teitho i aur onnad lîn», cilo i aur ned i aurlhach ar i gil thîr erui ned forn. Beria ah Enter egor ah i ✓.\n"
+"\n"
+"Ú-tolthar an nad arall."
+
+msgid "¿Qué pasa con la foto que subo?"
+msgstr "Man i emmen i dollon?"
+
+msgid ""
+"Se recorta en cuadrado por el centro y se reduce sola, así que no hace falta que la prepares antes. Admite JPG, PNG, WEBP y GIF, hasta 5 MB.\n"
+"\n"
+"Se guarda una única foto por cuenta: al subir otra sustituye a la anterior. Se cambia con el lápiz que hay junto a la foto, y se quita con la papelera. La nueva se ve al momento, sin recargar la página."
+msgstr ""
+"Hedar ned sad canad o enedh ar dithenatha erui, sui ú-baur hi ceri ab. JPG, PNG, WEBP a GIF, tenn 5 MB.\n"
+"\n"
+"Emmen erui ned eneth: ir toltho arall, heria i iaur. Presto hi ah i gath ab i emmen, ar hedo hi ah i saew. I vinui thîr sí, ú-ad-toltho i lam."
+
+msgid "¿Cómo añado mis redes sociales?"
+msgstr "Sui napon i gwaith nîn?"
+
+msgid ""
+"En Perfil, debajo de tu cumpleaños, pulsa el «+». Elige la red (YouTube, Instagram, TikTok, Twitch, X, Discord, Bluesky, Tumblr, itch.io u otra) y escribe tu usuario o el enlace. El ✓ para guardarla sólo aparece cuando has rellenado las dos cosas; si te arrepientes, cancélalo con la ×.\n"
+"\n"
+"Puedes tener hasta 5. Para quitar una, pulsa la × que tiene al lado."
+msgstr ""
+"Ned i Gened, nu i aur onnad lîn, nedho i «+». Cilo i gwaith (YouTube, Instagram, TikTok, Twitch, X, Discord, Bluesky, Tumblr, itch.io egor arall) ar teitho i eneth egor i dîn. I ✓ an beria thîr erui ir i dâd teithannen; ir aníral avo, nedho i ×.\n"
+"\n"
+"Ceril sevi tenn 5. An hedo ian, nedho i × ab hen."
+
+msgid "¿Dónde escribo algo sobre mí?"
+msgstr "Ias teithon nad bo nin?"
+
+msgid "En el recuadro de la derecha del Perfil, «Biografía corta». Pulsa sobre el texto y se abrirá la caja para escribir. Admite hasta 300 caracteres y se guarda con «Guardar» (o Ctrl+Intro); «Cancelar» o Escape la dejan como estaba."
+msgstr "Ned i sam forn e-Gened, «Narn dithen». Nedho i dîn ar edra i sam an teitho. Tenn 300 tîw, ar beria ah «Beria» (egor Ctrl+Enter); «Avo» egor Escape hedi hi sui iaur."
+
+msgid "¿Y la lista de música?"
+msgstr "Ar i linnath?"
+
+msgid "Está en el Perfil, debajo de la biografía. Tiene su propia sección en esta ayuda: «Lista de música»."
+msgstr "Ned i Gened, nu i narn. Sevi i rann dîn ned i nathad hen: «Linnath»."
+
+msgid "He cambiado mi nombre y el juego sigue con el viejo"
+msgstr "Prestin i eneth nîn ar i dagnath esta nin ah i iaur"
+
+msgid "El juego lee tu nombre al empezar cada capítulo. Sal del juego y vuelve a entrar, y ya te llamará por el nuevo."
+msgstr "I dagnath gen i eneth lîn ned i govaded ilphen ran. Gwanno o i dagnath a minno ad, ar le estatha ah i vinui."
+
+msgid "¿Qué guarda la Biblioteca?"
+msgstr "Man beria i Barmathar?"
+
+msgid ""
+"Los lugares que visitas, los personajes que conoces y los archivos que encuentras. Cada ficha se desbloquea sola en cuanto aparece en la historia: algunas al llegar al capítulo, y otras justo en el momento en que pasas por ese sitio.\n"
+"\n"
+"Los lugares y los personajes tienen cada uno su ficha, con su imagen, su descripción y el capítulo en el que aparecen."
+msgstr ""
+"I sedhir i bedil, i nîdh i chirel a i deithaint i hirnel. Ilphen lend edra erui ir thîr ned i narn: rim ir tolil na i ran, ar rim ned i lû i bedil ned i sad.\n"
+"\n"
+"I sedhir a i nîdh sevir ilphen lend dîn, ah i emmen, i narn a i ran ias thîr."
+
+msgid "¿Cómo leo un archivo?"
+msgstr "Sui gendon teithant?"
+
+msgid ""
+"En Biblioteca, entra en «Archivos». Cada sobre de la cuadrícula es un documento que has encontrado: púlsalo y su contenido aparece en el panel de la derecha.\n"
+"\n"
+"Las casillas grises con una interrogación son los que todavía no has descubierto."
+msgstr ""
+"Ned i Barmathar, minno ned «Teithaint». Ilphen sam e-thîr teithant i hirnel: nedho hi ar i dhaer thîr ned i sam forn.\n"
+"\n"
+"I sedhir mithren ah «?» i nad i ú-chirnel."
+
+msgid "¿Qué es el Love-o-metro?"
+msgstr "Man i Love-o-metro?"
+
+msgid ""
+"Es la pastilla rosa con un porcentaje que sale en la ficha de cada personaje, en Biblioteca > Personajes, a la derecha del capítulo en el que lo conociste: lo que ese personaje te aprecia según lo que vas decidiendo en el juego. Algunas respuestas le gustan y otras no, y cada una mueve la barra un 10 %.\n"
+"\n"
+"Puede quedar por debajo de cero: entonces la barra se queda vacía y el porcentaje sale en negativo. No a todo el mundo se le cae bien a la primera.\n"
+"\n"
+"Si repites un capítulo, lo que decidiste en él deja de contar hasta que vuelvas a decidirlo. Lo que elijas en una relectura no cuenta nunca."
+msgstr ""
+"Hen i dîn rhosc ah nediad ned i lend e-ilphen nîdh, ned Barmathar > Nîdh, forn i ran ias i chirel: i meleth i nîdh hen le sevi ah i nad i gilil ned i dagnath. Rim dhangen hen gell, ar rim ú, ar ilphen presta i dîn 10 %.\n"
+"\n"
+"Ceril dannad nu lost: tîr i dîn lost, ar i nediad thîr nu lost. Ú-pân le melir ned i lû minui.\n"
+"\n"
+"Ir ceril dant ran, i nad i gillel ned hi ú-nedia tenn ad-gilil. I nad i gilil ned ad-lend ú-nedia."
+
+msgid "¿Cómo sé qué respuestas le gustan a cada personaje?"
+msgstr "Sut istathon i dhangen i nîdh gell?"
+
+msgid "El juego no te lo dice: igual que en la vida real, tendrás que ir conociéndolos. Después de un capítulo, pásate por Biblioteca > Personajes y mira cómo ha cambiado su Love-o-metro."
+msgstr "I dagnath ú-le pedi: sui ned i guil, istathog hain. Ab ran, tolo na Barmathar > Nîdh ar tiro i Love-o-metro din."
+
+msgid "¿Por qué no veo lo que me falta por descubrir?"
+msgstr "Man ú-genin i nad i ú-chirnen?"
+
+msgid ""
+"Para no destriparte la historia. Enseñar los títulos de lo que todavía no ha salido sería contarte media trama por adelantado.\n"
+"\n"
+"Por eso sólo se te dice cuántas fichas te quedan, no cuáles."
+msgstr ""
+"An ú-harno i narn. Tegi i eneth o i nad i ú-dhannar narthatha i narn ab.\n"
+"\n"
+"Sui le pedim erui i nediad i lend ennas, ú-i lend."
+
+msgid "¿Cómo funciona el inventario?"
+msgstr "Sui i sam gwaith?"
+
+msgid ""
+"Tus objetos se ven en una cuadrícula de 5 × 5. Pulsa cualquiera y a la derecha verás qué es, si lo tienes o ya lo usaste, y en qué capítulo lo conseguiste.\n"
+"\n"
+"Arriba tienes tres pestañas: «En tu mochila» enseña lo que llevas encima, «Ya utilizados» lo que ya has gastado y «Todos», todo junto. La cuadrícula cambia según la pestaña que elijas."
+msgstr ""
+"I nadath lîn thîr ned thîr 5 × 5. Nedho ian, ar ned forn cenathal man, ir sevil hen egor ammaethel hen, a ned man ran mabel hen.\n"
+"\n"
+"Orthor nedhir neledh: «Ned i sam lîn» tegi i nad i golel, «Ammaethannen» i nad i ammaethel a «Pân», pân nad. I thîr presta ah i nedhir i chillel."
+
+msgid "Repito un capítulo, ¿qué pasa con mis objetos?"
+msgstr "Ceril dant ran: man i nadath nîn?"
+
+msgid ""
+"Tu inventario vuelve a como lo tenías al empezar ese capítulo: lo que conseguiste en él (o en los siguientes) desaparece hasta que lo vuelvas a conseguir, y lo que gastaste vuelve sin gastar.\n"
+"\n"
+"Nunca se duplica nada: cada objeto lo tienes una sola vez, por muchas veces que repitas el capítulo."
+msgstr ""
+"I sam lîn nadatha sui ned i govaded e-ran: i nad i mabel ned hi (egor ned i rain aphado) gwanna tenn ad-mabal hi, ar i nad i ammaethel tôl ad.\n"
+"\n"
+"Ú-dad-ceriar nad: sevil ilphen nad lû erui, ú-nedia i lû i ceril dant i ran."
+
+msgid "He perdido un objeto que tenía"
+msgstr "Gedhin nad i sevin"
+
+msgid ""
+"Recarga la página del inventario. Quien manda sobre lo que llevas es tu cuenta, no la partida guardada, así que un objeto que se pierda por un fallo vuelve solo.\n"
+"\n"
+"Lo único que no vuelve es lo que ya has gastado: eso aparece en la pestaña «Ya utilizados»."
+msgstr ""
+"Ad-toltho i lam e-sam. I eneth lîn i ortha i nad i golel, ú-i dagnath, sui nad gedhannen ah naeth tôl ad erui.\n"
+"\n"
+"Erui i nad ammaethannen ú-dôl: thîr ned i nedhir «Ammaethannen»."
+
+msgid "¿Qué es la lista de música?"
+msgstr "Man i linnath?"
+
+msgid ""
+"Una lista de canciones tuyas que puede sonar de fondo mientras navegas por la web. La montas en el Perfil, debajo de la biografía, y se escucha con el reproductor de la barra de arriba, a la izquierda.\n"
+"\n"
+"Pulsa su nombre (en negrita) para cambiárselo. Si lo dejas vacío, se llama «Mi lista de música»."
+msgstr ""
+"Linnath o glîr lîn i linna nu i lamm ir padol ned i var. Ceril hi ned i Gened, nu i narn, ar lastal hi ah i linnor ned i dîn orthor, forn.\n"
+"\n"
+"Nedho i eneth dîn (beleg) an presto hi. Ir hi lost, estar «Linnath nîn»."
+
+msgid "¿Cómo añado una canción?"
+msgstr "Sui napon glîr?"
+
+msgid ""
+"Pulsa el «+» de la lista, escribe el título si quieres y pega el enlace. Valen tres tipos:\n"
+"\n"
+"- SoundCloud (soundcloud.com/...): es lo más recomendable, casi siempre se pueden oír.\n"
+"- Un audio de cualquier web: el enlace directo al archivo (.mp3, .ogg, .wav, .m4a...) o a una emisora de radio online.\n"
+"- YouTube: se pueden poner, pero muchas no suenan (mira la pregunta de las canciones en rojo).\n"
+"\n"
+"El título es opcional: si no lo pones, se coge el de SoundCloud o YouTube, o el nombre del archivo. Caben hasta 20 canciones."
+msgstr ""
+"Nedho i «+» e-linnath, teitho i eneth ir aníral a napo i dîn. Neledh nad gwaith:\n"
+"\n"
+"- SoundCloud (soundcloud.com/...): maer pân, lastar ilaurui.\n"
+"- Lamm o bar arall: i dîn na i teithant (.mp3, .ogg, .wav, .m4a...) egor na linnor ned i ngwaith.\n"
+"- YouTube: ceril napo, ach lain ú-linnar (tiro i ninnad bo i glîr carn).\n"
+"\n"
+"I eneth ú-baur: ir ú-teithol, tolthar i eneth o SoundCloud egor YouTube, egor i eneth e-teithant. Tenn 20 glîr."
+
+msgid "¿Puedo poner canciones de Spotify o de otras webs?"
+msgstr "Ceril napo glîr o Spotify egor bair arall?"
+
+msgid ""
+"No. Spotify, Apple Music, Bandcamp y similares sólo dejan escuchar su música dentro de su propia web o aplicación: no hay forma de que suene desde aquí.\n"
+"\n"
+"Si pegas un enlace así (o el de una página cualquiera, que no es un audio), la web lo acepta, pero al probarlo lo marcará en rojo."
+msgstr ""
+"Ú. Spotify, Apple Music, Bandcamp a i arall ganna lasto i lind dîn erui ned i var dîn: ú-ennas râd an linno sí.\n"
+"\n"
+"Ir napol dîn sui hen (egor dîn na lam ú-lamm), i var hi mabatha, ach ir hi ceria, hi tannatha carn."
+
+msgid "¿Cómo cambio o quito una canción?"
+msgstr "Sui preston egor hedon glîr?"
+
+msgid ""
+"Cada canción tiene tres botones a la derecha: el de la flecha abre su enlace original, el lápiz deja cambiar el título o el enlace (se guarda con el ✓ o Intro, y la × o Escape lo dejan como estaba) y la × la quita de la lista.\n"
+"\n"
+"Si cambias el enlace, la canción se vuelve a comprobar."
+msgstr ""
+"Ilphen glîr sevi neledh nedhir ned forn: i bilin edra i dîn iaur, i gath presta i eneth egor i dîn (beria ah i ✓ egor Enter; i × egor Escape hedi hi sui iaur) ar i × hedi hi o i linnath.\n"
+"\n"
+"Ir prestal i dîn, i glîr ad-cerianner."
+
+msgid "Una canción sale en rojo, «no se puede oír desde aquí»"
+msgstr "Glîr thîr carn: «ú-lastar o sí»"
+
+msgid ""
+"Al añadir una canción, el Perfil la prueba en silencio unos segundos (mientras, pone «comprobando…»). Si no puede sonar desde esta web, se queda marcada en rojo y el reproductor se la salta.\n"
+"\n"
+"Pasa sobre todo con YouTube: muchas discográficas no dejan que sus vídeos suenen fuera de youtube.com. También con enlaces que no son un audio, o con vídeos y canciones que se han borrado.\n"
+"\n"
+"Prueba con la misma canción en SoundCloud, con otro vídeo (un videoclip o una versión con letra) o con el enlace directo al archivo de audio. Edítala con el lápiz y se volverá a comprobar."
+msgstr ""
+"Ir napol glîr, i Gened hi ceria ned thinnas lû dithen (ned i lû, thîr «ceriol…»). Ir ú-lastar o i bar hen, dartha carn ar i linnor hi pada.\n"
+"\n"
+"Hen ennas ah YouTube: lain bair lind ú-ganna i chened dîn linno ui youtube.com. Ar ah dîn ú-lamm, egor ah cened a glîr hedannen.\n"
+"\n"
+"Cerio i glîr hen ned SoundCloud, cened arall (cened lind egor ah peth) egor i dîn na i teithant lamm. Presto hi ah i gath ar ad-cerianner."
+
+msgid "¿Dónde suena la música?"
+msgstr "Ias linna i lind?"
+
+msgid ""
+"Depende del interruptor «Que suene de fondo», al lado del nombre de la lista:\n"
+"\n"
+"- Encendido: suena por toda la web, y no se corta al cambiar de página.\n"
+"- Apagado: sólo en el Perfil, cuando pulsas el ▶ de una canción. Al salir del Perfil, se para.\n"
+"\n"
+"En Jugar nunca suena, porque el juego tiene su propia música. Al salir del juego, la canción que sonaba vuelve a empezar desde el principio (o sigue en pausa, si la tenías pausada)."
+msgstr ""
+"Nedia ned i nedhir «Glîr nu i lamm», ab i eneth e-linnath:\n"
+"\n"
+"- Edrannen: linna ned i var pân, ar ú-dartha ir prestal lam.\n"
+"- Hollannen: erui ned i Gened, ir nedhol i ▶ e-glîr. Ir gwannol o i Gened, dartha.\n"
+"\n"
+"Ned Telio ú-linna, an i dagnath sevi i lind dîn. Ir gwannol o i dagnath, i glîr i linnant ad-ceria o i govaded (egor dartha, ir hi darthannel)."
+
+msgid "¿Qué hace cada botón del reproductor?"
+msgstr "Man ceri ilphen nedhir e-linnor?"
+
+msgid ""
+"De izquierda a derecha, después del nombre de la lista y de la canción:\n"
+"\n"
+"- Flechas cruzadas: orden aleatorio. En rosa, puesto. Suenan todas antes de repetir ninguna.\n"
+"- Anterior: si la canción lleva más de 3 segundos, vuelve a su principio; si no, va a la que sonó antes.\n"
+"- Reproducir / pausa.\n"
+"- Siguiente.\n"
+"- Repetir: cada vez que lo pulsas cambia entre repetir la lista (al acabar la última, vuelve a la primera), repetir la canción (sale un «1») y no repetir (apagado: al acabar la lista, se para).\n"
+"- Altavoz y barra: el volumen. El altavoz silencia y quita el silencio.\n"
+"\n"
+"El aleatorio, el repetir y el volumen se recuerdan en tu navegador, también para otro día."
+msgstr ""
+"O forn na dafn, ab i eneth e-linnath a e-glîr:\n"
+"\n"
+"- Bilin gwanath: ned ûnad. Rhosc: cuil. Pân linnar ab ian ad-linna.\n"
+"- Ah-dant: ir i glîr linnant or 3 lû, dôl na i govaded dîn; ir ú, na i glîr ah-dant.\n"
+"- Lin / Daro.\n"
+"- Aphado.\n"
+"- Ad-lin: ilphen nedhad presta imbe ad-lin i linnath (ab i meth, na i minui), ad-lin i glîr (thîr «1») a ú-ad-lin (hollannen: ab i linnath, dartha).\n"
+"- Lammor a dîn: i beleglamm. I lammor thinna a edra i lamm.\n"
+"\n"
+"I ûnad, i ad-lin a i beleglamm ríhar ned i cenedril lîn, ar an aur arall."
+
+msgid "Tengo la música de fondo encendida y no suena"
+msgstr "I lind nu i lamm edrannen ach ú-linna"
+
+msgid ""
+"Muchos navegadores no dejan que una web empiece a sonar sola sin que hayas pulsado nada. Si pasa, el botón de reproducir del reproductor se ilumina con un halo rosa: púlsalo una vez y ya seguirá sonando.\n"
+"\n"
+"Si tampoco así, mira que el volumen no esté a cero o en silencio, y que la canción no esté marcada en rojo en el Perfil."
+msgstr ""
+"Lain cenedril ú-ganna i var linno erui ab i nedhol nad. Ir hen ennas, i nedhir lin e-linnor calla ah glae rhosc: nedho hi lû erui ar linnatha.\n"
+"\n"
+"Ir ú-gar, tiro i ú-thinnannen i beleglamm egor lost, a i ú-tannannen carn i glîr ned i Gened."
+
+msgid "¿Otra persona puede ver u oír mi lista?"
+msgstr "Ceri adan arall cenio egor lasto i linnath nîn?"
+
+msgid "No. La lista es tuya y sólo suena en tu sesión: nadie más la ve ni la oye, y sólo tú puedes cambiarla."
+msgstr "Ú. I linnath lîn ar linna erui ned i lû lîn: ú-adan arall hi cen egor hi lasta, ar erui le ceril presto hi."
+
+msgid "¿Cómo cambio entre el modo diurno y el nocturno?"
+msgstr "Sui preston imbe aur a dû?"
+
+msgid ""
+"Con el botón del sol y la luna de la barra de arriba, entre tu saludo y el botón de ayuda. De noche enseña el sol (pulsa para pasar a día) y de día, la luna (pulsa para volver a noche).\n"
+"\n"
+"El modo nocturno pone los paneles en azul marino con letras claras; el diurno, en blanco con un toque lavanda y letras oscuras."
+msgstr ""
+"Ah i nedhir anor a ithil ned i dîn orthor, imbe i mae govannen lîn a i nedhir e-nathad. Ned dû thîr i anor (nedho an presto na aur) ar ned aur, i ithil (nedho an dant na dû).\n"
+"\n"
+"Dû cerir i sam luin ah tîw calen; aur, glân ah lhind lavendel a tîw morn."
+
+msgid "¿Qué partes de la web cambian?"
+msgstr "Man rann e-bar prestar?"
+
+msgid "Los paneles del Perfil, el Inventario, las secciones de la Biblioteca, la Tienda, los Créditos y esta Ayuda, y el contador de PA (blanco de día, azul de noche). La barra de arriba con el reproductor de música, el resto de la web y el propio juego se ven siempre igual."
+msgstr "I sam e-Gened, e-Sam, e-rann e-Barmathar, e-Vachad, e-Hannad a e-Nathad hen, ar i nediad PA (glân ned aur, luin ned dû). I dîn orthor ah i linnor, i var arall a i dagnath erui dar ilaurui."
+
+msgid "¿Por qué en otro ordenador me sale el otro modo?"
+msgstr "Man ned adan arall cenin i arall?"
+
+msgid "Porque el modo se recuerda en el navegador, no en tu cuenta. Cada navegador guarda su elección: cámbialo una vez en el nuevo y se quedará así."
+msgstr "An i ríhad dartha ned i cenedril, ú-ned i eneth lîn. Ilphen cenedril beria i gil dîn: presto hi lû erui ned i vinui ar dartha sui hen."
+
+msgid "¿Cómo cambio el idioma?"
+msgstr "Sui preston i lam?"
+
+msgid ""
+"Con la bandera de la barra de arriba, entre el botón del sol y la luna y el de ayuda (en el inicio de sesión y el registro, arriba a la derecha). Enseña la bandera del idioma en el que estás; púlsala y se despliegan los demás.\n"
+"\n"
+"Hay ocho: español, inglés, francés, portugués, alemán, italiano, japonés y élfico (el sindarin de Tolkien). Cada uno sale con su nombre en su propio idioma. Al elegir uno, la web se recarga ya en ese idioma, y el juego también se pone en él."
+msgstr ""
+"Ah i lhaew ned i dîn orthor, imbe i nedhir anor a ithil a i nedhir e-nathad (ned minnad a teithad eneth, orthor dafn). Thîr i lhaew e-lam lîn sí; nedho hi ar i arall thîr.\n"
+"\n"
+"Nedh tolodh: Ispaniel, Inglis, Pharad, Portugal, Doitsh, Italia, Nippon a Edhellen (i Sindarin o Tolkien). Ilphen thîr ah i eneth din ned i lam din. Ir cilil ian, i var ad-toltha ned i lam hen, ar i dagnath presta na hen."
+
+msgid "¿Por qué el élfico sale con unas letras que no entiendo?"
+msgstr "Manen i Edhellen thîr ah tîw i ú-istog?"
+
+msgid ""
+"Porque está escrito en tengwar, el alfabeto que Tolkien inventó para sus elfos: el mismo de la inscripción de la Puerta de Moria. Es un guiño, así que no hace falta entenderlo.\n"
+"\n"
+"Los números, tu nombre, los PA y los nombres de marcas se quedan en letras normales. Si te pierdes, la bandera sigue en el mismo sitio: púlsala y vuelve a tu idioma."
+msgstr ""
+"Sen teithant ned i tengwar, i tîw i echant Tolkien an i edhil: i tîw ned i chennas o Annon Moria. Hen lalaith, ar ú-boe le istad hi.\n"
+"\n"
+"I nediad, i eneth lîn, i PA a i enaith o vain dartha ned tîw firen. Ir mistal, i lhaew dartha ned i sad hen: nedho hi ar dandolo na i lam lîn."
+
+msgid "¿Se cambia también el juego?"
+msgstr "Presta i dagnath?"
+
+msgid ""
+"Sí: la historia, los menús y las respuestas del juego salen en el idioma que tengas elegido en la web. Si lo cambias con un capítulo a medias, sal del juego y vuelve a entrar para verlo en el idioma nuevo.\n"
+"\n"
+"Los nombres propios (La Botica, Celnaria, Glen, Oliver...) se quedan igual en todos los idiomas."
+msgstr ""
+"E: i narn, i thîr a i dhangen e-dagnath thîr ned i lam i chillel ned i var. Ir prestal hi ah ran ned enedh, gwanno o i dagnath a minno ad an cenio hi ned i lam vinui.\n"
+"\n"
+"I eneth (La Botica, Celnaria, Glen, Oliver...) dar sui ned pân lam."
+
+msgid "¿Por qué el élfico no está traducido del todo bien?"
+msgstr "Man ú-maer i Edhellen?"
+
+msgid "El sindarin es una lengua que inventó Tolkien, y tiene el vocabulario que él dejó escrito: no existen palabras para muchas cosas de hoy (contraseña, navegador, enlace...). La traducción al élfico es una adaptación, con palabras que lo imitan cuando no hay otras, así que tómatela como un guiño más que como una traducción exacta."
+msgstr "I Sindarin lam i ceriant Tolkien, ar sevi i beth i deithant: ú-ennas peth an lain nad o sí (peth-minnad, cenedril, dîn...). I Edhellen ned i var hen ad-ceriad, ah peth i hi nidhar ir ú-ennas arall: mabo hi sui tîn-gell, ú-sui dangen thand."
+
+msgid "¿El idioma se guarda en mi cuenta?"
+msgstr "Beria i lam ned i eneth nîn?"
+
+msgid "No, en el navegador, como el modo diurno y nocturno. Así sirve también antes de iniciar sesión. En otro ordenador tendrás que elegirlo una vez."
+msgstr "Ú, ned i cenedril, sui aur a dû. Sui gar ab i minnal. Ned adan arall ceril cilo hi lû erui."
+
+msgid "El juego no carga o se queda en negro"
+msgstr "I dagnath ú-doltha egor dartha morn"
+
+msgid "Recarga la página forzando la actualización, con Ctrl+F5. Eso obliga al navegador a descargar el juego de nuevo en vez de reutilizar lo que tuviera guardado."
+msgstr "Ad-toltho i lam ah Ctrl+F5. Hen i cenedril toltho i dagnath ad, ú-aphado i nad iaur."
+
+msgid "Veo cuadraditos en vez de letras"
+msgstr "Cenin rim ganad ned i dîw"
+
+msgid "Pasa en élfico o en japonés cuando el navegador todavía no tiene la fuente con esas letras. Recarga la página con Ctrl+F5 para que la descargue de nuevo."
+msgstr "Hen tôl ned Edhellen egor Nippon ir i ianneth ú-sevi i tîw sí. Ad-tolo i lend ah Ctrl+F5 an ad-ceril hi."
+
+msgid "El contador de PA no se mueve mientras juego"
+msgstr "I nediad PA ú-bresta ir telin"
+
+msgid ""
+"Debería bajar con cada línea que pasas. Si se queda quieto, recarga con Ctrl+F5.\n"
+"\n"
+"Tu saldo real lo lleva el servidor, así que aunque el número de la pantalla se atasque, no vas a perder ni a ganar PA por ello."
+msgstr ""
+"Dannatha ah ilphen dîn i bedil. Ir dartha, ad-toltho ah Ctrl+F5.\n"
+"\n"
+"I nediad thand ned i var beriannen, sui ir i nediad ned i emmen dartha, ú-gedhil egor ú-mabal PA ah hen."
+
+msgid "Me sale que mi partida es de otra cuenta"
+msgstr "Thîr i dagnath nîn o eneth arall"
+
+msgid ""
+"Pasa si has entrado con otra cuenta en el mismo navegador mientras tenías el juego abierto en otra pestaña. Recarga la página y seguirás con la cuenta actual.\n"
+"\n"
+"Es una protección: evita que el progreso de una cuenta acabe escrito en otra."
+msgstr ""
+"Ennas ir minnel ah eneth arall ned i cenedril hen ir i dagnath edrannen ned lam arall. Ad-toltho i lam ar aphadathal ah i eneth sí.\n"
+"\n"
+"Hen beriad: dartha i lend o eneth na eneth arall."
+
+msgid "Lugares"
+msgstr "Sedhir"
+
+msgid "lugar"
+msgstr "sad"
+
+msgid "lugares"
+msgstr "sedhir"
+
+msgid "Los sitios por los que has pasado"
+msgstr "I sedhir i bedil"
+
+msgid "No se ha descubierto aún ningún lugar. Los sitios que visites en la historia se irán guardando aquí."
+msgstr "Ú-sad hirnen. I sedhir i bedil ned i narn tirnathar sí."
+
+msgid "Personajes"
+msgstr "Nîdh"
+
+msgid "personaje"
+msgstr "nîdh"
+
+msgid "personajes"
+msgstr "nîdh"
+
+msgid "La gente que te has ido encontrando"
+msgstr "I gwaith i chirel ned i râd"
+
+msgid "No se ha descubierto aún ningún personaje. Quien vayas conociendo aparecerá en esta ficha."
+msgstr "Ú-nîdh hirnen. I gwaith i chiril thîr ned i lam hen."
+
+msgid "Archivos"
+msgstr "Teithaint"
+
+msgid "archivo"
+msgstr "teithant"
+
+msgid "archivos"
+msgstr "teithaint"
+
+msgid "Notas, cartas y documentos que has encontrado"
+msgstr "Teithaint, tîw a narn i hirnel"
+
+msgid "No se ha descubierto aún ningún archivo. Los documentos que encuentres se podrán releer desde aquí."
+msgstr "Ú-teithant hirnen. I deithaint i chiril ad-lennar o sí."
+
+msgid "Estás repitiendo un capítulo anterior. Termínalo y este volverá a abrirse."
+msgstr "Ceril dant ran iaur. Drann hi ar hen edratha ad."
+
+msgid "Próximamente"
+msgstr "Ab lû dithen"
+
+msgid "Bloqueado"
+msgstr "Hollannen"
+
+msgid "Empezar capítulo"
+msgstr "Govado i ran"
+
+msgid "Repetir capítulo"
+msgstr "Dant i ran"
+
+msgid "Todavía se está escribiendo. Vuelve otro día."
+msgstr "Teithannen nauva. Tolo aur arall."
+
+msgid "Termina el capítulo anterior para poder abrir éste."
+msgstr "Drann i ran ah-dant an edro hen."
+
+msgid "Es por donde te toca seguir."
+msgstr "Sí aphadal."
+
+msgid "Aquí lo dejaste. Puedes volver a jugarlo cuando quieras."
+msgstr "Sí dharthel. Ceril dant hi ir aníral."
+
+msgid "Ya lo terminaste. Repetirlo sustituirá tu partida guardada."
+msgstr "Drannel hi. Dant hi heriatha i dagnath lîn."
+
+msgid "Quitar la foto actual"
+msgstr "Hedo i emmen sí"
+
+msgid "Ese archivo no es una imagen que se pueda leer. Prueba con un JPG, un PNG o un WEBP."
+msgstr "I teithant hen ú-emmen i ardh gendo. Cerio ah JPG, PNG egor WEBP."
+
+msgid "Formato de imagen no admitido (%s). Usa JPG, PNG, WEBP o GIF."
+msgstr "Emmen ú-garnen (%s). Tolthol JPG, PNG, WEBP egor GIF."
+
+msgid "El nombre tiene que tener al menos dos caracteres."
+msgstr "I eneth baur sevi tâd tîw."
+
+msgid "Usa sólo letras, números, espacios, guiones o puntos."
+msgstr "Tolthol erui tîw, nediad, lost, nedhir egor pant."
+
+msgid "Esa fecha todavía no ha llegado."
+msgstr "I aur hen ú-dolant."
+
+msgid "Un nombre de usuario no lleva espacios."
+msgstr "Eneth ú-sevi lost."
+
+msgid "Eso no parece un enlace. Copia la dirección entera, empezando por https://"
+msgstr "Hen ú-dîn. Ceri i dîn pân, o https://"
+
+msgid "desconocido"
+msgstr "ú-istannen"
+
+msgid "Comprueba el año: tiene que ser de %d en adelante."
+msgstr "Tiro i ennin: baur %d egor ab."
+
+msgid "La imagen pesa demasiado (máximo %d MB)."
+msgstr "I emmen beleg (meth %d MB)."
+
+msgid "Cómo quieres que te llamemos"
+msgstr "Sui aníral i le estam"
+
+msgid "Cuéntanos algo sobre ti..."
+msgstr "Pedo ammen nad bo le..."
+
+msgid "tu_usuario"
+msgstr "eneth_lîn"
+
+msgid "Mi lista de música"
+msgstr "Linnath nîn"
+
+msgid "Capítulo %(numero)d: %(titulo)s"
+msgstr "Ran %(numero)d: %(titulo)s"
+
+msgid "Otra"
+msgstr "Arall"
+
+msgid "Se ha descartado la repetición libre."
+msgstr "I ad-lend lain hedannen."
+
+msgid "Canción quitada de tu lista."
+msgstr "I glîr hedannen o i linnath lîn."
+
+msgid "La contraseña es demasiado larga."
+msgstr "I peth-minnad and."
+
+msgid "No tienes ninguna repetición libre abierta."
+msgstr "Ú-sevil ad-lend lain edrannen."
+
+msgid "Esta partida es de otra cuenta. Recarga la página."
+msgstr "I dagnath hen o eneth arall. Ad-toltho i lam."
+
+msgid "Revisa los campos marcados en rojo."
+msgstr "Tiro i nad tannannen carn."
+
+msgid "Canción actualizada."
+msgstr "I glîr prestannen."
+
+msgid "Esa canción no está en tu lista."
+msgstr "I glîr hen ú-ned i linnath lîn."
+
+msgid "No se ha podido leer tu partida guardada."
+msgstr "Ú-ardh gendo i dagnath lîn."
+
+msgid "Tu perfil se ha guardado."
+msgstr "I gened lîn beriannen."
+
+msgid "La lista ya tiene %d canciones, que es el máximo. Quita alguna para añadir otra."
+msgstr "I linnath sevi %d glîr, i meth. Hedo ian an napo arall."
+
+msgid "Canción añadida a tu lista."
+msgstr "I glîr nabannen na i linnath lîn."
+
+msgid "Aries"
+msgstr "Aries"
+
+msgid "Fuego"
+msgstr "Naur"
+
+msgid "del 21 de marzo al 19 de abril"
+msgstr "o 21 Gwaeron na 19 Gwirith"
+
+msgid "Tauro"
+msgstr "Tauro"
+
+msgid "Tierra"
+msgstr "Ceven"
+
+msgid "del 20 de abril al 20 de mayo"
+msgstr "o 20 Gwirith na 20 Lothron"
+
+msgid "Géminis"
+msgstr "Géminis"
+
+msgid "Aire"
+msgstr "Gwilith"
+
+msgid "del 21 de mayo al 20 de junio"
+msgstr "o 21 Lothron na 20 Nórui"
+
+msgid "Cáncer"
+msgstr "Cáncer"
+
+msgid "Agua"
+msgstr "Nen"
+
+msgid "del 21 de junio al 22 de julio"
+msgstr "o 21 Nórui na 22 Cerveth"
+
+msgid "Leo"
+msgstr "Leo"
+
+msgid "del 23 de julio al 22 de agosto"
+msgstr "o 23 Cerveth na 22 Urui"
+
+msgid "Virgo"
+msgstr "Virgo"
+
+msgid "del 23 de agosto al 22 de septiembre"
+msgstr "o 23 Urui na 22 Ivanneth"
+
+msgid "Libra"
+msgstr "Libra"
+
+msgid "del 23 de septiembre al 22 de octubre"
+msgstr "o 23 Ivanneth na 22 Narbeleth"
+
+msgid "Escorpio"
+msgstr "Escorpio"
+
+msgid "del 23 de octubre al 21 de noviembre"
+msgstr "o 23 Narbeleth na 21 Hithui"
+
+msgid "Sagitario"
+msgstr "Sagitario"
+
+msgid "del 22 de noviembre al 21 de diciembre"
+msgstr "o 22 Hithui na 21 Girithron"
+
+msgid "Capricornio"
+msgstr "Capricornio"
+
+msgid "del 22 de diciembre al 19 de enero"
+msgstr "o 22 Girithron na 19 Narwain"
+
+msgid "Acuario"
+msgstr "Acuario"
+
+msgid "del 20 de enero al 18 de febrero"
+msgstr "o 20 Narwain na 18 Nínui"
+
+msgid "Piscis"
+msgstr "Piscis"
+
+msgid "del 19 de febrero al 20 de marzo"
+msgstr "o 19 Nínui na 20 Gwaeron"
+

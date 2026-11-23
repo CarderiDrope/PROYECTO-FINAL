@@ -1,6 +1,7 @@
 {% extends 'juego_app/base.html' %}
+{% load i18n %}
 
-{% block title %}Biblioteca - La Botica{% endblock %}
+{% block title %}{% translate 'Biblioteca' %} - La Botica{% endblock %}
 
 {% load static %}
 {% block fondo_pagina %}
@@ -20,7 +21,7 @@
 
 {% block content %}
 
-    <h2 class="titulo-pagina">Biblioteca</h2>
+    <h2 class="titulo-pagina">{% translate 'Biblioteca' %}</h2>
     {# Aquí iba un texto de introducción: se quitó y se deja su hueco. #}
     <div class="respiro" aria-hidden="true"></div>
 
@@ -40,10 +41,11 @@
 
                 <span class="apartado-contador">
                     {% if apartado.vacia %}
-                        Sin descubrir
+                        {% translate 'Sin descubrir' %}
+                    {% elif apartado.descubiertas == 1 %}
+                        {% blocktranslate trimmed with n=apartado.descubiertas total=apartado.total %}{{ n }} de {{ total }} descubierto{% endblocktranslate %}
                     {% else %}
-                        {{ apartado.descubiertas }} de {{ apartado.total }}
-                        descubierto{{ apartado.descubiertas|pluralize:"s" }}
+                        {% blocktranslate trimmed with n=apartado.descubiertas total=apartado.total %}{{ n }} de {{ total }} descubiertos{% endblocktranslate %}
                     {% endif %}
                 </span>
 

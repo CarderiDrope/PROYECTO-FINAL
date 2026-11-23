@@ -43,6 +43,9 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    # El idioma de la web: el que se haya elegido con las banderas, o el
+    # español. Ver juego_app/idiomas.py.
+    'juego_app.idiomas.IdiomaElegidoMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -69,6 +72,8 @@ TEMPLATES = [
                 'juego_app.context_processors.perfil_jugador',
                 # La lista de música del perfil, que suena por toda la web.
                 'juego_app.context_processors.musica_de_fondo',
+                # El idioma actual y los demás, para el selector de banderas.
+                'juego_app.idiomas.idiomas_para_el_selector',
                 # El cartel que avisa de que se ha tenido que rehacer
                 # un capítulo y de los PA de compensación. Va aquí
                 # para que pueda salir en cualquier página.
@@ -139,7 +144,34 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
-LANGUAGE_CODE = 'es-es'
+# El español es el idioma de la web; el resto se elige con el selector de
+# banderas de arriba a la derecha (ver juego_app/idiomas.py).
+LANGUAGE_CODE = 'es'
+
+LANGUAGES = [
+    ('es', 'Español'),
+    ('en', 'English'),
+    ('fr', 'Français'),
+    ('pt', 'Português'),
+    ('de', 'Deutsch'),
+    ('it', 'Italiano'),
+    ('ja', '日本語'),
+    # Sindarin, el élfico de Tolkien. "sjn" es su código ISO 639-3; Django
+    # no lo trae, así que se le presenta en juego_app/idiomas.py.
+    ('sjn', 'Edhellen'),
+]
+
+LOCALE_PATHS = [BASE_DIR / 'juego_app' / 'locale']
+
+# La fuente del élfico (tengwar) se sirve como woff2: el servidor de desarrollo
+# no conoce ese tipo y la mandaría como binario genérico.
+import mimetypes  # noqa: E402
+mimetypes.add_type('font/woff2', '.woff2')
+
+# El idioma elegido se guarda en esta cookie (un año), también sin sesión:
+# así sirve en el inicio de sesión y el registro.
+LANGUAGE_COOKIE_NAME = 'idioma'
+LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
 
 TIME_ZONE = 'Europe/Madrid'
 

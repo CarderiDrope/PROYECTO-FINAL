@@ -2431,3 +2431,84 @@ class ListaDeMusicaTests(TestCase):
         self.assertEqual(r.status_code, 404)
         ajena.refresh_from_db()
         self.assertEqual(ajena.titulo, 'Suya')
+
+
+class LoveOMetroTests(TestCase):
+    """El Love-o-metro de los personajes de la biblioteca."""
+
+    def setUp(self):
+        self.ana = User.objects.create_user('ana_lom', password='clave-de-prueba')
+        self.uno = Capitulo.objects.get(numero=1)
+        self.dos = Capitulo.objects.get(numero=2)
+        CapituloCompletado.objects.create(usuario=self.ana, capitulo=self.uno)
+        PartidaUsuario.objects.create(usuario=self.ana, capitulo_actual=self.dos,
+                                      capitulo_en_curso=True)
+        self.client.force_login(self.ana)
+
+    def aprecio(self, personaje, decision, puntos, usuario_id=None):
+        return self.client.post(
+            reverse('apuntar_aprecio'),
+            data=json.dumps({'usuario_id': usuario_id or self.ana.pk, 'personaje': personaje,
+                             'decision': decision, 'puntos': puntos}),
+            content_type='application/json')
+
+    def descubrir(self, clave):
+        self.client.post(reverse('descubrir_en_biblioteca'),
+                         data=json.dumps({'usuario_id': self.ana.pk, 'clave': clave}),
+                         content_type='application/json')
+
+    def total(self, personaje):
+        from .biblioteca import love_o_metro_de
+        return love_o_metro_de(self.ana).get(personaje, 0)
+
+    def test_suma_y_resta_y_puede_quedar_negativo(self):
+        self.assertEqual(self.aprecio('cochero', 'cochero_pregunta', -5).status_code, 200)
+        self.aprecio('tio_glen', 'glen_cuarto', 5)
+        self.assertEqual(self.total('cochero'), -5)
+        self.assertEqual(self.total('tio_glen'), 5)
+        self.assertEqual(self.total('oliver'), 0)
+
+    def test_la_misma_decision_no_suma_dos_veces(self):
+        self.aprecio('tio_glen', 'glen_cuarto', 5)
+        self.aprecio('tio_glen', 'glen_cuarto', 5)
+        self.assertEqual(self.total('tio_glen'), 5)
+        # Elegir otra respuesta en la misma pregunta la cambia.
+        self.aprecio('tio_glen', 'glen_cuarto', -5)
+        self.assertEqual(self.total('tio_glen'), -5)
+
+    def test_rechaza_lo_que_no_cuadra(self):
+        self.assertEqual(self.aprecio('oliver', 'x', 1000).status_code, 400)
+        self.assertEqual(self.aprecio('oliver', 'x', '5').status_code, 400)
+        self.assertEqual(self.aprecio('Oliver Malo!', 'x', 5).status_code, 400)
+        otro = User.objects.create_user('otro_lom', password='clave-de-prueba')
+        self.assertEqual(self.aprecio('oliver', 'x', 5, usuario_id=otro.pk).status_code, 409)
+        self.assertEqual(self.total('oliver'), 0)
+
+    def test_repetir_el_capitulo_olvida_sus_decisiones(self):
+        # Decisión del capítulo 1 (estaba en el 1) y del 2 (está en el 2).
+        PartidaUsuario.objects.filter(usuario=self.ana).update(capitulo_actual=self.uno)
+        self.aprecio('cochero', 'cochero_pregunta', -5)
+        PartidaUsuario.objects.filter(usuario=self.ana).update(capitulo_actual=self.dos)
+        self.aprecio('oliver', 'oliver_disculpa', 5)
+
+        self.client.get(reverse('inicio_juego'), {'capitulo': '2'})
+
+        self.assertEqual(self.total('cochero'), -5)
+        self.assertEqual(self.total('oliver'), 0)
+
+    def test_la_ficha_del_personaje_enseña_la_barra(self):
+        self.descubrir('tio_glen')
+        self.descubrir('cochero')
+        self.aprecio('tio_glen', 'glen_cuarto', 5)
+        self.aprecio('cochero', 'cochero_pregunta', -5)
+
+        respuesta = self.client.get(reverse('biblioteca_categoria', args=['personajes']))
+
+        self.assertContains(respuesta, 'Love-o-metro', count=None)
+        self.assertContains(respuesta, 'lom-positivo')
+        self.assertContains(respuesta, 'lom-negativo')
+        self.assertContains(respuesta, 'love-o-metro: 10%')
+        self.assertContains(respuesta, 'love-o-metro: -10%')
+        # En los lugares no hay Love-o-metro.
+        lugares = self.client.get(reverse('biblioteca_categoria', args=['lugares']))
+        self.assertNotContains(lugares, 'class="love-o-metro')

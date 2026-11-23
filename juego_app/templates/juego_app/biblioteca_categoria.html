@@ -1,6 +1,7 @@
 {% extends 'juego_app/base.html' %}
+{% load i18n %}
 
-{% block title %}{{ apartado.nombre }} - Biblioteca - La Botica{% endblock %}
+{% block title %}{{ apartado.nombre }} - {% translate 'Biblioteca' %} - La Botica{% endblock %}
 
 {% load static %}
 {% block fondo_pagina %}
@@ -21,7 +22,7 @@
 {% block content %}
 
     <p class="migas">
-        <a href="{% url 'biblioteca' %}">&larr; Biblioteca</a>
+        <a href="{% url 'biblioteca' %}">&larr; {% translate 'Biblioteca' %}</a>
     </p>
 
     <h2 class="titulo-pagina">{{ apartado.nombre }}</h2>
@@ -61,7 +62,7 @@
             <aside class="archivo-ficha" id="archivo-ficha">
                 <!-- Empieza con una indicación en vez de en blanco. -->
                 <div class="archivo-ficha-vacia" id="archivo-ficha-vacia">
-                    <p>Pulsa un documento para ver lo que dice.</p>
+                    <p>{% translate 'Pulsa un documento para ver lo que dice.' %}</p>
                 </div>
                 {% for entrada in entradas %}
                     <article class="archivo-ficha-contenido" data-ficha="{{ forloop.counter }}" hidden>
@@ -74,7 +75,7 @@
                             </svg>
                         <h3 class="archivo-ficha-nombre">{{ entrada.nombre }}</h3>
                         <p class="archivo-ficha-capitulo">
-                            Capítulo {{ entrada.capitulo_numero }}: {{ entrada.capitulo_titulo }}
+                            {% blocktranslate trimmed with numero=entrada.capitulo_numero titulo=entrada.capitulo_titulo %}Capítulo {{ numero }}: {{ titulo }}{% endblocktranslate %}
                         </p>
                         <p class="archivo-ficha-descripcion">
                             {# Ya viene escapada y con las negritas puestas: ver _descripcion_en_html en biblioteca.py. #}
@@ -127,9 +128,30 @@
                             {# Ya viene escapada y con las negritas puestas: ver _descripcion_en_html en biblioteca.py. #}
                             {{ entrada.descripcion_html }}
                         </p>
-                        <span class="ficha-capitulo">
-                            Capítulo {{ entrada.capitulo_numero }}: {{ entrada.capitulo_titulo }}
-                        </span>
+                        {# Abajo: el capítulo en el que sale y, a su derecha, el Love-o-metro. #}
+                        <div class="ficha-pie">
+                            <span class="ficha-capitulo">
+                                {% blocktranslate trimmed with numero=entrada.capitulo_numero titulo=entrada.capitulo_titulo %}Capítulo {{ numero }}: {{ titulo }}{% endblocktranslate %}
+                            </span>
+                            {% if entrada.love_o_metro %}
+                                {% with lom=entrada.love_o_metro %}
+                                {% comment %}
+                                Love-o-metro: lo que este personaje aprecia a la
+                                protagonista según lo que se ha decidido en el
+                                juego, en porcentaje y con el texto dentro de la
+                                barra. Por debajo de cero, la barra vacía y el
+                                porcentaje en negativo.
+                                {% endcomment %}
+                                <div class="love-o-metro lom-{{ lom.sentido }}" role="meter"
+                                     aria-label="{% blocktranslate trimmed with nombre=entrada.nombre %}Love-o-metro de {{ nombre }}{% endblocktranslate %}"
+                                     aria-valuemin="-100" aria-valuemax="100" aria-valuenow="{{ lom.porcentaje }}"
+                                     title="{% blocktranslate trimmed with puntos=lom.puntos nombre=entrada.nombre %}{{ puntos }} puntos con {{ nombre }}{% endblocktranslate %}">
+                                    <span class="lom-relleno" style="width: {{ lom.ancho }}%;"></span>
+                                    <span class="lom-texto">{% blocktranslate trimmed with porcentaje=lom.porcentaje %}love-o-metro: {{ porcentaje }}%{% endblocktranslate %}</span>
+                                </div>
+                                {% endwith %}
+                            {% endif %}
+                        </div>
                     </div>
                 </article>
             {% endfor %}
@@ -142,7 +164,7 @@
             <span class="vacio-icono">{{ apartado.icono }}</span>
             <p class="vacio-mensaje">{{ apartado.vacio }}</p>
             <a class="boton-jugar" href="{% url 'inicio_juego' %}">
-                Seguir jugando
+                {% translate 'Seguir jugando' %}
             </a>
         </div>
     {% endif %}
@@ -229,6 +251,65 @@
             border-radius: 12px;
             font-weight: bold;
         }
+        /* --- Love-o-metro (sólo personajes) ---------------------------
+           Una pastilla gruesa: el fondo granate, el relleno rosa con
+           burbujitas y un brillo arriba, y el texto encima, en el centro. */
+        .ficha-pie {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .ficha-pie .ficha-capitulo { align-self: center; }
+        .love-o-metro {
+            position: relative;
+            flex: 0 1 230px;
+            min-width: 170px;
+            height: 20px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #4a0b26 0%, #6d1338 100%);
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.45),
+                0 0 0 1px rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+        }
+        .lom-relleno {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            border-radius: 10px;
+            background:
+                /* brillo de arriba */
+                linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0) 55%),
+                /* burbujitas */
+                radial-gradient(circle at 12px 7px, rgba(255, 255, 255, 0.35) 0 2px, transparent 2.5px),
+                radial-gradient(circle at 26px 13px, rgba(255, 255, 255, 0.25) 0 2.5px, transparent 3px),
+                radial-gradient(circle at 40px 6px, rgba(255, 255, 255, 0.22) 0 1.5px, transparent 2px),
+                linear-gradient(90deg, #ff8cc6 0%, #ff4fa7 60%, #e8288a 100%);
+            background-size: 100% 100%, 48px 20px, 48px 20px, 48px 20px, 100% 100%;
+            box-shadow: 0 0 8px rgba(255, 105, 180, 0.6);
+            transition: width 0.6s ease-out;
+        }
+        .lom-texto {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            font-size: 11.5px;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(60, 0, 25, 0.8), 0 0 4px rgba(60, 0, 25, 0.5);
+            white-space: nowrap;
+        }
+        /* Por debajo de cero: el texto en un rosa apagado, sobre la barra
+           vacía. */
+        .lom-negativo .lom-texto { color: #ffb3d4; }
+        html[data-modo="dia"] .love-o-metro {
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(106, 0, 230, 0.2);
+        }
+
         @media (max-width: 620px) {
             .ficha { flex-direction: column; }
             .ficha-imagen { flex-basis: auto; width: 100%; height: 160px; }

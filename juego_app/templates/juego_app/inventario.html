@@ -1,6 +1,7 @@
 {% extends 'juego_app/base.html' %}
+{% load i18n %}
 
-{% block title %}Inventario - La Botica{% endblock %}
+{% block title %}{% translate 'Inventario' %} - La Botica{% endblock %}
 
 {% load static %}
 {% block fondo_pagina %}
@@ -20,7 +21,7 @@
 
 {% block content %}
 
-    <h2 class="titulo-pagina">Inventario</h2>
+    <h2 class="titulo-pagina">{% translate 'Inventario' %}</h2>
 
     {% if objetos %}
 
@@ -30,15 +31,15 @@
         <div class="pestanas" role="tablist">
             <button type="button" class="pestana activa" data-filtro="sin-usar"
                     role="tab" aria-selected="true">
-                En tu mochila <span class="cuenta">{{ total_sin_usar }}</span>
+                {% translate 'En tu mochila' %} <span class="cuenta">{{ total_sin_usar }}</span>
             </button>
             <button type="button" class="pestana" data-filtro="usados"
                     role="tab" aria-selected="false">
-                Ya utilizados <span class="cuenta">{{ total_usados }}</span>
+                {% translate 'Ya utilizados' %} <span class="cuenta">{{ total_usados }}</span>
             </button>
             <button type="button" class="pestana" data-filtro="todos"
                     role="tab" aria-selected="false">
-                Todos <span class="cuenta">{{ total }}</span>
+                {% translate 'Todos' %} <span class="cuenta">{{ total }}</span>
             </button>
         </div>
 
@@ -58,8 +59,8 @@
                             data-nombre="{{ objeto.nombre }}"
                             data-icono="{{ objeto.icono }}"
                             data-descripcion="{{ objeto.descripcion }}"
-                            data-capitulo="Capítulo {{ objeto.capitulo_numero }}: {{ objeto.capitulo_titulo }}"
-                            data-estado="{% if objeto.usado %}Usado el {{ objeto.usado_en|date:"d/m/Y" }}{% else %}En tu mochila{% endif %}"
+                            data-capitulo="{% blocktranslate trimmed with numero=objeto.capitulo_numero titulo=objeto.capitulo_titulo %}Capítulo {{ numero }}: {{ titulo }}{% endblocktranslate %}"
+                            data-estado="{% if objeto.usado %}{% blocktranslate trimmed with fecha=objeto.usado_en|date:"d/m/Y" %}Usado el {{ fecha }}{% endblocktranslate %}{% else %}{% translate 'En tu mochila' %}{% endif %}"
                             title="{{ objeto.nombre }}">
                         <span class="casilla-icono">{{ objeto.icono }}</span>
                     </button>
@@ -74,7 +75,7 @@
                  vez de en blanco, para que se entienda qué hay que hacer. -->
             <aside class="ficha" id="ficha">
                 <div class="ficha-vacia" id="ficha-vacia">
-                    <p id="ficha-vacia-texto">Pulsa un objeto para ver de dónde salió y qué es.</p>
+                    <p id="ficha-vacia-texto">{% translate 'Pulsa un objeto para ver de dónde salió y qué es.' %}</p>
                 </div>
 
                 <div class="ficha-contenido" id="ficha-contenido" hidden>
@@ -93,13 +94,12 @@
              a ningún objeto. -->
         <div class="inventario-vacio">
             <span class="vacio-icono">🎒</span>
-            <p class="vacio-mensaje">Tu inventario está vacío.</p>
+            <p class="vacio-mensaje">{% translate 'Tu inventario está vacío.' %}</p>
             <p class="vacio-pie">
-                Los objetos que encuentres o que te den por el camino aparecerán
-                aquí.
+                {% blocktranslate trimmed %}Los objetos que encuentres o que te den por el camino aparecerán aquí.{% endblocktranslate %}
             </p>
             <a class="boton-jugar" href="{% url 'inicio_juego' %}">
-                Seguir jugando
+                {% translate 'Seguir jugando' %}
             </a>
         </div>
     {% endif %}
@@ -396,9 +396,9 @@
         };
 
         var MENSAJES = {
-            'sin-usar': 'No llevas ningún objeto encima ahora mismo.',
-            'usados': 'Todavía no has gastado ningún objeto.',
-            'todos': 'No tienes ningún objeto.'
+            'sin-usar': '{{ _("No llevas ningún objeto encima ahora mismo.")|escapejs }}',
+            'usados': '{{ _("Todavía no has gastado ningún objeto.")|escapejs }}',
+            'todos': '{{ _("No tienes ningún objeto.")|escapejs }}'
         };
 
         // ---------------------------------------------------------------
