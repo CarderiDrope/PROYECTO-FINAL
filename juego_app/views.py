@@ -905,7 +905,8 @@ def biblioteca(request):
     })
 
 
-# Casillas de la cuadrícula de Archivos (5 x 5).
+# Casillas de las cuadrículas de 5 x 5 (Archivos de la biblioteca e
+# inventario).
 CASILLAS_ARCHIVOS = 25
 
 
@@ -955,6 +956,10 @@ def inventario(request):
         'total_sin_usar': sin_usar,
         'total_usados': gastados,
         'total': len(rejilla),
+        # 25 casillas vacías para completar la cuadrícula de 5 x 5. Se pintan
+        # todas y el JS enseña las que falten en cada pestaña, porque cada
+        # una tiene un número distinto de objetos.
+        'huecos': range(CASILLAS_ARCHIVOS),
     })
 
 
