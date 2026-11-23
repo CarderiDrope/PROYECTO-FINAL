@@ -117,13 +117,9 @@
             list-style: none;
             font-size: 19px;
             font-weight: 800;
-            color: #ff69b4;
-            /* Outline blanco, como los rótulos rosas del resto de la web. */
-            text-shadow:
-                -1.5px -1.5px 0 #ffffff, 1.5px -1.5px 0 #ffffff,
-                -1.5px 1.5px 0 #ffffff, 1.5px 1.5px 0 #ffffff,
-                0 -1.5px 0 #ffffff, 0 1.5px 0 #ffffff,
-                -1.5px 0 0 #ffffff, 1.5px 0 0 #ffffff;
+            /* De noche, en blanco y sin outline. De día, rosa con outline
+               blanco (abajo). */
+            color: #ffffff;
         }
         .seccion-titulo::-webkit-details-marker {
             display: none;
@@ -235,7 +231,14 @@
         }
         html[data-modo="dia"] .buscador { color: #13254d; }
         html[data-modo="dia"] .buscador::placeholder { color: #6b7a99; }
-        html[data-modo="dia"] .seccion-titulo { color: #d6157a; }
+        html[data-modo="dia"] .seccion-titulo {
+            color: #d6157a;
+            text-shadow:
+                -1.5px -1.5px 0 #ffffff, 1.5px -1.5px 0 #ffffff,
+                -1.5px 1.5px 0 #ffffff, 1.5px 1.5px 0 #ffffff,
+                0 -1.5px 0 #ffffff, 0 1.5px 0 #ffffff,
+                -1.5px 0 0 #ffffff, 1.5px 0 0 #ffffff;
+        }
         html[data-modo="dia"] .seccion-cuenta {
             color: #6a00e6;
             background-color: rgba(106, 0, 230, 0.12);

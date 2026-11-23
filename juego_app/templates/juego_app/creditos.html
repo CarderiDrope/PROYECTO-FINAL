@@ -132,13 +132,9 @@
             border-bottom: 1px solid rgba(178, 60, 255, 0.45);
             font-size: 19px;
             font-weight: 800;
-            color: #ff69b4;
-            /* Outline blanco, como los rótulos rosas del resto de la web. */
-            text-shadow:
-                -1.5px -1.5px 0 #ffffff, 1.5px -1.5px 0 #ffffff,
-                -1.5px 1.5px 0 #ffffff, 1.5px 1.5px 0 #ffffff,
-                0 -1.5px 0 #ffffff, 0 1.5px 0 #ffffff,
-                -1.5px 0 0 #ffffff, 1.5px 0 0 #ffffff;
+            /* De noche, en blanco y sin outline. De día, rosa con outline
+               blanco (abajo). */
+            color: #ffffff;
         }
         .credito-panel p {
             margin: 0 0 10px 0;
@@ -228,7 +224,14 @@
             background: linear-gradient(180deg,
                 rgba(255, 255, 255, 0.97) 0%, rgba(244, 240, 253, 0.97) 100%);
         }
-        html[data-modo="dia"] .credito-titulo { color: #d6157a; }
+        html[data-modo="dia"] .credito-titulo {
+            color: #d6157a;
+            text-shadow:
+                -1.5px -1.5px 0 #ffffff, 1.5px -1.5px 0 #ffffff,
+                -1.5px 1.5px 0 #ffffff, 1.5px 1.5px 0 #ffffff,
+                0 -1.5px 0 #ffffff, 0 1.5px 0 #ffffff,
+                -1.5px 0 0 #ffffff, 1.5px 0 0 #ffffff;
+        }
         html[data-modo="dia"] .credito-panel p,
         html[data-modo="dia"] .autor { color: #13254d; }
         html[data-modo="dia"] .credito-panel b { color: #d6157a; }

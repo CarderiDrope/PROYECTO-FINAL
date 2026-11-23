@@ -231,6 +231,28 @@
         /* Sólo con PA_EDITABLE: el contador se puede pulsar. */
         .pa-caja.editable { cursor: pointer; }
         .pa-caja.editable:hover { background-color: #fde7f1; }
+        /* --- Modo nocturno (el de siempre) -------------------------------
+           La pastilla, en el azul marino de los paneles de la web y con su
+           borde lila; los colores de dentro, más claros para leerse sobre
+           el azul. El modo diurno (html[data-modo="dia"]) la deja blanca. */
+        html:not([data-modo="dia"]) .pa-caja {
+            background: linear-gradient(180deg, #0d1f4a 0%, #153b63 100%);
+            border-color: #b23cff;
+        }
+        html:not([data-modo="dia"]) .pa-saldo { color: #ffffff; }
+        html:not([data-modo="dia"]) .pa-etiqueta { color: #c9a6ff; }
+        /* El frasco es oscuro: un brillo blanco, como los de la Tienda. */
+        html:not([data-modo="dia"]) .pa-icono { filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 5px rgba(255, 255, 255, 0.45)); }
+        html:not([data-modo="dia"]) .pa-caja.agotado { border-color: #ff6b6b; }
+        html:not([data-modo="dia"]) .pa-caja.agotado .pa-saldo { color: #ff8a80; }
+        html:not([data-modo="dia"]) .pa-caja.pocos { border-color: #ffc107; }
+        html:not([data-modo="dia"]) .pa-caja.pocos .pa-saldo { color: #ffd54f; }
+        html:not([data-modo="dia"]) .pa-caja.cambiando { animation-name: destello-pa-noche; }
+        html:not([data-modo="dia"]) .pa-caja.editable:hover { background: #1d4a7a; }
+        @keyframes destello-pa-noche {
+            0%   { box-shadow: 0 0 0 4px rgba(255, 105, 180, 0.55); transform: scale(1.08); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 105, 180, 0); transform: scale(1); }
+        }
         .pa-recarga {
             text-shadow: 0 1px 3px rgba(10, 30, 70, 0.85);
             font-size: 13px;

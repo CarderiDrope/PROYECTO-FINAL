@@ -12,6 +12,22 @@ sino a la derecha de la barra del guardado, encima del juego (ver
 
 {% block content %}
 
+    <script>
+        // La lista de música del perfil no suena aquí (el juego tiene la
+        // suya). Se apunta que la canción que sonaba empiece desde el
+        // principio al volver a cualquier otra página, en vez de seguir por
+        // el segundo en que se cortó. Si estaba en pausa, sigue en pausa.
+        (function () {
+            try {
+                var estado = JSON.parse(sessionStorage.getItem('musica-estado') || 'null');
+                if (estado) {
+                    estado.t = 0;
+                    sessionStorage.setItem('musica-estado', JSON.stringify(estado));
+                }
+            } catch (e) { /* sin almacenamiento: no hay nada que reiniciar */ }
+        })();
+    </script>
+
     <!-- El título es el capítulo que se está jugando, con su número
          ("Capítulo 1: La llegada", ver Capitulo.__str__). "Tu aventura"
          sólo queda para una cuenta que aún no ha empezado ninguno. -->

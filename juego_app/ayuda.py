@@ -298,38 +298,10 @@ SECCIONES = [
                     'como estaba.',
             },
             {
-                'pregunta': '¿Cómo funciona la lista de música?',
+                'pregunta': '¿Y la lista de música?',
                 'respuesta':
-                    'En Perfil, debajo de la biografía, tienes tu lista. Pulsa '
-                    'su nombre para cambiárselo, y el «+» para añadir una '
-                    'canción: vale un enlace de YouTube, de SoundCloud o de un '
-                    'audio de cualquier web (un .mp3, .ogg, una emisora...). '
-                    'El título es opcional: si no lo pones, se coge el de '
-                    'YouTube o SoundCloud, o el nombre del archivo. Caben '
-                    'hasta 20 canciones; el lápiz cambia el '
-                    'título o el enlace de una, y la × la quita.\n\n'
-                    'En el reproductor tienes, además de pausa y '
-                    'anterior / siguiente: orden aleatorio (las flechas '
-                    'cruzadas), repetir (pulsándolo pasa de repetir la lista '
-                    'a repetir la canción, con un «1», y a no repetir) y el '
-                    'volumen, con el altavoz para silenciar. Se recuerdan en '
-                    'tu navegador.\n\n'
-                    'Con «Que suene de fondo» encendido, la lista suena por '
-                    'toda la web con el reproductor de la barra de arriba, a '
-                    'la izquierda, y sigue sin cortarse al cambiar de página. En '
-                    'Jugar no suena, porque el juego tiene su propia música. '
-                    'Apagado, sólo la oyes en el Perfil, pulsando el ▶ de '
-                    'cada canción.\n\n'
-                    'Si el navegador no la deja sonar sola al entrar, el botón '
-                    'de reproducir se ilumina: púlsalo una vez y listo.\n\n'
-                    'Algunas canciones no se pueden oír desde aquí: muchas '
-                    'discográficas no dejan que suenen fuera de YouTube, y un '
-                    'enlace a una página (no a un audio) no tiene nada que '
-                    'tocar. Al añadir una, el Perfil la '
-                    'prueba en silencio unos segundos; si no se puede, sale '
-                    'marcada en rojo con «no se puede oír desde aquí» y la '
-                    'lista se la salta. Prueba con otro vídeo de la misma '
-                    'canción, o con el enlace directo al archivo de audio.',
+                    'Está en el Perfil, debajo de la biografía. Tiene su '
+                    'propia sección en esta ayuda: «Lista de música».',
             },
             {
                 'pregunta': 'He cambiado mi nombre y el juego sigue con el viejo',
@@ -406,6 +378,125 @@ SECCIONES = [
         ],
     },
     {
+        'clave': 'musica',
+        'titulo': 'Lista de música',
+        'preguntas': [
+            {
+                'pregunta': '¿Qué es la lista de música?',
+                'respuesta':
+                    'Una lista de canciones tuyas que puede sonar de fondo '
+                    'mientras navegas por la web. La montas en el Perfil, '
+                    'debajo de la biografía, y se escucha con el reproductor '
+                    'de la barra de arriba, a la izquierda.\n\n'
+                    'Pulsa su nombre (en negrita) para cambiárselo. Si lo '
+                    'dejas vacío, se llama «Mi lista de música».',
+            },
+            {
+                'pregunta': '¿Cómo añado una canción?',
+                'respuesta':
+                    'Pulsa el «+» de la lista, escribe el título si quieres y '
+                    'pega el enlace. Valen tres tipos:\n\n'
+                    '- SoundCloud (soundcloud.com/...): es lo más '
+                    'recomendable, casi siempre se pueden oír.\n'
+                    '- Un audio de cualquier web: el enlace directo al '
+                    'archivo (.mp3, .ogg, .wav, .m4a...) o a una emisora de '
+                    'radio online.\n'
+                    '- YouTube: se pueden poner, pero muchas no suenan (mira '
+                    'la pregunta de las canciones en rojo).\n\n'
+                    'El título es opcional: si no lo pones, se coge el de '
+                    'SoundCloud o YouTube, o el nombre del archivo. Caben '
+                    'hasta 20 canciones.',
+            },
+            {
+                'pregunta': '¿Puedo poner canciones de Spotify o de otras webs?',
+                'respuesta':
+                    'No. Spotify, Apple Music, Bandcamp y similares sólo dejan '
+                    'escuchar su música dentro de su propia web o aplicación: '
+                    'no hay forma de que suene desde aquí.\n\n'
+                    'Si pegas un enlace así (o el de una página cualquiera, '
+                    'que no es un audio), la web lo acepta, pero al probarlo '
+                    'lo marcará en rojo.',
+            },
+            {
+                'pregunta': '¿Cómo cambio o quito una canción?',
+                'respuesta':
+                    'Cada canción tiene tres botones a la derecha: el de la '
+                    'flecha abre su enlace original, el lápiz deja cambiar el '
+                    'título o el enlace (se guarda con el ✓ o Intro, y la × o '
+                    'Escape lo dejan como estaba) y la × la quita de la '
+                    'lista.\n\n'
+                    'Si cambias el enlace, la canción se vuelve a comprobar.',
+            },
+            {
+                'pregunta': 'Una canción sale en rojo, «no se puede oír desde aquí»',
+                'respuesta':
+                    'Al añadir una canción, el Perfil la prueba en silencio '
+                    'unos segundos (mientras, pone «comprobando…»). Si no '
+                    'puede sonar desde esta web, se queda marcada en rojo y '
+                    'el reproductor se la salta.\n\n'
+                    'Pasa sobre todo con YouTube: muchas discográficas no '
+                    'dejan que sus vídeos suenen fuera de youtube.com. '
+                    'También con enlaces que no son un audio, o con vídeos y '
+                    'canciones que se han borrado.\n\n'
+                    'Prueba con la misma canción en SoundCloud, con otro '
+                    'vídeo (un videoclip o una versión con letra) o con el '
+                    'enlace directo al archivo de audio. Edítala con el lápiz '
+                    'y se volverá a comprobar.',
+            },
+            {
+                'pregunta': '¿Dónde suena la música?',
+                'respuesta':
+                    'Depende del interruptor «Que suene de fondo», al lado del '
+                    'nombre de la lista:\n\n'
+                    '- Encendido: suena por toda la web, y no se corta al '
+                    'cambiar de página.\n'
+                    '- Apagado: sólo en el Perfil, cuando pulsas el ▶ de una '
+                    'canción. Al salir del Perfil, se para.\n\n'
+                    'En Jugar nunca suena, porque el juego tiene su propia '
+                    'música. Al salir del juego, la canción que sonaba vuelve '
+                    'a empezar desde el principio (o sigue en pausa, si la '
+                    'tenías pausada).',
+            },
+            {
+                'pregunta': '¿Qué hace cada botón del reproductor?',
+                'respuesta':
+                    'De izquierda a derecha, después del nombre de la lista y '
+                    'de la canción:\n\n'
+                    '- Flechas cruzadas: orden aleatorio. En rosa, puesto. '
+                    'Suenan todas antes de repetir ninguna.\n'
+                    '- Anterior: si la canción lleva más de 3 segundos, vuelve '
+                    'a su principio; si no, va a la que sonó antes.\n'
+                    '- Reproducir / pausa.\n'
+                    '- Siguiente.\n'
+                    '- Repetir: cada vez que lo pulsas cambia entre repetir la '
+                    'lista (al acabar la última, vuelve a la primera), '
+                    'repetir la canción (sale un «1») y no repetir (apagado: '
+                    'al acabar la lista, se para).\n'
+                    '- Altavoz y barra: el volumen. El altavoz silencia y '
+                    'quita el silencio.\n\n'
+                    'El aleatorio, el repetir y el volumen se recuerdan en '
+                    'tu navegador, también para otro día.',
+            },
+            {
+                'pregunta': 'Tengo la música de fondo encendida y no suena',
+                'respuesta':
+                    'Muchos navegadores no dejan que una web empiece a sonar '
+                    'sola sin que hayas pulsado nada. Si pasa, el botón de '
+                    'reproducir del reproductor se ilumina con un halo rosa: '
+                    'púlsalo una vez y ya seguirá sonando.\n\n'
+                    'Si tampoco así, mira que el volumen no esté a cero o en '
+                    'silencio, y que la canción no esté marcada en rojo en '
+                    'el Perfil.',
+            },
+            {
+                'pregunta': '¿Otra persona puede ver u oír mi lista?',
+                'respuesta':
+                    'No. La lista es tuya y sólo suena en tu sesión: nadie '
+                    'más la ve ni la oye, y sólo tú puedes cambiarla.',
+            },
+        ],
+    },
+    {
         'clave': 'aspecto',
         'titulo': 'Modo diurno y nocturno',
         'preguntas': [
@@ -424,9 +515,10 @@ SECCIONES = [
                 'pregunta': '¿Qué partes de la web cambian?',
                 'respuesta':
                     'Los paneles del Perfil, el Inventario, las secciones de '
-                    'la Biblioteca, la Tienda, los Créditos y esta Ayuda. El '
-                    'resto de la '
-                    'web, y el propio juego, se ven siempre igual.',
+                    'la Biblioteca, la Tienda, los Créditos y esta Ayuda, y '
+                    'el contador de PA (blanco de día, azul de noche). La '
+                    'barra de arriba con el reproductor de música, el resto '
+                    'de la web y el propio juego se ven siempre igual.',
             },
             {
                 'pregunta': '¿Por qué en otro ordenador me sale el otro modo?',
