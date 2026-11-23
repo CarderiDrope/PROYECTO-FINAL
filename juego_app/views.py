@@ -185,6 +185,17 @@ def _cartel_del_capitulo(numero):
     return static(ruta) if finders.find(ruta) else ''
 
 
+def _imagen_de_tarjeta(numero):
+    """Imagen de fondo de la tarjeta del capítulo en /capitulos/, o ''.
+
+    Para ponérsela a un capítulo nuevo basta con dejarla en
+    static/juego_app/img/capitulos/ con el nombre capituloN.jpg. Sin imagen,
+    la tarjeta se queda con su gris de siempre.
+    """
+    ruta = 'juego_app/img/capitulos/capitulo%d.jpg' % numero
+    return static(ruta) if finders.find(ruta) else ''
+
+
 def _compensar_si_rejuega_capitulo_cambiado(usuario, capitulo):
     """Abona los PA si va a rehacer un capítulo terminado que hemos cambiado.
 
@@ -744,6 +755,8 @@ def lista_capitulos(request):
                   .first())
 
     capitulos = estado_de_capitulos(request.user)
+    for fila in capitulos:
+        fila['imagen'] = _imagen_de_tarjeta(fila['numero'])
 
     # ¿Se puede retomar ahora la relectura que hubiera abierta?
     #

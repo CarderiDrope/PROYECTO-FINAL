@@ -107,7 +107,27 @@ SECCIONES = [
                     'que no se pierde son los capítulos que ya constan como '
                     'completados: ésos siguen marcados pase lo que pase.\n\n'
                     '«Releer capítulo (Sin PAs)» no toca nada de eso. Tienes '
-                    'toda la explicación en la sección de abajo.',
+                    'la diferencia en la pregunta de abajo, y toda la '
+                    'explicación en la sección «Releer capítulos».',
+            },
+            {
+                'pregunta': '¿Qué diferencia hay entre «Repetir capítulo» y «Releer capítulo»?',
+                'respuesta':
+                    '«Repetir capítulo» lo juegas otra vez de forma oficial. '
+                    'Tu partida guardada actual se sustituye por la nueva, así '
+                    'que dejas atrás por donde ibas, y los capítulos '
+                    'siguientes se cierran hasta que termines éste. Los que '
+                    'ya tenías completados siguen marcados, eso no se pierde '
+                    'nunca. Las fichas de la biblioteca que descubriste en '
+                    'este capítulo y en los siguientes se vuelven a tapar, y '
+                    'reaparecen al pasar otra vez por ellas. Y el inventario '
+                    'vuelve a como lo tenías al empezar este capítulo.\n\n'
+                    '«Releer capítulo (Sin PAs)» lo vuelves a leer sin tocar '
+                    'nada: ni tu partida, ni por dónde vas, ni los objetos, ni '
+                    'lo que llevas descubierto, y no cierra ningún capítulo. '
+                    'Se guarda aparte, así que puedes dejarlo a medias y '
+                    'seguir otro día. Y no gasta PA, porque ya lo pagaste al '
+                    'jugarlo.',
             },
             {
                 'pregunta': 'Estoy repitiendo un capítulo y los siguientes se han cerrado',

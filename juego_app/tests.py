@@ -1438,8 +1438,7 @@ class RepeticionLibreTests(TestCase):
 
         html = self.client.get(reverse('capitulos')).content.decode('utf-8')
 
-        # Se cuentan los botones de verdad, no el texto: ese mismo rotulo
-        # aparece tambien en la muestra de la leyenda de abajo.
+        # Se cuentan los botones de verdad, no el texto.
         self.assertEqual(html.count('class="boton-libre'), 1)
 
     def test_una_relectura_abierta_queda_en_pausa_si_su_capitulo_se_cierra(self):
