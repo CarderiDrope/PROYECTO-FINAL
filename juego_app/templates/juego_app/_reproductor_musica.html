@@ -1,0 +1,943 @@
+{% comment %}
+Reproductor de la lista de música del perfil. Lo incluye base.html cuando el
+context processor musica_de_fondo devuelve canciones: en el Perfil siempre que
+haya alguna, y en el resto de páginas sólo si el jugador ha encendido la
+música de fondo. En el juego nunca, que tiene la suya.
+
+Las canciones pueden ser de YouTube (suenan con su reproductor oficial),
+de SoundCloud (con el suyo) o enlaces de audio de cualquier web (con el
+reproductor del navegador). Todo eso va escondido; lo que se ve es un mando
+pequeño abajo a la izquierda. Al cambiar de página el navegador corta el sonido, así que se
+apunta en sessionStorage por qué canción y segundo iba, y la página siguiente
+sigue desde ahí.
+{% endcomment %}
+{% comment %}
+Todo lo del reproductor va dentro de #musica-raiz, que la navegación de
+abajo no toca al cambiar de página: así la música no se corta.
+{% endcomment %}
+<div id="musica-raiz">
+{{ musica|json_script:"datos-musica" }}
+
+<div class="musica-mini" id="musica-mini" role="region" aria-label="Lista de música">
+    <span class="musica-nota" aria-hidden="true">♪</span>
+    <div class="musica-textos">
+        <span class="musica-lista">{{ musica.nombre }}</span>
+        <span class="musica-titulo" id="musica-titulo">Cargando…</span>
+    </div>
+    <button type="button" class="musica-btn musica-modo" id="musica-aleatorio" title="Orden aleatorio" aria-label="Orden aleatorio" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="musica-btn" id="musica-anterior" title="Anterior" aria-label="Canción anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+    </button>
+    <button type="button" class="musica-btn musica-btn-play" id="musica-play" title="Reproducir" aria-label="Reproducir">
+        <svg class="icono-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+        <svg class="icono-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    </button>
+    <button type="button" class="musica-btn" id="musica-siguiente" title="Siguiente" aria-label="Canción siguiente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+    </button>
+    <button type="button" class="musica-btn musica-modo" id="musica-repetir" title="Repetir la lista" aria-label="Repetir la lista">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="musica-uno" aria-hidden="true">1</span>
+    </button>
+    <div class="musica-volumen">
+        <button type="button" class="musica-btn" id="musica-silencio" title="Silenciar" aria-label="Silenciar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="ondas" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="tachado" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <input type="range" id="musica-volumen" min="0" max="100" step="1" value="70" aria-label="Volumen">
+    </div>
+</div>
+{% comment %}
+Los reproductores de YouTube y SoundCloud, escondidos. Van fuera del mando a
+propósito: el mando se mueve a la cabecera de cada página, y mover un iframe
+lo recarga, lo que cortaría la canción.
+{% endcomment %}
+<div class="musica-yt" aria-hidden="true"><div id="musica-yt"></div><div id="musica-sc"></div></div>
+
+<style>
+    /* En la cabecera, a la izquierda (en .zona-pa, la columna libre). La
+       cabecera es azul en los dos modos, así que el mando también. */
+    .musica-mini {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
+        padding: 3px 10px 3px 12px;
+        background: rgba(8, 20, 50, 0.45);
+        border: 1px solid rgba(178, 60, 255, 0.7);
+        border-radius: 30px;
+        color: #ffffff;
+        font-family: Arial, sans-serif;
+    }
+    .musica-nota { font-size: 18px; color: #ff69b4; }
+    .musica-mini.sonando .musica-nota { animation: musica-latir 1.2s ease-in-out infinite; }
+    @keyframes musica-latir { 50% { transform: scale(1.25); } }
+    @media (prefers-reduced-motion: reduce) {
+        .musica-mini.sonando .musica-nota { animation: none; }
+    }
+    .musica-textos {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        /* El título es lo primero que se encoge si la barra se estrecha. */
+        flex: 0 1 140px;
+        width: 140px;
+        min-width: 40px;
+        margin-right: 4px;
+        line-height: 1.25;
+        text-align: left;
+    }
+    .musica-lista { font-size: 10.5px; color: #ff9ed2; font-weight: bold; }
+    .musica-lista,
+    .musica-titulo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .musica-titulo { font-size: 12.5px; }
+    .musica-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+        padding: 0;
+        background: none;
+        border: none;
+        border-radius: 50%;
+        color: #ffffff;
+        cursor: pointer;
+    }
+    .musica-btn svg { width: 16px; height: 16px; fill: currentColor; }
+    .musica-btn:hover { background-color: rgba(255, 255, 255, 0.15); }
+    .musica-btn:focus-visible { outline: 2px solid #ff69b4; }
+    .musica-btn-play { background-color: #ff69b4; }
+    .musica-btn-play:hover { background-color: #ff1493; }
+    .musica-btn-play .icono-pausa { display: none; }
+    .musica-mini.sonando .icono-play { display: none; }
+    .musica-mini.sonando .icono-pausa { display: block; }
+    /* Aleatorio y repetir: rosa si están puestos, apagados si no. */
+    .musica-modo { position: relative; opacity: 0.45; }
+    .musica-modo.activo { opacity: 1; color: #ff69b4; }
+    .musica-uno {
+        display: none;
+        position: absolute;
+        top: 3px;
+        right: 2px;
+        min-width: 11px;
+        height: 11px;
+        border-radius: 6px;
+        background-color: #ff69b4;
+        color: #ffffff;
+        font-size: 8px;
+        font-weight: bold;
+        line-height: 11px;
+        text-align: center;
+    }
+    .musica-modo.una .musica-uno { display: block; }
+    /* Volumen: altavoz (pulsar = silenciar) y barra. */
+    .musica-volumen { display: flex; align-items: center; gap: 2px; flex-shrink: 1; min-width: 30px; }
+    .musica-btn .tachado { display: none; }
+    .musica-mini.silencio .musica-btn .tachado { display: block; }
+    .musica-mini.silencio .musica-btn .ondas { display: none; }
+    #musica-volumen {
+        width: 60px;
+        min-width: 0;
+        flex-shrink: 1;
+        height: 4px;
+        accent-color: #ff69b4;
+        cursor: pointer;
+    }
+    /* El navegador no ha dejado que suene sola: el botón llama la atención. */
+    .musica-mini.bloqueada .musica-btn-play { box-shadow: 0 0 0 4px rgba(255, 105, 180, 0.35); }
+    /* El reproductor de YouTube está, pero no se ve. */
+    .musica-yt {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    /* Sin cabecera donde ponerse: flotando abajo a la izquierda. */
+    .musica-mini.flotante {
+        position: fixed;
+        left: 16px;
+        bottom: 16px;
+        z-index: 900;
+        max-width: calc(100vw - 32px);
+        padding: 6px 10px 6px 12px;
+        background: linear-gradient(180deg, rgba(13, 31, 74, 0.95), rgba(21, 59, 99, 0.95));
+        border-color: #b23cff;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+    html[data-modo="dia"] .musica-mini.flotante {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(244, 240, 253, 0.97));
+        color: #13254d;
+    }
+    html[data-modo="dia"] .flotante .musica-lista,
+    html[data-modo="dia"] .flotante .musica-nota { color: #d6157a; }
+    html[data-modo="dia"] .flotante .musica-btn { color: #13254d; }
+    html[data-modo="dia"] .flotante .musica-btn:hover { background-color: rgba(106, 0, 230, 0.1); }
+    html[data-modo="dia"] .flotante .musica-btn-play { background-color: #d6157a; color: #ffffff; }
+    html[data-modo="dia"] .flotante .musica-modo.activo { color: #d6157a; }
+    html[data-modo="dia"] .flotante .musica-uno { background-color: #d6157a; }
+    html[data-modo="dia"] .flotante #musica-volumen { accent-color: #d6157a; }
+    @media (max-width: 640px) {
+        .musica-textos { width: 110px; }
+        #musica-volumen { width: 50px; }
+    }
+</style>
+
+<script>
+(function () {
+    'use strict';
+
+    var datos = JSON.parse(document.getElementById('datos-musica').textContent);
+    var lista = datos.canciones;
+    var mini = document.getElementById('musica-mini');
+    var titulo = document.getElementById('musica-titulo');
+    var CLAVE = 'musica-estado';
+    var fallosSeguidos = 0;
+    var URL_TITULOS = '{% url "titular_cancion" %}';
+    var CSRF = '{{ csrf_token }}';
+
+    // --- Ajustes del reproductor -----------------------------------------
+    // repetir: 'lista' (al acabar la última vuelve a la primera), 'una' (la
+    // misma canción en bucle) o 'no' (al acabar la lista se para).
+    // Se recuerdan en este navegador, como el modo diurno / nocturno.
+    var AJUSTES = 'musica-ajustes';
+    var ajustes = { repetir: 'lista', aleatorio: false, volumen: 70, silencio: false };
+    try {
+        var leidos = JSON.parse(localStorage.getItem(AJUSTES) || '{}');
+        if (['lista', 'una', 'no'].indexOf(leidos.repetir) !== -1) { ajustes.repetir = leidos.repetir; }
+        ajustes.aleatorio = !!leidos.aleatorio;
+        ajustes.silencio = !!leidos.silencio;
+        if (typeof leidos.volumen === 'number') { ajustes.volumen = Math.max(0, Math.min(100, leidos.volumen)); }
+    } catch (e) { /* sin almacenamiento: los de siempre */ }
+    function guardarAjustes() {
+        try { localStorage.setItem(AJUSTES, JSON.stringify(ajustes)); } catch (e) { /* da igual */ }
+    }
+    // Para "anterior" en aleatorio, y para no repetir canción hasta haberlas
+    // oído todas.
+    var historial = [];
+    var sonadas = {};
+
+    // --- Dónde se quedó la página anterior ------------------------------
+    var guardado = null;
+    try { guardado = JSON.parse(sessionStorage.getItem(CLAVE) || 'null'); } catch (e) { guardado = null; }
+
+    var indice = 0;
+    var inicio = 0;
+    // Pausada si el jugador la pausó; si no hay nada apuntado (o acaba de
+    // encender o apagar la música de fondo), lo que diga el perfil.
+    var pausada = !datos.sola;
+    if (guardado && guardado.sola === datos.sola) {
+        pausada = !!guardado.pausada;
+        for (var i = 0; i < lista.length; i++) {
+            if (lista[i].pk === guardado.pk) {
+                indice = i;
+                inicio = Math.max(0, Math.floor(guardado.t || 0));
+                break;
+            }
+        }
+    }
+
+    // --- Cargar las librerías de YouTube y SoundCloud (sólo si hacen falta)
+    // También las usa la comprobación de canciones del Perfil.
+    var guionesPedidos = {};
+    function cargarLibreria(src, estaLista, alTener) {
+        if (estaLista()) { alTener(); return; }
+        if (!guionesPedidos[src]) {
+            guionesPedidos[src] = true;
+            var guion = document.createElement('script');
+            guion.src = src;
+            document.head.appendChild(guion);
+        }
+        var esperas = 0;
+        (function esperar() {
+            if (estaLista()) { alTener(); return; }
+            if (++esperas < 150) { setTimeout(esperar, 100); }
+        })();
+    }
+    window.musicaCargarYouTube = function (alTener) {
+        cargarLibreria('https://www.youtube.com/iframe_api', function () {
+            return !!(window.YT && window.YT.Player && window.YT.loaded);
+        }, alTener);
+    };
+    window.musicaCargarSoundCloud = function (alTener) {
+        cargarLibreria('https://w.soundcloud.com/player/api.js', function () {
+            return !!(window.SC && window.SC.Widget);
+        }, alTener);
+    };
+
+    // --- Los tres motores -------------------------------------------------
+    // Cada origen suena con el suyo, y todos se manejan igual: cargar,
+    // reproducir, pausar, parar, volumen, en qué segundo va... Lo que pasa
+    // (empieza a sonar, se para, se acaba, falla) se avisa con las funciones
+    // de "avisos", y sólo cuenta si el motor es el de la canción actual.
+    var avisos = {};
+    function esElActual(motor) { return lista[indice] && motores[lista[indice].origen] === motor; }
+
+    var MOTIVOS_YOUTUBE = {
+        2: 'El enlace del vídeo no es válido',
+        5: 'Tu navegador no puede reproducirlo',
+        100: 'El vídeo ya no existe o es privado',
+        101: 'Su autor no deja oírlo fuera de YouTube',
+        150: 'Su autor no deja oírlo fuera de YouTube',
+        153: 'YouTube no reconoce esta web'
+    };
+
+    var youtube = {
+        player: null, listo: false, pendiente: null,
+        cargar: function (c, desde, sonar) {
+            var yo = this;
+            if (yo.listo) {
+                var datosVideo = { videoId: c.id, startSeconds: desde || 0 };
+                if (sonar) { yo.player.loadVideoById(datosVideo); } else { yo.player.cueVideoById(datosVideo); }
+                return;
+            }
+            yo.pendiente = [c, desde, sonar];
+            if (yo.player) { return; }
+            yo.player = true;   // pedido, todavía sin crear
+            window.musicaCargarYouTube(function () {
+                yo.player = new YT.Player('musica-yt', {
+                    width: '200',
+                    height: '200',
+                    // origin: la web desde la que se manda el reproductor,
+                    // como pide YouTube para controlarlo desde JavaScript.
+                    playerVars: { autoplay: 0, controls: 0, disablekb: 1, playsinline: 1,
+                                  rel: 0, fs: 0, iv_load_policy: 3, origin: window.location.origin },
+                    events: {
+                        onReady: function () {
+                            yo.listo = true;
+                            aplicarVolumen();
+                            if (yo.pendiente) {
+                                var p = yo.pendiente; yo.pendiente = null;
+                                yo.cargar(p[0], p[1], p[2]);
+                            }
+                        },
+                        onStateChange: function (evento) {
+                            if (!esElActual(yo)) { return; }
+                            if (evento.data === YT.PlayerState.PLAYING) { avisos.suena(); }
+                            else if (evento.data === YT.PlayerState.ENDED) { avisos.acaba(); }
+                            else if (evento.data === YT.PlayerState.PAUSED) { avisos.para(); }
+                        },
+                        onError: function (evento) {
+                            if (!esElActual(yo)) { return; }
+                            avisos.falla(MOTIVOS_YOUTUBE[evento.data] || 'No se puede reproducir',
+                                         'error ' + evento.data + ' de YouTube',
+                                         evento.data === 101 || evento.data === 150);
+                        }
+                    }
+                });
+            });
+        },
+        reproducir: function () { if (this.listo) { this.player.playVideo(); } },
+        pausar: function () { if (this.listo) { this.player.pauseVideo(); } },
+        parar: function () { this.pendiente = null; if (this.listo) { this.player.stopVideo(); } },
+        alPrincipio: function () { if (this.listo) { this.player.seekTo(0, true); this.player.playVideo(); } },
+        tiempo: function () { return this.listo ? (this.player.getCurrentTime() || 0) : 0; },
+        sonando: function () { return this.listo && this.player.getPlayerState() === YT.PlayerState.PLAYING; },
+        volumen: function (v, mudo) {
+            if (!this.listo) { return; }
+            this.player.setVolume(v);
+            if (mudo) { this.player.mute(); } else { this.player.unMute(); }
+        },
+        averiguarTitulo: function (alSaber) {
+            var d = this.listo && this.player.getVideoData ? this.player.getVideoData() : null;
+            if (d && d.title) { alSaber(d.title); }
+        }
+    };
+
+    var soundcloud = {
+        widget: null, listo: false, pendiente: null, posicion: 0, suena: false, actual: null,
+        cargar: function (c, desde, sonar) {
+            var yo = this;
+            yo.posicion = desde || 0;
+            if (yo.listo) {
+                yo.actual = c.url;
+                yo.widget.load(c.url, {
+                    auto_play: false, visual: false,
+                    callback: function () {
+                        aplicarVolumen();
+                        if (desde) { yo.widget.seekTo(desde * 1000); }
+                        if (sonar) { yo.widget.play(); }
+                    }
+                });
+                return;
+            }
+            yo.pendiente = [c, desde, sonar];
+            if (yo.widget) { return; }
+            yo.widget = true;
+            window.musicaCargarSoundCloud(function () {
+                var marco = document.createElement('iframe');
+                marco.allow = 'autoplay';
+                marco.width = '200';
+                marco.height = '200';
+                marco.src = 'https://w.soundcloud.com/player/?visual=false&auto_play=false&url=' +
+                            encodeURIComponent(yo.pendiente[0].url);
+                document.getElementById('musica-sc').appendChild(marco);
+                yo.widget = SC.Widget(marco);
+                var E = SC.Widget.Events;
+                yo.widget.bind(E.READY, function () {
+                    if (yo.listo) { return; }
+                    yo.listo = true;
+                    yo.actual = yo.pendiente[0].url;
+                    var p = yo.pendiente; yo.pendiente = null;
+                    aplicarVolumen();
+                    if (p[1]) { yo.widget.seekTo(p[1] * 1000); }
+                    if (p[2]) { yo.widget.play(); }
+                });
+                yo.widget.bind(E.PLAY, function () { yo.suena = true; if (esElActual(yo)) { avisos.suena(); } });
+                yo.widget.bind(E.PAUSE, function () { yo.suena = false; if (esElActual(yo)) { avisos.para(); } });
+                yo.widget.bind(E.FINISH, function () { yo.suena = false; if (esElActual(yo)) { avisos.acaba(); } });
+                yo.widget.bind(E.PLAY_PROGRESS, function (e) { yo.posicion = (e.currentPosition || 0) / 1000; });
+                yo.widget.bind(E.ERROR, function () {
+                    yo.suena = false;
+                    if (esElActual(yo)) { avisos.falla('SoundCloud no deja oírla aquí', 'error de SoundCloud', true); }
+                });
+            });
+        },
+        reproducir: function () { if (this.listo) { this.widget.play(); } },
+        pausar: function () { if (this.listo) { this.widget.pause(); } },
+        parar: function () { this.pendiente = null; if (this.listo) { this.widget.pause(); this.suena = false; } },
+        alPrincipio: function () { if (this.listo) { this.widget.seekTo(0); this.widget.play(); } },
+        tiempo: function () { return this.posicion; },
+        sonando: function () { return this.suena; },
+        volumen: function (v, mudo) { if (this.listo) { this.widget.setVolume(mudo ? 0 : v); } },
+        averiguarTitulo: function (alSaber) {
+            if (!this.listo) { return; }
+            this.widget.getCurrentSound(function (s) { if (s && s.title) { alSaber(s.title); } });
+        }
+    };
+
+    var MOTIVOS_AUDIO = {
+        1: 'Se ha cortado la carga',
+        2: 'No se ha podido descargar',
+        3: 'El audio está estropeado',
+        4: 'Ese enlace no es un audio que se pueda oír'
+    };
+    var audio = {
+        elemento: null,
+        crear: function () {
+            if (this.elemento) { return this.elemento; }
+            var yo = this;
+            var el = new Audio();
+            el.preload = 'auto';
+            el.addEventListener('playing', function () { if (esElActual(yo)) { avisos.suena(); } });
+            el.addEventListener('pause', function () { if (esElActual(yo) && !el.ended) { avisos.para(); } });
+            el.addEventListener('ended', function () { if (esElActual(yo)) { avisos.acaba(); } });
+            el.addEventListener('error', function () {
+                if (!esElActual(yo) || !el.getAttribute('src')) { return; }
+                var codigo = el.error ? el.error.code : 0;
+                avisos.falla(MOTIVOS_AUDIO[codigo] || 'No se puede reproducir',
+                             'error ' + codigo + ' del navegador', codigo === 4);
+            });
+            this.elemento = el;
+            return el;
+        },
+        cargar: function (c, desde, sonar) {
+            var el = this.crear();
+            el.src = c.url;
+            if (desde) {
+                el.addEventListener('loadedmetadata', function poner() {
+                    el.removeEventListener('loadedmetadata', poner);
+                    try { el.currentTime = desde; } catch (e) { /* una emisora no deja */ }
+                });
+            }
+            aplicarVolumen();
+            if (sonar) { this.reproducir(); }
+        },
+        reproducir: function () {
+            var el = this.crear();
+            var promesa = el.play();
+            if (promesa && promesa.catch) {
+                promesa.catch(function (e) {
+                    // El navegador no deja sonar sin un clic.
+                    if (e && e.name === 'NotAllowedError') { mini.classList.add('bloqueada'); avisos.para(); }
+                });
+            }
+        },
+        pausar: function () { if (this.elemento) { this.elemento.pause(); } },
+        parar: function () {
+            if (!this.elemento) { return; }
+            this.elemento.pause();
+            this.elemento.removeAttribute('src');
+            this.elemento.load();
+        },
+        alPrincipio: function () { if (this.elemento) { this.elemento.currentTime = 0; this.reproducir(); } },
+        tiempo: function () { return this.elemento ? (this.elemento.currentTime || 0) : 0; },
+        sonando: function () { return !!this.elemento && !this.elemento.paused && !this.elemento.ended; },
+        volumen: function (v, mudo) {
+            if (!this.elemento) { return; }
+            this.elemento.volume = v / 100;
+            this.elemento.muted = mudo;
+        },
+        averiguarTitulo: function () { /* un audio suelto no dice cómo se llama */ }
+    };
+
+    var motores = { youtube: youtube, soundcloud: soundcloud, audio: audio };
+    function motor() { return motores[lista[indice].origen] || audio; }
+
+    // --- Lo que se ve ---------------------------------------------------------
+    var POR_DEFECTO = { youtube: 'Vídeo de YouTube', soundcloud: 'Canción de SoundCloud' };
+    function nombreDe(c) {
+        if (c.titulo) { return c.titulo; }
+        if (POR_DEFECTO[c.origen]) { return POR_DEFECTO[c.origen]; }
+        try {
+            var trozos = new URL(c.url).pathname.split('/');
+            return decodeURIComponent(trozos[trozos.length - 1] || '') || 'Enlace de audio';
+        } catch (e) { return 'Enlace de audio'; }
+    }
+    function pintarTitulo() {
+        titulo.textContent = nombreDe(lista[indice]);
+        titulo.title = titulo.textContent;
+    }
+    pintarTitulo();
+
+    function apuntar() {
+        try {
+            sessionStorage.setItem(CLAVE, JSON.stringify({
+                pk: lista[indice].pk, t: motor().tiempo(), pausada: pausada, sola: datos.sola
+            }));
+        } catch (e) { /* sin almacenamiento: empezará de cero en cada página */ }
+    }
+
+    function pintarBoton(sonando) {
+        mini.classList.toggle('sonando', sonando);
+        var texto = sonando ? 'Pausar' : 'Reproducir';
+        var boton = document.getElementById('musica-play');
+        boton.title = texto;
+        boton.setAttribute('aria-label', texto);
+        if (sonando) { mini.classList.remove('bloqueada'); }
+    }
+
+    function enviar(datosCancion) {
+        fetch(URL_TITULOS, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+            body: JSON.stringify(datosCancion)
+        }).catch(function () { /* da igual: se volverá a intentar otro día */ });
+    }
+
+    // El título que da YouTube o SoundCloud, para las que no tenían.
+    function apuntarTitulo() {
+        var cancion = lista[indice];
+        if (cancion.titulo) { return; }
+        motor().averiguarTitulo(function (nombre) {
+            if (cancion.titulo) { return; }
+            cancion.titulo = nombre;
+            if (lista[indice] === cancion) { pintarTitulo(); }
+            var enPerfil = document.querySelector('[data-titulo-cancion="' + cancion.pk + '"]');
+            if (enPerfil) { enPerfil.textContent = nombre; }
+            enviar({ cancion: cancion.pk, titulo: nombre });
+        });
+    }
+
+    avisos.suena = function () { fallosSeguidos = 0; pausada = false; pintarBoton(true); apuntarTitulo(); };
+    avisos.para = function () { pintarBoton(false); };
+    avisos.acaba = function () { pintarBoton(false); siguiente(true); };
+    avisos.falla = function (motivo, detalle, definitivo) {
+        // No se puede oír: se dice por qué y se pasa a la siguiente, salvo
+        // que no funcione ninguna.
+        var cancion = lista[indice];
+        fallosSeguidos += 1;
+        pintarBoton(false);
+        titulo.textContent = motivo;
+        titulo.title = nombreDe(cancion) + ': ' + motivo + ' (' + detalle + ')';
+        if (window.console) { console.warn('Lista de música: «' + nombreDe(cancion) + '» da ' + detalle + '.'); }
+        var fila = document.querySelector('[data-cancion="' + cancion.pk + '"]');
+        if (fila) {
+            fila.classList.remove('cancion-por-probar');
+            fila.classList.add('cancion-rota');
+            fila.title = motivo;
+        }
+        // Las que no se van a poder oír nunca se apuntan, para que el Perfil
+        // lo enseñe y no se vuelvan a intentar.
+        if (definitivo) { enviar({ cancion: cancion.pk, reproducible: false }); }
+        if (fallosSeguidos < lista.length) { setTimeout(function () { siguiente(false); }, 800); }
+    };
+
+    function tocar(nuevo) {
+        var antes = motor();
+        indice = (nuevo + lista.length) % lista.length;
+        sonadas[lista[indice].pk] = true;
+        pausada = false;
+        pintarTitulo();
+        // Mientras carga, no está sonando; el motor avisará cuando empiece.
+        pintarBoton(false);
+        if (antes !== motor()) { antes.parar(); }
+        motor().cargar(lista[indice], 0, true);
+        apuntar();
+    }
+
+    // La que toca después. "alAcabar" es cuando termina sola (no al pulsar
+    // "siguiente"): sólo entonces cuentan "repetir esta" y "sin repetir".
+    // Devuelve -1 si hay que parar.
+    function elegirSiguiente(alAcabar) {
+        var parar = alAcabar && ajustes.repetir === 'no';
+        if (lista.length === 1) { return parar ? -1 : 0; }
+        if (ajustes.aleatorio) {
+            var quedan = [];
+            for (var k = 0; k < lista.length; k++) {
+                if (k !== indice && !sonadas[lista[k].pk]) { quedan.push(k); }
+            }
+            if (!quedan.length) {
+                if (parar) { return -1; }
+                // Vuelta nueva: vale cualquiera menos la que acaba de sonar.
+                sonadas = {};
+                sonadas[lista[indice].pk] = true;
+                for (k = 0; k < lista.length; k++) { if (k !== indice) { quedan.push(k); } }
+            }
+            return quedan[Math.floor(Math.random() * quedan.length)];
+        }
+        if (indice + 1 >= lista.length) { return parar ? -1 : 0; }
+        return indice + 1;
+    }
+
+    function siguiente(alAcabar) {
+        if (alAcabar && ajustes.repetir === 'una') {
+            motor().alPrincipio();
+            return;
+        }
+        var nueva = elegirSiguiente(alAcabar);
+        if (nueva < 0) {
+            // Fin de la lista sin repetir: se queda parada.
+            pausada = true;
+            sonadas = {};
+            historial = [];
+            pintarBoton(false);
+            apuntar();
+            return;
+        }
+        historial.push(indice);
+        tocar(nueva);
+    }
+
+    document.getElementById('musica-siguiente').addEventListener('click', function () { siguiente(false); });
+    document.getElementById('musica-anterior').addEventListener('click', function () {
+        // Como en cualquier reproductor: si ya lleva un rato, vuelve al
+        // principio de la misma; si acaba de empezar, va a la anterior (la
+        // que sonó antes, también en aleatorio).
+        if (motor().tiempo() > 3) { motor().alPrincipio(); return; }
+        if (historial.length) { tocar(historial.pop()); return; }
+        tocar(indice - 1);
+    });
+
+    // Aleatorio y repetir.
+    var botonAleatorio = document.getElementById('musica-aleatorio');
+    var botonRepetir = document.getElementById('musica-repetir');
+    var TEXTOS_REPETIR = { lista: 'Repetir la lista', una: 'Repetir esta canción', no: 'Sin repetir' };
+    function pintarModos() {
+        botonAleatorio.classList.toggle('activo', ajustes.aleatorio);
+        botonAleatorio.setAttribute('aria-pressed', ajustes.aleatorio ? 'true' : 'false');
+        botonAleatorio.title = ajustes.aleatorio ? 'Orden aleatorio (puesto)' : 'Orden aleatorio';
+        botonRepetir.classList.toggle('activo', ajustes.repetir !== 'no');
+        botonRepetir.classList.toggle('una', ajustes.repetir === 'una');
+        botonRepetir.title = TEXTOS_REPETIR[ajustes.repetir];
+        botonRepetir.setAttribute('aria-label', TEXTOS_REPETIR[ajustes.repetir]);
+    }
+    botonAleatorio.addEventListener('click', function () {
+        ajustes.aleatorio = !ajustes.aleatorio;
+        sonadas = {};
+        sonadas[lista[indice].pk] = true;
+        guardarAjustes();
+        pintarModos();
+    });
+    botonRepetir.addEventListener('click', function () {
+        ajustes.repetir = { lista: 'una', una: 'no', no: 'lista' }[ajustes.repetir];
+        guardarAjustes();
+        pintarModos();
+    });
+    pintarModos();
+
+    // Volumen: se aplica a los tres motores.
+    var barraVolumen = document.getElementById('musica-volumen');
+    var botonSilencio = document.getElementById('musica-silencio');
+    function aplicarVolumen() {
+        var mudo = ajustes.silencio || ajustes.volumen === 0;
+        barraVolumen.value = ajustes.silencio ? 0 : ajustes.volumen;
+        mini.classList.toggle('silencio', mudo);
+        var texto = ajustes.silencio ? 'Quitar el silencio' : 'Silenciar';
+        botonSilencio.title = texto;
+        botonSilencio.setAttribute('aria-label', texto);
+        youtube.volumen(ajustes.volumen, mudo);
+        soundcloud.volumen(ajustes.volumen, mudo);
+        audio.volumen(ajustes.volumen, mudo);
+    }
+    barraVolumen.addEventListener('input', function () {
+        ajustes.volumen = parseInt(barraVolumen.value, 10) || 0;
+        ajustes.silencio = false;
+        aplicarVolumen();
+        guardarAjustes();
+    });
+    botonSilencio.addEventListener('click', function () {
+        if (ajustes.volumen === 0) { ajustes.volumen = 70; ajustes.silencio = false; }
+        else { ajustes.silencio = !ajustes.silencio; }
+        aplicarVolumen();
+        guardarAjustes();
+    });
+    aplicarVolumen();
+
+    document.getElementById('musica-play').addEventListener('click', function () {
+        mini.classList.remove('bloqueada');
+        if (motor().sonando()) {
+            pausada = true;
+            motor().pausar();
+        } else {
+            pausada = false;
+            motor().reproducir();
+        }
+        apuntar();
+    });
+
+    // Al cambiar de página sin recargar, la nueva puede traer la lista
+    // cambiada (una canción añadida, editada o quitada, la música de fondo
+    // encendida o apagada). Se coge la nueva sin cortar la que suena, si
+    // sigue en ella tal cual.
+    window.musicaActualizar = function (nuevos) {
+        var actual = lista[indice] || null;
+        var motorAntes = motor();
+        var cambioSola = nuevos.sola !== datos.sola;
+        datos = nuevos;
+        lista = nuevos.canciones;
+        mini.querySelector('.musica-lista').textContent = nuevos.nombre;
+        // Las posiciones han podido cambiar: el historial ya no vale.
+        historial = [];
+        sonadas = {};
+        var sigue = false;
+        for (var j = 0; j < lista.length; j++) {
+            if (actual && lista[j].pk === actual.pk && lista[j].url === actual.url) {
+                indice = j; sigue = true; break;
+            }
+        }
+        if (!sigue) {
+            indice = 0;
+            motorAntes.parar();
+            motor().cargar(lista[0], 0, !pausada);
+        }
+        // Encender la música de fondo la pone a sonar; apagarla, la para.
+        if (cambioSola) {
+            pausada = !nuevos.sola;
+            if (pausada) { motor().pausar(); } else { motor().reproducir(); }
+        }
+        pintarTitulo();
+        apuntar();
+    };
+
+    // La página nueva ya no lleva reproductor (la música de fondo está
+    // apagada y se ha salido del Perfil): se para todo.
+    window.musicaParar = function () {
+        youtube.parar();
+        soundcloud.parar();
+        audio.parar();
+    };
+
+    // Los ▶ de la lista del Perfil.
+    window.musicaTocar = function (pk) {
+        for (var j = 0; j < lista.length; j++) {
+            if (lista[j].pk === pk) { historial.push(indice); tocar(j); return; }
+        }
+    };
+
+    // --- El mando, en la cabecera ---------------------------------------
+    // Se mete en la columna izquierda de la cabecera de la página; si no la
+    // hay, flota abajo a la izquierda. La navegación sin recarga lo saca
+    // antes de cambiar la página y lo vuelve a colocar después.
+    var raizMusica = document.getElementById('musica-raiz');
+    window.musicaColocar = function () {
+        var hueco = document.querySelector('.main-header .zona-pa');
+        if (hueco) {
+            hueco.appendChild(mini);
+            mini.classList.remove('flotante');
+        } else {
+            raizMusica.insertBefore(mini, raizMusica.firstChild);
+            mini.classList.add('flotante');
+        }
+    };
+    window.musicaGuardarMando = function () {
+        raizMusica.insertBefore(mini, raizMusica.firstChild);
+    };
+    window.musicaColocar();
+
+    // --- Arranque ----------------------------------------------------------
+    sonadas[lista[indice].pk] = true;
+    motor().cargar(lista[indice], inicio, !pausada);
+    if (!pausada) {
+        // Si el navegador no deja sonar sin un clic, el botón de reproducir
+        // se ilumina para pedirlo.
+        setTimeout(function () {
+            if (!pausada && !motor().sonando()) { mini.classList.add('bloqueada'); }
+        }, 4000);
+    }
+
+    setInterval(apuntar, 1000);
+    window.addEventListener('pagehide', apuntar);
+})();
+</script>
+
+<script>
+(function () {
+    'use strict';
+    // --- Navegar sin recargar, para que la música no se corte ------------
+    //
+    // Al pulsar un enlace o enviar un formulario de la web, en vez de dejar
+    // que el navegador cargue la página entera (y corte el sonido), se pide
+    // por detrás y se cambia el contenido, sin tocar #musica-raiz. La barra
+    // de direcciones y los botones de atrás / adelante siguen funcionando.
+    //
+    // Se cargan de la forma normal:
+    //   - Jugar: el juego tiene su propia música, así que ahí la lista se
+    //     para (y el juego necesita una página limpia).
+    //   - Cerrar sesión, el panel de administración y todo lo de fuera.
+    //   - Cualquier cosa que falle: se carga la página normal y listo.
+    if (window.__navegacionMusica) { return; }
+    window.__navegacionMusica = true;
+
+    var BASE = '/la-botica/';
+    var JUEGO = '{% url "inicio_juego" %}';
+    var SALIR = '{% url "logout" %}';
+
+    function seQuedaDentro(url) {
+        return url.origin === window.location.origin &&
+               url.pathname.indexOf(BASE) === 0 &&
+               url.pathname.indexOf(JUEGO) !== 0 &&
+               url.pathname !== SALIR &&
+               !!document.getElementById('musica-raiz');
+    }
+
+    function ejecutar(viejo) {
+        // Un <script> metido desde otra página no se ejecuta solo: hay que
+        // crearlo de nuevo.
+        var nuevo = document.createElement('script');
+        for (var i = 0; i < viejo.attributes.length; i++) {
+            nuevo.setAttribute(viejo.attributes[i].name, viejo.attributes[i].value);
+        }
+        nuevo.async = false;
+        nuevo.textContent = viejo.textContent;
+        viejo.parentNode.replaceChild(nuevo, viejo);
+        return nuevo;
+    }
+
+    function pintar(html, url, empujar) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var raiz = document.getElementById('musica-raiz');
+        var raizNueva = doc.getElementById('musica-raiz');
+        if (raizNueva) { raizNueva.parentNode.removeChild(raizNueva); }
+
+        // <head>: título, estilos (el fondo de cada página va ahí) y sus
+        // guiones sueltos. Los estilos nuevos entran antes de quitar los
+        // viejos, para que no se vea la página sin estilos ni un instante.
+        document.title = doc.title;
+        var estilosViejos = Array.prototype.slice.call(document.head.querySelectorAll('style'));
+        Array.prototype.forEach.call(doc.head.querySelectorAll('style'), function (estilo) {
+            document.head.appendChild(document.importNode(estilo, true));
+        });
+        estilosViejos.forEach(function (estilo) { estilo.parentNode.removeChild(estilo); });
+        Array.prototype.forEach.call(doc.head.querySelectorAll('script:not([src])'), function (guion) {
+            var copia = document.head.appendChild(document.importNode(guion, true));
+            var hecho = ejecutar(copia);
+            hecho.parentNode.removeChild(hecho);
+        });
+
+        // <body>: todo nuevo menos el reproductor. El mando de la música vive
+        // en la cabecera, que se va a tirar: se guarda antes.
+        if (raiz && window.musicaGuardarMando) { window.musicaGuardarMando(); }
+        document.body.className = doc.body.className;
+        Array.prototype.slice.call(document.body.childNodes).forEach(function (nodo) {
+            if (nodo !== raiz) { document.body.removeChild(nodo); }
+        });
+        var nuevos = Array.prototype.slice.call(doc.body.childNodes).map(function (nodo) {
+            return document.importNode(nodo, true);
+        });
+        nuevos.forEach(function (nodo) { document.body.insertBefore(nodo, raiz); });
+
+        if (empujar) { history.pushState({ musica: true }, '', url); }
+        else { history.replaceState({ musica: true }, '', url); }
+
+        if (raizNueva) {
+            window.musicaColocar();
+            window.musicaActualizar(JSON.parse(raizNueva.querySelector('#datos-musica').textContent));
+        } else {
+            window.musicaParar();
+            raiz.parentNode.removeChild(raiz);
+        }
+
+        nuevos.forEach(function (nodo) {
+            if (nodo.nodeType !== 1) { return; }
+            if (nodo.tagName === 'SCRIPT') { ejecutar(nodo); return; }
+            Array.prototype.forEach.call(nodo.querySelectorAll('script'), ejecutar);
+        });
+
+        var ancla = new URL(url).hash;
+        var destino = ancla && document.getElementById(decodeURIComponent(ancla.slice(1)));
+        if (destino) { destino.scrollIntoView(); } else { window.scrollTo(0, 0); }
+    }
+
+    function ir(url, opciones, empujar) {
+        opciones.credentials = 'same-origin';
+        fetch(url, opciones).then(function (respuesta) {
+            var final = new URL(respuesta.url);
+            var tipo = respuesta.headers.get('Content-Type') || '';
+            // Si acaba en el juego (p. ej. "Empezar capítulo"), fuera de la
+            // web o no es una página, se va de la forma normal.
+            if (!seQuedaDentro(final) || tipo.indexOf('text/html') === -1) {
+                window.location.href = respuesta.url;
+                return null;
+            }
+            return respuesta.text().then(function (html) { pintar(html, respuesta.url, empujar); });
+        }).catch(function () {
+            window.location.href = url;
+        });
+    }
+
+    history.replaceState({ musica: true }, '', window.location.href);
+
+    window.addEventListener('click', function (evento) {
+        if (evento.defaultPrevented || evento.button !== 0 ||
+            evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) { return; }
+        var enlace = evento.target.closest && evento.target.closest('a[href]');
+        if (!enlace || enlace.hasAttribute('download') ||
+            (enlace.target && enlace.target !== '_self')) { return; }
+        var url = new URL(enlace.href, window.location.href);
+        if (!seQuedaDentro(url)) { return; }
+        // Un ancla de la misma página: que la maneje el navegador.
+        if (url.pathname === window.location.pathname &&
+            url.search === window.location.search && url.hash) { return; }
+        evento.preventDefault();
+        ir(url.href, { method: 'GET' }, true);
+    });
+
+    window.addEventListener('submit', function (evento) {
+        if (evento.defaultPrevented) { return; }
+        var form = evento.target;
+        if (form.target && form.target !== '_self') { return; }
+        var boton = evento.submitter;
+        var accion = (boton && boton.getAttribute('formaction')) ||
+                     form.getAttribute('action') || window.location.href;
+        var url = new URL(accion, window.location.href);
+        var metodo = ((boton && boton.getAttribute('formmethod')) ||
+                      form.getAttribute('method') || 'get').toLowerCase();
+        if (!seQuedaDentro(url)) { return; }
+        var datosForm;
+        try { datosForm = new FormData(form, boton || undefined); }
+        catch (e) { datosForm = new FormData(form); }
+        evento.preventDefault();
+        if (metodo === 'get') {
+            url.search = new URLSearchParams(datosForm).toString();
+            ir(url.href, { method: 'GET' }, true);
+        } else {
+            ir(url.href, { method: 'POST', body: datosForm }, true);
+        }
+    });
+
+    window.addEventListener('popstate', function () {
+        ir(window.location.href, { method: 'GET' }, false);
+    });
+})();
+</script>
+</div>

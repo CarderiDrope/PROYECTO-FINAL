@@ -292,8 +292,44 @@ SECCIONES = [
                 'pregunta': '¿Dónde escribo algo sobre mí?',
                 'respuesta':
                     'En el recuadro de la derecha del Perfil, «Biografía '
-                    'corta». Admite hasta 300 caracteres y se guarda con el '
-                    'botón «Guardar biografía».',
+                    'corta». Pulsa sobre el texto y se abrirá la caja para '
+                    'escribir. Admite hasta 300 caracteres y se guarda con '
+                    '«Guardar» (o Ctrl+Intro); «Cancelar» o Escape la dejan '
+                    'como estaba.',
+            },
+            {
+                'pregunta': '¿Cómo funciona la lista de música?',
+                'respuesta':
+                    'En Perfil, debajo de la biografía, tienes tu lista. Pulsa '
+                    'su nombre para cambiárselo, y el «+» para añadir una '
+                    'canción: vale un enlace de YouTube, de SoundCloud o de un '
+                    'audio de cualquier web (un .mp3, .ogg, una emisora...). '
+                    'El título es opcional: si no lo pones, se coge el de '
+                    'YouTube o SoundCloud, o el nombre del archivo. Caben '
+                    'hasta 20 canciones; el lápiz cambia el '
+                    'título o el enlace de una, y la × la quita.\n\n'
+                    'En el reproductor tienes, además de pausa y '
+                    'anterior / siguiente: orden aleatorio (las flechas '
+                    'cruzadas), repetir (pulsándolo pasa de repetir la lista '
+                    'a repetir la canción, con un «1», y a no repetir) y el '
+                    'volumen, con el altavoz para silenciar. Se recuerdan en '
+                    'tu navegador.\n\n'
+                    'Con «Que suene de fondo» encendido, la lista suena por '
+                    'toda la web con el reproductor de la barra de arriba, a '
+                    'la izquierda, y sigue sin cortarse al cambiar de página. En '
+                    'Jugar no suena, porque el juego tiene su propia música. '
+                    'Apagado, sólo la oyes en el Perfil, pulsando el ▶ de '
+                    'cada canción.\n\n'
+                    'Si el navegador no la deja sonar sola al entrar, el botón '
+                    'de reproducir se ilumina: púlsalo una vez y listo.\n\n'
+                    'Algunas canciones no se pueden oír desde aquí: muchas '
+                    'discográficas no dejan que suenen fuera de YouTube, y un '
+                    'enlace a una página (no a un audio) no tiene nada que '
+                    'tocar. Al añadir una, el Perfil la '
+                    'prueba en silencio unos segundos; si no se puede, sale '
+                    'marcada en rojo con «no se puede oír desde aquí» y la '
+                    'lista se la salta. Prueba con otro vídeo de la misma '
+                    'canción, o con el enlace directo al archivo de audio.',
             },
             {
                 'pregunta': 'He cambiado mi nombre y el juego sigue con el viejo',
@@ -388,7 +424,8 @@ SECCIONES = [
                 'pregunta': '¿Qué partes de la web cambian?',
                 'respuesta':
                     'Los paneles del Perfil, el Inventario, las secciones de '
-                    'la Biblioteca, la Tienda y esta Ayuda. El resto de la '
+                    'la Biblioteca, la Tienda, los Créditos y esta Ayuda. El '
+                    'resto de la '
                     'web, y el propio juego, se ven siempre igual.',
             },
             {

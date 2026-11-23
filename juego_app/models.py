@@ -308,7 +308,18 @@ class PerfilUsuario(models.Model):
         storage=AlmacenSobrescribible(), blank=True, null=True,
         help_text='Se recorta en cuadrado y se reduce automáticamente.',
     )
+    # La lista de música del perfil (las canciones van en CancionLista).
+    lista_nombre = models.CharField(
+        'nombre de la lista de música', max_length=40, blank=True,
+        help_text='Si lo dejas vacío, se llama «Mi lista de música».',
+    )
+    musica_de_fondo = models.BooleanField(
+        'música de fondo', default=False,
+        help_text='Si la lista suena sola por la web (menos en el juego).',
+    )
     actualizado_en = models.DateTimeField(auto_now=True)
+
+    NOMBRE_LISTA_POR_DEFECTO = 'Mi lista de música'
 
     class Meta:
         verbose_name = 'perfil de usuario'
@@ -325,6 +336,11 @@ class PerfilUsuario(models.Model):
         dueño haya pasado por el formulario.
         """
         return self.nombre_visible or self.usuario.username
+
+    @property
+    def nombre_de_lista(self):
+        """El nombre de la lista de música, o el de por defecto."""
+        return self.lista_nombre or self.NOMBRE_LISTA_POR_DEFECTO
 
     def borrar_foto(self):
         """Quita la foto del disco y deja el perfil sin ella.
@@ -430,6 +446,87 @@ class RedSocial(models.Model):
         if not base:
             return ''
         return base + valor.lstrip('@')
+
+
+class CancionLista(models.Model):
+    """Una canción de la lista de música del perfil.
+
+    Puede venir de tres sitios, cada uno con su forma de sonar:
+
+    - YouTube: se guarda sólo el identificador del vídeo (las 11 letras de
+      después de "v="), y con él se montan el reproductor y el enlace, así da
+      igual en cuál de sus formas (youtu.be, watch?v=, shorts...) se pegara.
+    - SoundCloud: suena con su reproductor oficial a partir del enlace.
+    - Cualquier otro enlace: se intenta reproducir tal cual como audio (un
+      .mp3, .ogg, una emisora de radio...). Si el navegador no puede, la
+      comprobación del Perfil la marca como que no se puede oír.
+    """
+
+    MAXIMO_POR_LISTA = 20
+
+    YOUTUBE = 'youtube'
+    SOUNDCLOUD = 'soundcloud'
+    AUDIO = 'audio'
+    ORIGENES = [
+        (YOUTUBE, 'YouTube'),
+        (SOUNDCLOUD, 'SoundCloud'),
+        (AUDIO, 'Enlace de audio'),
+    ]
+
+    perfil = models.ForeignKey(
+        PerfilUsuario, on_delete=models.CASCADE, related_name='canciones'
+    )
+    origen = models.CharField(max_length=12, choices=ORIGENES, default=YOUTUBE)
+    video_id = models.CharField('vídeo de YouTube', max_length=11, blank=True)
+    # El enlace tal cual, para SoundCloud y los de audio (en YouTube basta
+    # con video_id).
+    url = models.URLField('enlace', max_length=500, blank=True)
+    # Opcional: si el jugador no lo escribe, el reproductor lo rellena con el
+    # título del vídeo la primera vez que suena.
+    titulo = models.CharField('título', max_length=100, blank=True)
+    orden = models.PositiveIntegerField(default=0)
+    # Si se puede oír desde esta web. Muchas discográficas no dejan que sus
+    # vídeos suenen fuera de YouTube, y un enlace cualquiera puede no ser un
+    # audio: sólo se sabe probándolo en el navegador, y lo hace el Perfil
+    # nada más añadirla (None = todavía sin probar).
+    reproducible = models.BooleanField('se puede oír', null=True, blank=True)
+
+    class Meta:
+        ordering = ['orden', 'pk']
+        verbose_name = 'canción de la lista'
+        verbose_name_plural = 'canciones de la lista'
+
+    def __str__(self):
+        return self.titulo_para_mostrar
+
+    @property
+    def titulo_para_mostrar(self):
+        if self.titulo:
+            return self.titulo
+        if self.origen == self.YOUTUBE:
+            return 'Vídeo de YouTube'
+        if self.origen == self.SOUNDCLOUD:
+            return 'Canción de SoundCloud'
+        # Un audio suelto: el nombre del fichero, si lo tiene.
+        from urllib.parse import unquote, urlparse
+        nombre = unquote(urlparse(self.url).path.rstrip('/').rsplit('/', 1)[-1])
+        return nombre[:100] or 'Enlace de audio'
+
+    @property
+    def enlace(self):
+        if self.origen == self.YOUTUBE:
+            return 'https://www.youtube.com/watch?v=' + self.video_id
+        return self.url
+
+    def para_reproductor(self):
+        """Lo que necesita el reproductor de la web para tocarla."""
+        return {
+            'pk': self.pk,
+            'origen': self.origen,
+            'id': self.video_id,
+            'url': self.enlace,
+            'titulo': self.titulo,
+        }
 
 
 class EntradaBiblioteca(models.Model):

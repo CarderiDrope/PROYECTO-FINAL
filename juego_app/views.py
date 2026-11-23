@@ -29,7 +29,7 @@ from .biblioteca import (categoria_por_slug, descubrir_entrada,
                          resumen_de_biblioteca)
 from .capitulos import (capitulo_jugable, debe_ir_a_capitulos,
                         estado_de_capitulos, indice_del_capitulo_actual)
-from .forms import MAX_REDES, PerfilForm, RedesFormSet
+from .forms import MAX_REDES, CancionForm, PerfilForm, RedesFormSet
 from .inventario import (entregar_objeto, inventario_en_rejilla,
                          usar_objeto)
 from .inventario import olvidar_desde_capitulo as rebobinar_inventario
@@ -40,7 +40,8 @@ from .puntos_accion import establecer as establecer_pa
 from .puntos_accion import estado as estado_pa
 from .puntos_accion import gastar as gastar_pa
 from .tienda import catalogo
-from .models import (AvisoCapituloCambiado, BonificacionRehacer, Capitulo,
+from .models import (AvisoCapituloCambiado, BonificacionRehacer, CancionLista,
+                     Capitulo,
                      CapituloCompletado, FirmaCapitulo, PartidaLibre,
                      PartidaUsuario, PerfilUsuario)
 from .zodiaco import SIGNOS
@@ -890,7 +891,116 @@ def perfil(request):
         # actualice al elegir fecha, sin esperar a guardar.
         'tabla_signos': SIGNOS,
         'max_redes': MAX_REDES,
+        'canciones': ficha.canciones.all(),
+        'cancion_form': CancionForm(),
+        'max_canciones': CancionLista.MAXIMO_POR_LISTA,
     })
+
+
+# --------------------------------------------------------------------------- #
+# Lista de música del perfil
+# --------------------------------------------------------------------------- #
+
+@login_required
+@require_POST
+def anadir_cancion(request):
+    """Añade una canción (YouTube, SoundCloud o audio) al final de la lista."""
+    ficha, _ = PerfilUsuario.objects.get_or_create(usuario=request.user)
+    form = CancionForm(request.POST)
+
+    if ficha.canciones.count() >= CancionLista.MAXIMO_POR_LISTA:
+        messages.error(request, 'La lista ya tiene %d canciones, que es el '
+                       'máximo. Quita alguna para añadir otra.'
+                       % CancionLista.MAXIMO_POR_LISTA)
+    elif form.is_valid():
+        ultima = ficha.canciones.order_by('-orden').first()
+        origen, video_id, url = form.cleaned_data['enlace']
+        CancionLista.objects.create(
+            perfil=ficha,
+            origen=origen,
+            video_id=video_id,
+            url=url,
+            titulo=form.cleaned_data['titulo'],
+            orden=(ultima.orden + 1) if ultima else 0,
+        )
+        messages.success(request, 'Canción añadida a tu lista.')
+    else:
+        for errores in form.errors.values():
+            for error in errores:
+                messages.error(request, error)
+
+    return redirect('perfil')
+
+
+@login_required
+@require_POST
+def editar_cancion(request, pk):
+    """Cambia el título o el enlace de una canción de la lista propia."""
+    cancion = CancionLista.objects.filter(pk=pk, perfil__usuario=request.user).first()
+    if cancion is None:
+        raise Http404('Esa canción no está en tu lista.')
+
+    form = CancionForm(request.POST)
+    if form.is_valid():
+        origen, video_id, url = form.cleaned_data['enlace']
+        if (origen, video_id, url) != (cancion.origen, cancion.video_id, cancion.url):
+            # Otro enlace: lo que se sabía del anterior ya no vale. Se vuelve
+            # a probar si se puede oír.
+            cancion.origen, cancion.video_id, cancion.url = origen, video_id, url
+            cancion.reproducible = None
+        cancion.titulo = form.cleaned_data['titulo']
+        cancion.save()
+        messages.success(request, 'Canción actualizada.')
+    else:
+        for errores in form.errors.values():
+            for error in errores:
+                messages.error(request, error)
+    return redirect('perfil')
+
+
+@login_required
+@require_POST
+def quitar_cancion(request, pk):
+    """Quita una canción de la lista. Sólo de la lista propia: si el número
+    es de otra cuenta, es como si no existiera."""
+    borradas, _ = CancionLista.objects.filter(
+        pk=pk, perfil__usuario=request.user
+    ).delete()
+    if not borradas:
+        raise Http404('Esa canción no está en tu lista.')
+    messages.success(request, 'Canción quitada de tu lista.')
+    return redirect('perfil')
+
+
+@login_requerido_api
+@require_POST
+@never_cache
+def titular_cancion(request):
+    """El navegador cuenta lo que ha averiguado de una canción al probarla.
+
+    - "reproducible": si YouTube la deja sonar en esta web o no. Lo prueba el
+      Perfil nada más añadirla, y el reproductor si falla más tarde.
+    - "titulo": el del vídeo. Sólo rellena canciones que no tenían: si el
+      jugador escribió uno, manda el suyo.
+    """
+    try:
+        cuerpo = json.loads(request.body.decode('utf-8'))
+        pk = int(cuerpo.get('cancion'))
+        titulo = str(cuerpo.get('titulo') or '').strip()[:100]
+        reproducible = cuerpo.get('reproducible')
+    except (ValueError, TypeError, UnicodeDecodeError, AttributeError):
+        return _error('Cuerpo de la petición no válido.')
+    if not titulo and not isinstance(reproducible, bool):
+        return _error('No hay nada que apuntar.')
+
+    canciones = CancionLista.objects.filter(pk=pk, perfil__usuario=request.user)
+    if not canciones.exists():
+        return _error('Esa canción no está en tu lista.', status=404)
+    if isinstance(reproducible, bool):
+        canciones.update(reproducible=reproducible)
+    if titulo:
+        canciones.filter(titulo='').update(titulo=titulo)
+    return JsonResponse({'ok': True})
 
 
 # --------------------------------------------------------------------------- #

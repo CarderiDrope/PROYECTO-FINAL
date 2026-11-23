@@ -202,3 +202,50 @@ def aviso_capitulo_cambiado(request):
             'titulo_capitulo': pendiente.capitulo.titulo,
         }
     }
+
+
+# Páginas en las que no suena la lista de música del perfil: el juego tiene
+# su propia banda sonora y las dos a la vez serían ruido.
+PAGINAS_SIN_MUSICA = {'inicio_juego'}
+
+
+def musica_de_fondo(request):
+    """La lista de música del perfil, para el reproductor de base.html.
+
+    En el Perfil el reproductor sale siempre que haya canciones, para poder
+    escucharlas aunque la música de fondo esté apagada. En las demás páginas
+    sólo si el jugador la ha encendido. En el juego, nunca.
+    """
+    usuario = getattr(request, 'user', None)
+    if usuario is None or not usuario.is_authenticated:
+        return {}
+
+    coincidencia = getattr(request, 'resolver_match', None)
+    pagina = coincidencia.url_name if coincidencia else None
+    if pagina in PAGINAS_SIN_MUSICA:
+        return {}
+
+    ficha = (PerfilUsuario.objects
+             .filter(usuario=usuario)
+             .only('lista_nombre', 'musica_de_fondo')
+             .first())
+    if ficha is None or (not ficha.musica_de_fondo and pagina != 'perfil'):
+        return {}
+
+    canciones = [
+        c.para_reproductor()
+        # Las que no se pueden oír aquí no entran: sólo darían error.
+        for c in ficha.canciones.exclude(reproducible=False)
+    ]
+    if not canciones:
+        return {}
+
+    return {
+        'musica': {
+            'nombre': ficha.nombre_de_lista,
+            'canciones': canciones,
+            # Si suena sola al entrar. En el Perfil con la música de fondo
+            # apagada el reproductor está, pero esperando a que se pulse.
+            'sola': ficha.musica_de_fondo,
+        }
+    }

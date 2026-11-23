@@ -67,6 +67,8 @@ TEMPLATES = [
                 'juego_app.context_processors.puntos_accion',
                 # Nombre del Perfil, para saludar por él en la cabecera.
                 'juego_app.context_processors.perfil_jugador',
+                # La lista de música del perfil, que suena por toda la web.
+                'juego_app.context_processors.musica_de_fondo',
                 # El cartel que avisa de que se ha tenido que rehacer
                 # un capítulo y de los PA de compensación. Va aquí
                 # para que pueda salir en cualquier página.
@@ -244,3 +246,11 @@ PA_EDITABLE = True
 # Este valor es el que se usa con DEBUG=False, donde los estáticos los sirve
 # otro servidor y la versión se fija al desplegar.
 VERSION_ESTATICOS = '8'
+
+# Cabecera Referrer-Policy. Django manda por defecto "same-origin", que no
+# deja salir el origen de la web hacia otros sitios. YouTube lo necesita para
+# dejar sonar sus vídeos incrustados (la lista de música del perfil): sin él,
+# el reproductor da error. "strict-origin-when-cross-origin" es lo que hacen
+# los navegadores por su cuenta: a otras webs sólo les llega el dominio, nunca
+# la ruta de la página.
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'

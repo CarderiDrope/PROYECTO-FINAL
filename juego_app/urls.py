@@ -72,6 +72,12 @@ urlpatterns = [
 
     # Perfil del jugador
     path(WEB + 'perfil/', views.perfil, name='perfil'),
+    path(WEB + 'perfil/musica/anadir/', views.anadir_cancion, name='anadir_cancion'),
+    path(WEB + 'perfil/musica/<int:pk>/editar/', views.editar_cancion,
+         name='editar_cancion'),
+    path(WEB + 'perfil/musica/<int:pk>/quitar/', views.quitar_cancion,
+         name='quitar_cancion'),
+    path('api/musica/titulo/', views.titular_cancion, name='titular_cancion'),
 
     # Ayuda: preguntas frecuentes sobre la web
     path(WEB + 'ayuda/', views.ayuda, name='ayuda'),

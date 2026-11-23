@@ -2252,3 +2252,182 @@ class CreditosTests(TestCase):
         self.assertEqual(respuesta.status_code, 200)
         self.assertEqual(reverse('creditos'), '/la-botica/creditos/')
         self.assertContains(respuesta, f'href="{reverse("creditos")}"')
+
+
+class ListaDeMusicaTests(TestCase):
+    """La lista de música del perfil: enlaces, añadir, quitar y reproductor."""
+
+    def setUp(self):
+        from .models import PerfilUsuario
+        self.usuario = User.objects.create_user('melomana', password='clave-segura-123')
+        self.client.login(username='melomana', password='clave-segura-123')
+        self.ficha = PerfilUsuario.objects.create(usuario=self.usuario)
+
+    def test_reconoce_las_formas_de_enlace_de_youtube(self):
+        from .forms import id_de_video_youtube
+        for texto in ['https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                      'https://youtu.be/dQw4w9WgXcQ?si=abc',
+                      'youtube.com/shorts/dQw4w9WgXcQ',
+                      'https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=x',
+                      'https://www.youtube.com/watch?list=x&v=dQw4w9WgXcQ',
+                      'dQw4w9WgXcQ']:
+            self.assertEqual(id_de_video_youtube(texto), 'dQw4w9WgXcQ', texto)
+        for texto in ['https://otra.com/watch?v=dQw4w9WgXcQ', 'hola', '']:
+            self.assertIsNone(id_de_video_youtube(texto), texto)
+
+    def test_anadir_guarda_el_id_y_el_orden(self):
+        self.client.post(reverse('anadir_cancion'),
+                         {'enlace': 'https://youtu.be/dQw4w9WgXcQ', 'titulo': ' Uno '})
+        self.client.post(reverse('anadir_cancion'),
+                         {'enlace': 'https://www.youtube.com/watch?v=aaaaaaaaaaa'})
+        canciones = list(self.ficha.canciones.all())
+        self.assertEqual([c.video_id for c in canciones], ['dQw4w9WgXcQ', 'aaaaaaaaaaa'])
+        self.assertEqual(canciones[0].titulo, 'Uno')
+        self.assertEqual(canciones[1].titulo_para_mostrar, 'Vídeo de YouTube')
+
+    def test_enlaces_de_soundcloud_y_de_audio(self):
+        from .models import CancionLista
+        self.client.post(reverse('anadir_cancion'), {'enlace': 'https://soundcloud.com/artista/tema'})
+        self.client.post(reverse('anadir_cancion'), {'enlace': 'https://ejemplo.com/musica/mi%20tema.mp3'})
+        sc, mp3 = self.ficha.canciones.all()
+        self.assertEqual((sc.origen, sc.url, sc.video_id),
+                         (CancionLista.SOUNDCLOUD, 'https://soundcloud.com/artista/tema', ''))
+        self.assertEqual(sc.titulo_para_mostrar, 'Canción de SoundCloud')
+        self.assertEqual((mp3.origen, mp3.enlace), (CancionLista.AUDIO, 'https://ejemplo.com/musica/mi%20tema.mp3'))
+        # Sin título, el nombre del fichero.
+        self.assertEqual(mp3.titulo_para_mostrar, 'mi tema.mp3')
+        # Y el reproductor recibe lo que necesita para tocarlas.
+        musica = self.client.get(reverse('perfil')).context['musica']
+        self.assertEqual([(c['origen'], c['url']) for c in musica['canciones']],
+                         [('soundcloud', sc.url), ('audio', mp3.url)])
+
+    def test_lo_que_no_es_un_enlace_no_se_guarda(self):
+        for texto in ['hola', 'javascript:alert(1)', 'ftp://ejemplo.com/a.mp3']:
+            respuesta = self.client.post(reverse('anadir_cancion'), {'enlace': texto}, follow=True)
+            self.assertContains(respuesta, 'no parece un enlace')
+        self.assertEqual(self.ficha.canciones.count(), 0)
+
+    def test_no_pasa_del_maximo(self):
+        from .models import CancionLista
+        for n in range(CancionLista.MAXIMO_POR_LISTA):
+            CancionLista.objects.create(perfil=self.ficha, video_id='%011d' % n, orden=n)
+        self.client.post(reverse('anadir_cancion'), {'enlace': 'dQw4w9WgXcQ'})
+        self.assertEqual(self.ficha.canciones.count(), CancionLista.MAXIMO_POR_LISTA)
+
+    def test_solo_se_quitan_canciones_propias(self):
+        from .models import CancionLista, PerfilUsuario
+        otro = User.objects.create_user('otra', password='clave-segura-123')
+        ajena = CancionLista.objects.create(
+            perfil=PerfilUsuario.objects.create(usuario=otro), video_id='dQw4w9WgXcQ')
+        propia = CancionLista.objects.create(perfil=self.ficha, video_id='aaaaaaaaaaa')
+
+        self.assertEqual(self.client.post(reverse('quitar_cancion', args=[ajena.pk])).status_code, 404)
+        self.assertTrue(CancionLista.objects.filter(pk=ajena.pk).exists())
+        self.client.post(reverse('quitar_cancion', args=[propia.pk]))
+        self.assertFalse(CancionLista.objects.filter(pk=propia.pk).exists())
+
+    def test_el_titulo_del_video_solo_rellena_los_vacios(self):
+        from .models import CancionLista
+        sin = CancionLista.objects.create(perfil=self.ficha, video_id='aaaaaaaaaaa')
+        con = CancionLista.objects.create(perfil=self.ficha, video_id='bbbbbbbbbbb', titulo='Mío')
+        for cancion in (sin, con):
+            self.client.post(reverse('titular_cancion'),
+                             json.dumps({'cancion': cancion.pk, 'titulo': 'De YouTube'}),
+                             content_type='application/json')
+        sin.refresh_from_db(); con.refresh_from_db()
+        self.assertEqual(sin.titulo, 'De YouTube')
+        self.assertEqual(con.titulo, 'Mío')
+
+    def test_el_reproductor_sale_donde_toca(self):
+        from .models import CancionLista
+        CancionLista.objects.create(perfil=self.ficha, video_id='dQw4w9WgXcQ')
+
+        # Apagada: sólo en el perfil, para poder escucharla.
+        self.assertContains(self.client.get(reverse('perfil')), 'id="musica-mini"')
+        self.assertNotContains(self.client.get(reverse('tienda')), 'id="musica-mini"')
+
+        # Encendida: en toda la web menos en el juego.
+        self.ficha.musica_de_fondo = True
+        self.ficha.save()
+        self.assertContains(self.client.get(reverse('tienda')), 'id="musica-mini"')
+        self.assertNotContains(self.client.get(reverse('inicio_juego'), follow=True), 'id="musica-mini"')
+
+    def test_el_perfil_guarda_nombre_de_lista_e_interruptor(self):
+        from .models import PerfilUsuario
+        datos = {'nombre_visible': '', 'biografia': '', 'fecha_nacimiento': '',
+                 'lista_nombre': '  Para leer  ', 'musica_de_fondo': 'on',
+                 'redes-TOTAL_FORMS': '0', 'redes-INITIAL_FORMS': '0',
+                 'redes-MIN_NUM_FORMS': '0', 'redes-MAX_NUM_FORMS': '5'}
+        self.client.post(reverse('perfil'), datos)
+        ficha = PerfilUsuario.objects.get(usuario=self.usuario)
+        self.assertEqual(ficha.lista_nombre, 'Para leer')
+        self.assertTrue(ficha.musica_de_fondo)
+
+    def test_marcar_que_no_se_puede_oir(self):
+        from .models import CancionLista, PerfilUsuario
+        rota = CancionLista.objects.create(perfil=self.ficha, video_id='aaaaaaaaaaa', titulo='Rota')
+        CancionLista.objects.create(perfil=self.ficha, video_id='bbbbbbbbbbb', titulo='Buena')
+        self.client.post(reverse('titular_cancion'),
+                         json.dumps({'cancion': rota.pk, 'reproducible': False}),
+                         content_type='application/json')
+        rota.refresh_from_db()
+        self.assertIs(rota.reproducible, False)
+
+        # El perfil la enseña marcada, y el reproductor no la intenta.
+        respuesta = self.client.get(reverse('perfil'))
+        self.assertContains(respuesta, 'cancion-rota')
+        self.assertEqual([c['titulo'] for c in respuesta.context['musica']['canciones']], ['Buena'])
+
+        # Una de otra cuenta no se puede marcar.
+        ajena = CancionLista.objects.create(
+            perfil=PerfilUsuario.objects.create(
+                usuario=User.objects.create_user('ajena', password='clave-segura-123')),
+            video_id='ccccccccccc')
+        r = self.client.post(reverse('titular_cancion'),
+                             json.dumps({'cancion': ajena.pk, 'reproducible': False}),
+                             content_type='application/json')
+        self.assertEqual(r.status_code, 404)
+        ajena.refresh_from_db()
+        self.assertIsNone(ajena.reproducible)
+
+    def test_las_nuevas_salen_por_comprobar(self):
+        self.client.post(reverse('anadir_cancion'), {'enlace': 'dQw4w9WgXcQ'})
+        self.assertContains(self.client.get(reverse('perfil')), 'data-comprobar')
+
+    def test_editar_una_cancion(self):
+        from .models import CancionLista
+        cancion = CancionLista.objects.create(perfil=self.ficha, video_id='aaaaaaaaaaa',
+                                              titulo='Viejo', reproducible=False)
+        # Sólo el título: el vídeo y lo que se sabía de él se quedan.
+        self.client.post(reverse('editar_cancion', args=[cancion.pk]),
+                         {'titulo': 'Nuevo', 'enlace': 'https://youtu.be/aaaaaaaaaaa'})
+        cancion.refresh_from_db()
+        self.assertEqual((cancion.titulo, cancion.video_id, cancion.reproducible),
+                         ('Nuevo', 'aaaaaaaaaaa', False))
+        # Otro enlace: hay que volver a comprobar si se puede oír.
+        self.client.post(reverse('editar_cancion', args=[cancion.pk]),
+                         {'titulo': 'Nuevo', 'enlace': 'https://www.youtube.com/watch?v=bbbbbbbbbbb'})
+        cancion.refresh_from_db()
+        self.assertEqual((cancion.video_id, cancion.reproducible), ('bbbbbbbbbbb', None))
+        # Pasar a un audio de otra web.
+        self.client.post(reverse('editar_cancion', args=[cancion.pk]),
+                         {'titulo': 'Otro', 'enlace': 'https://ejemplo.com/a.ogg'})
+        cancion.refresh_from_db()
+        self.assertEqual((cancion.origen, cancion.url, cancion.video_id), ('audio', 'https://ejemplo.com/a.ogg', ''))
+        # Algo que no es un enlace no cambia nada.
+        self.client.post(reverse('editar_cancion', args=[cancion.pk]),
+                         {'titulo': 'Mal', 'enlace': 'no es un enlace'})
+        cancion.refresh_from_db()
+        self.assertEqual(cancion.titulo, 'Otro')
+
+    def test_no_se_editan_canciones_ajenas(self):
+        from .models import CancionLista, PerfilUsuario
+        ajena = CancionLista.objects.create(
+            perfil=PerfilUsuario.objects.create(
+                usuario=User.objects.create_user('ajena2', password='clave-segura-123')),
+            video_id='ccccccccccc', titulo='Suya')
+        r = self.client.post(reverse('editar_cancion', args=[ajena.pk]),
+                             {'titulo': 'Mía', 'enlace': 'dQw4w9WgXcQ'})
+        self.assertEqual(r.status_code, 404)
+        ajena.refresh_from_db()
+        self.assertEqual(ajena.titulo, 'Suya')

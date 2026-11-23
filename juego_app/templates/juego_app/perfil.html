@@ -207,15 +207,134 @@
         <!-- ============================ Derecha ========================= -->
         <section class="panel-formulario">
             <h3 class="titulo-bloque">Biografía corta</h3>
-            <p class="ayuda">Unas líneas sobre ti. Máximo 300 caracteres.</p>
-            {{ form.biografia }}
-            <p class="contador"><span id="contador-bio">0</span>/300</p>
+            {% comment %}
+            Como el nombre: se ve como texto y, al pulsarlo, se cambia por la
+            caja para escribir. Esta página es siempre la del propio usuario,
+            así que la biografía que se edita es siempre la suya.
+            {% endcomment %}
+            <div class="zona-bio{% if form.biografia.errors %} editando{% endif %}" id="zona-bio">
+                <button type="button" class="bio-texto{% if not ficha.biografia %} bio-vacia{% endif %}"
+                        id="bio-boton" title="Pulsa para escribir tu biografía">
+                    {% if ficha.biografia %}{{ ficha.biografia|linebreaksbr }}{% else %}Pulsa aquí para contar algo sobre ti.{% endif %}
+                    <svg class="lapiz-mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="editor-bio">
+                    {{ form.biografia }}
+                    <div class="pie-bio">
+                        <span class="contador"><span id="contador-bio">0</span>/300</span>
+                        <button type="button" class="boton-bio boton-bio-cancelar" id="bio-cancelar">Cancelar</button>
+                        <button type="submit" class="boton-bio boton-bio-guardar">Guardar</button>
+                    </div>
+                </div>
+            </div>
             {% for error in form.biografia.errors %}
                 <p class="error">{{ error }}</p>
             {% endfor %}
-            <button type="submit" class="boton-guardar">Guardar biografía</button>
+
+            {% comment %}
+            Lista de música: canciones (YouTube, SoundCloud o audio) que suenan
+            con el reproductor de la cabecera, a la izquierda. El nombre de la lista y el
+            interruptor de "que suene de fondo" van en este formulario; añadir
+            y quitar canciones van en sus propios formularios (los de debajo
+            de éste), a los que apuntan los campos con form="...".
+            {% endcomment %}
+            <div class="bloque-musica">
+                <div class="cabecera-musica">
+                    <div class="zona-lista{% if form.lista_nombre.errors %} editando{% endif %}" id="zona-lista">
+                        <button type="button" class="lista-editable" id="lista-boton"
+                                title="Pulsa para cambiar el nombre de la lista">
+                            <span class="titulo-bloque lista-nombre">{{ ficha.nombre_de_lista }}</span>
+                            <svg class="lapiz-mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                        </button>
+                        <div class="editor-lista">
+                            {{ form.lista_nombre }}
+                            <button type="submit" class="boton-icono boton-ok" title="Guardar" aria-label="Guardar">✓</button>
+                        </div>
+                    </div>
+                    <label class="interruptor-musica" title="Que la lista suene por toda la web (menos en el juego)">
+                        {{ form.musica_de_fondo }}
+                        <span class="interruptor" aria-hidden="true"></span>
+                        <span>Que suene de fondo</span>
+                    </label>
+                </div>
+                {% for error in form.lista_nombre.errors %}<p class="error">{{ error }}</p>{% endfor %}
+                <p class="aviso-musica">
+                    <b>Consejo:</b> mejor canciones de SoundCloud. Las de YouTube
+                    rara vez dejan que se oigan fuera de su web.
+                </p>
+
+                {% if canciones %}
+                    <ol class="lista-canciones">
+                        {% for cancion in canciones %}
+                            {% comment %}
+                            reproducible: None = sin probar (el guion de abajo lo
+                            prueba al cargar), False = YouTube no la deja sonar aquí.
+                            {% endcomment %}
+                            <li class="cancion-fila{% if cancion.reproducible is False %} cancion-rota{% elif cancion.reproducible is None %} cancion-por-probar{% endif %}"
+                                data-cancion="{{ cancion.pk }}" data-origen="{{ cancion.origen }}" data-video="{{ cancion.video_id }}" data-url="{{ cancion.enlace }}"
+                                {% if not cancion.titulo %}data-sin-titulo{% endif %}
+                                {% if cancion.reproducible is None %}data-comprobar{% endif %}
+                                {% if cancion.reproducible is False %}title="No se puede oír desde esta web"{% endif %}>
+                                <button type="button" class="cancion-tocar" data-musica-tocar="{{ cancion.pk }}"
+                                        title="Escuchar" aria-label="Escuchar {{ cancion.titulo_para_mostrar }}">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+                                </button>
+                                <span class="cancion-aviso" aria-hidden="true">!</span>
+                                <span class="cancion-titulo" data-titulo-cancion="{{ cancion.pk }}">{{ cancion.titulo_para_mostrar }}</span>
+                                <a class="cancion-yt" href="{{ cancion.enlace }}" target="_blank" rel="noopener noreferrer"
+                                   title="Abrir el enlace ({{ cancion.get_origen_display }})" aria-label="Abrir el enlace">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </a>
+                                <button type="button" class="boton-icono" data-editar-cancion
+                                        title="Cambiar el título o el enlace"
+                                        aria-label="Editar {{ cancion.titulo_para_mostrar }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+                                <button type="submit" form="form-quitar-cancion"
+                                        formaction="{% url 'quitar_cancion' cancion.pk %}"
+                                        class="boton-icono boton-peligro" title="Quitar de la lista"
+                                        aria-label="Quitar {{ cancion.titulo_para_mostrar }}">×</button>
+                                {# Editor de la canción: sus campos van al formulario de esta canción, debajo. #}
+                                <div class="editor-cancion">
+                                    <input type="text" name="titulo" form="form-editar-{{ cancion.pk }}" class="campo"
+                                           value="{{ cancion.titulo }}" placeholder="Título (opcional)" maxlength="100" autocomplete="off">
+                                    <input type="text" name="enlace" form="form-editar-{{ cancion.pk }}" class="campo"
+                                           value="{{ cancion.enlace }}" placeholder="Enlace de la canción" maxlength="500" autocomplete="off" required>
+                                    <button type="submit" form="form-editar-{{ cancion.pk }}" class="boton-icono boton-ok"
+                                            title="Guardar" aria-label="Guardar">✓</button>
+                                    <button type="button" class="boton-icono boton-peligro" data-cancelar-edicion
+                                            title="Cancelar" aria-label="Cancelar">×</button>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p class="musica-vacia">Todavía no hay canciones. Añade un enlace de YouTube, de SoundCloud o de un audio con el «+».</p>
+                {% endif %}
+
+                {% if canciones|length < max_canciones %}
+                    <div class="nueva-cancion" id="nueva-cancion">
+                        <input type="text" name="titulo" form="form-cancion" class="campo" id="cancion-titulo"
+                               placeholder="Título (opcional)" maxlength="100" autocomplete="off">
+                        <input type="text" name="enlace" form="form-cancion" class="campo" id="cancion-enlace"
+                               placeholder="Enlace de la canción" maxlength="500" autocomplete="off">
+                        <button type="submit" form="form-cancion" class="boton-icono boton-ok" id="guardar-cancion"
+                                title="Añadir" aria-label="Añadir canción" hidden>✓</button>
+                        <button type="button" class="boton-icono boton-peligro" id="cancelar-cancion"
+                                title="Cancelar" aria-label="Cancelar">×</button>
+                    </div>
+                    <button type="button" class="boton-mas" id="anadir-cancion"
+                            title="Añadir una canción" aria-label="Añadir una canción">+</button>
+                {% endif %}
+                <p class="pista-redes">Hasta {{ max_canciones }} canciones: de YouTube, de SoundCloud o enlaces de audio (.mp3, .ogg…).</p>
+            </div>
         </section>
     </form>
+
+    {# Formularios de la lista de música (sus campos están arriba, con form="..."). #}
+    <form id="form-cancion" method="post" action="{% url 'anadir_cancion' %}" hidden>{% csrf_token %}</form>
+    <form id="form-quitar-cancion" method="post" action="" hidden>{% csrf_token %}</form>
+    {% for cancion in canciones %}
+        <form id="form-editar-{{ cancion.pk }}" method="post" action="{% url 'editar_cancion' cancion.pk %}" hidden>{% csrf_token %}</form>
+    {% endfor %}
 
     {{ tabla_signos|json_script:"tabla-signos" }}
 
@@ -730,6 +849,260 @@
         .editor-nombre .campo { text-align: center; }
         .perfil-rejilla .resumen-cuenta { margin: 2px 0 0 0; }
 
+        /* --- Biografía: texto pulsable que se abre en una caja -------- */
+        .bio-texto {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            background: none;
+            border: 1px dashed transparent;
+            border-radius: 8px;
+            color: #e6ecf7;
+            font-family: inherit;
+            font-size: 14.5px;
+            line-height: 1.65;
+            text-align: left;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            cursor: text;
+        }
+        .bio-texto:hover { border-color: #ff69b4; }
+        .bio-texto .lapiz-mini { margin-left: 4px; vertical-align: -2px; }
+        .bio-vacia { color: #9fb2d6; font-style: italic; }
+        .editor-bio { display: none; }
+        .zona-bio.editando .bio-texto { display: none; }
+        .zona-bio.editando .editor-bio { display: block; }
+        .editor-bio textarea.campo { resize: vertical; min-height: 110px; line-height: 1.6; }
+        .pie-bio {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .pie-bio .contador { margin: 0 auto 0 0; }
+        .boton-bio {
+            padding: 7px 16px;
+            border-radius: 16px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .boton-bio-guardar { background-color: #ff69b4; color: #ffffff; border: 1px solid #ff69b4; }
+        .boton-bio-guardar:hover { background-color: #ff1493; border-color: #ff1493; }
+        .boton-bio-cancelar { background: none; color: #e6ecf7; border: 1px solid rgba(159, 178, 214, 0.6); }
+        .boton-bio-cancelar:hover { border-color: #ffffff; }
+        html[data-modo="dia"] .bio-texto { color: #13254d; }
+        html[data-modo="dia"] .bio-vacia { color: #6b7a99; }
+        html[data-modo="dia"] .boton-bio-cancelar { color: #13254d; border-color: rgba(106, 0, 230, 0.35); }
+        html[data-modo="dia"] .boton-bio-cancelar:hover { border-color: #6a00e6; }
+        html[data-modo="dia"] .boton-bio-guardar { background-color: #d6157a; border-color: #d6157a; }
+
+        /* --- Lista de música ------------------------------------------ */
+        .bloque-musica {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(178, 60, 255, 0.45);
+        }
+        .cabecera-musica {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .lista-editable {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 8px 2px 0;
+            background: none;
+            border: 1px dashed transparent;
+            border-radius: 6px;
+            cursor: text;
+            font-family: inherit;
+        }
+        .lista-editable:hover { border-color: #ff69b4; }
+        .lista-nombre { margin: 0; font-weight: bold; }
+        /* Aviso bajo el nombre de la lista: SoundCloud mejor que YouTube. */
+        .aviso-musica {
+            margin: -4px 0 10px 0;
+            padding: 6px 10px;
+            font-size: 12px;
+            line-height: 1.5;
+            text-align: left;
+            color: #ffd98a;
+            background-color: rgba(255, 193, 7, 0.1);
+            border-left: 3px solid #ffb300;
+            border-radius: 4px;
+        }
+        html[data-modo="dia"] .aviso-musica { color: #8a5a00; background-color: #fff6df; }
+        .editor-lista { display: none; align-items: center; gap: 6px; }
+        .zona-lista.editando .lista-editable { display: none; }
+        .zona-lista.editando .editor-lista { display: flex; }
+        .editor-lista .campo { width: 220px; }
+
+        /* Interruptor de "que suene de fondo". */
+        .interruptor-musica {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #e6ecf7;
+            cursor: pointer;
+            user-select: none;
+        }
+        .interruptor-musica input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+        }
+        .interruptor {
+            position: relative;
+            width: 38px;
+            height: 21px;
+            flex-shrink: 0;
+            background-color: rgba(159, 178, 214, 0.35);
+            border-radius: 11px;
+            transition: background-color 0.2s;
+        }
+        .interruptor::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 15px;
+            height: 15px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+        .interruptor-musica input:checked + .interruptor { background-color: #ff69b4; }
+        .interruptor-musica input:checked + .interruptor::after { transform: translateX(17px); }
+        .interruptor-musica input:focus-visible + .interruptor { outline: 2px solid #ff69b4; outline-offset: 2px; }
+
+        .lista-canciones {
+            list-style: none;
+            margin: 0 0 8px 0;
+            padding: 0;
+        }
+        .cancion-fila {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px;
+            margin-bottom: 6px;
+            background-color: rgba(40, 78, 130, 0.55);
+            border-radius: 8px;
+        }
+        .cancion-tocar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+            padding: 0;
+            background-color: #ff69b4;
+            border: none;
+            border-radius: 50%;
+            color: #ffffff;
+            cursor: pointer;
+        }
+        .cancion-tocar:hover { background-color: #ff1493; }
+        .cancion-tocar svg { width: 13px; height: 13px; fill: currentColor; margin-left: 2px; }
+        .cancion-titulo {
+            flex: 1;
+            min-width: 0;
+            font-size: 13.5px;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: left;
+        }
+        /* La que YouTube no deja sonar aquí: sin ▶, con un aviso, tachada
+           y explicándolo. La que se está probando, con un "comprobando…". */
+        .cancion-aviso {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background-color: #c0392b;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 15px;
+        }
+        .cancion-rota .cancion-tocar { display: none; }
+        .cancion-rota .cancion-aviso { display: inline-flex; }
+        .cancion-rota { background-color: rgba(192, 57, 43, 0.18); }
+        .cancion-rota .cancion-titulo { opacity: 0.75; }
+        .cancion-rota .cancion-titulo::after,
+        .cancion-por-probar .cancion-titulo::after {
+            font-size: 11.5px;
+            font-style: italic;
+        }
+        .cancion-rota .cancion-titulo::after { content: ' · no se puede oír desde aquí'; color: #ff8a80; }
+        .cancion-por-probar .cancion-titulo::after { content: ' · comprobando…'; color: #9fb2d6; }
+        html[data-modo="dia"] .cancion-rota { background-color: #fdeaea; }
+        html[data-modo="dia"] .cancion-rota .cancion-titulo::after { color: #c0392b; }
+        html[data-modo="dia"] .cancion-por-probar .cancion-titulo::after { color: #6b7a99; }
+        /* Editando una canción: la fila se abre y enseña sus dos campos. */
+        .cancion-fila { flex-wrap: wrap; }
+        .editor-cancion {
+            display: none;
+            flex-basis: 100%;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 0 2px 0;
+        }
+        .editor-cancion .campo { flex: 1 1 160px; min-width: 0; }
+        .cancion-fila.editando .editor-cancion { display: flex; }
+        .cancion-fila.editando > .cancion-tocar,
+        .cancion-fila.editando > .cancion-aviso,
+        .cancion-fila.editando > .cancion-titulo,
+        .cancion-fila.editando > .cancion-yt,
+        .cancion-fila.editando > .boton-icono { display: none; }
+        .cancion-yt {
+            display: inline-flex;
+            color: #9fb2d6;
+        }
+        .cancion-yt:hover { color: #ffffff; }
+        .cancion-yt svg { width: 16px; height: 16px; }
+        .musica-vacia {
+            margin: 0 0 8px 0;
+            font-size: 13px;
+            font-style: italic;
+            color: #9fb2d6;
+            text-align: left;
+        }
+        .nueva-cancion {
+            display: none;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .nueva-cancion.abierta { display: flex; }
+        .nueva-cancion .campo { flex: 1 1 180px; min-width: 0; }
+
+        html[data-modo="dia"] .interruptor-musica { color: #13254d; }
+        html[data-modo="dia"] .interruptor { background-color: rgba(106, 0, 230, 0.2); }
+        html[data-modo="dia"] .interruptor-musica input:checked + .interruptor { background-color: #d6157a; }
+        html[data-modo="dia"] .cancion-fila { background-color: #eef1fb; }
+        html[data-modo="dia"] .cancion-titulo { color: #13254d; }
+        html[data-modo="dia"] .cancion-tocar { background-color: #d6157a; }
+        html[data-modo="dia"] .cancion-yt { color: #6a00e6; }
+        html[data-modo="dia"] .musica-vacia { color: #4a5b80; }
+
         /* --- Cumpleaños a la izquierda, signo a la derecha ------------ */
         .zona-cumple {
             display: flex;
@@ -1029,6 +1402,219 @@
         if (bio && contador) {
             bio.addEventListener('input', refrescarContador);
             refrescarContador();
+        }
+
+        // --- Lista de música -------------------------------------------
+        // El nombre se edita como el tuyo; el interruptor guarda al cambiar.
+        editable('zona-lista', 'lista-boton',
+                 document.getElementById('{{ form.lista_nombre.auto_id }}'));
+        var interruptor = document.getElementById('{{ form.musica_de_fondo.auto_id }}');
+        if (interruptor) { interruptor.addEventListener('change', guardar); }
+
+        // Comprobar las canciones recién añadidas. Si se pueden oír desde
+        // aquí sólo se sabe intentándolo: YouTube en un reproductor escondido
+        // y en silencio, SoundCloud preguntando a su reproductor si encuentra
+        // la canción, y un audio suelto viendo si el navegador lo puede
+        // cargar. De una en una, y el resultado se apunta para no tener que
+        // volver a probarla.
+        var porProbar = Array.prototype.slice.call(document.querySelectorAll('[data-comprobar]'));
+        function apuntarCancion(fila, datosCancion) {
+            datosCancion.cancion = parseInt(fila.getAttribute('data-cancion'), 10);
+            return fetch('{% url "titular_cancion" %}', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify(datosCancion)
+            }).catch(function () { /* se volverá a probar la próxima vez */ });
+        }
+        function cajaEscondida() {
+            var caja = document.createElement('div');
+            caja.style.cssText = 'position:fixed;left:-9999px;top:0;width:200px;height:200px;overflow:hidden;';
+            document.body.appendChild(caja);
+            return caja;
+        }
+
+        // Cada prueba llama a "acabar" con true (suena), false (no se puede)
+        // o null (no se sabe), y con el título si lo ha averiguado. Devuelve
+        // una función para limpiar lo que haya montado.
+        var PRUEBAS = {
+            youtube: function (fila, acabar) {
+                var caja = cajaEscondida();
+                var hueco = document.createElement('div');
+                caja.appendChild(hueco);
+                var prueba = null;
+                if (!window.musicaCargarYouTube) { acabar(null); return function () {}; }
+                window.musicaCargarYouTube(function () {
+                    prueba = new YT.Player(hueco, {
+                        width: '200', height: '200',
+                        videoId: fila.getAttribute('data-video'),
+                        playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, origin: window.location.origin },
+                        events: {
+                            onReady: function () { prueba.mute(); prueba.playVideo(); },
+                            onStateChange: function (evento) {
+                                if (evento.data === YT.PlayerState.PLAYING) {
+                                    var d = prueba.getVideoData ? prueba.getVideoData() : null;
+                                    acabar(true, d && d.title);
+                                }
+                            },
+                            onError: function () { acabar(false); }
+                        }
+                    });
+                });
+                return function () {
+                    try { if (prueba && prueba.destroy) { prueba.destroy(); } } catch (e) { /* ya no estaba */ }
+                    caja.parentNode && caja.parentNode.removeChild(caja);
+                };
+            },
+            soundcloud: function (fila, acabar) {
+                var caja = cajaEscondida();
+                if (!window.musicaCargarSoundCloud) { acabar(null); return function () {}; }
+                window.musicaCargarSoundCloud(function () {
+                    var marco = document.createElement('iframe');
+                    marco.width = '200'; marco.height = '200';
+                    marco.src = 'https://w.soundcloud.com/player/?auto_play=false&url=' +
+                                encodeURIComponent(fila.getAttribute('data-url'));
+                    caja.appendChild(marco);
+                    var widget = SC.Widget(marco);
+                    widget.bind(SC.Widget.Events.READY, function () {
+                        widget.getCurrentSound(function (sonido) {
+                            acabar(!!sonido, sonido && sonido.title);
+                        });
+                    });
+                    widget.bind(SC.Widget.Events.ERROR, function () { acabar(false); });
+                });
+                return function () { caja.parentNode && caja.parentNode.removeChild(caja); };
+            },
+            audio: function (fila, acabar) {
+                var prueba = new Audio();
+                prueba.muted = true;
+                prueba.preload = 'metadata';
+                prueba.addEventListener('loadedmetadata', function () { acabar(true); });
+                prueba.addEventListener('error', function () { acabar(false); });
+                prueba.src = fila.getAttribute('data-url');
+                return function () { prueba.removeAttribute('src'); prueba.load(); };
+            }
+        };
+
+        function probarSiguiente() {
+            var fila = porProbar.shift();
+            if (!fila) { return; }
+            var terminado = false;
+            var limpiar = function () {};
+            function acabar(resultado, nombre) {
+                if (terminado) { return; }
+                terminado = true;
+                clearTimeout(reloj);
+                fila.classList.remove('cancion-por-probar');
+                fila.removeAttribute('data-comprobar');
+                if (resultado === false) {
+                    fila.classList.add('cancion-rota');
+                    fila.title = 'No se puede oír desde esta web';
+                    apuntarCancion(fila, { reproducible: false });
+                } else if (resultado === true) {
+                    var titulo = fila.querySelector('.cancion-titulo');
+                    if (nombre && titulo && fila.hasAttribute('data-sin-titulo')) {
+                        titulo.textContent = nombre;
+                        fila.removeAttribute('data-sin-titulo');
+                    }
+                    apuntarCancion(fila, { reproducible: true, titulo: nombre || '' });
+                }
+                setTimeout(function () { limpiar(); probarSiguiente(); }, 0);
+            }
+            // Sin respuesta en 15 segundos (conexión lenta, la web caída...):
+            // se deja sin marcar y se prueba otra vez la próxima visita.
+            var reloj = setTimeout(function () { acabar(null); }, 15000);
+            var prueba = PRUEBAS[fila.getAttribute('data-origen')] || PRUEBAS.audio;
+            limpiar = prueba(fila, acabar);
+        }
+        // El reproductor (que trae los cargadores de YouTube y SoundCloud)
+        // va al final de la página: se espera a que esté.
+        if (porProbar.length) {
+            var esperasReproductor = 0;
+            (function esperarReproductor() {
+                if (window.musicaCargarYouTube || ++esperasReproductor > 50) { probarSiguiente(); return; }
+                setTimeout(esperarReproductor, 100);
+            })();
+        }
+
+        // Editar una canción: el lápiz abre sus campos; × los cierra como
+        // estaban.
+        Array.prototype.forEach.call(document.querySelectorAll('[data-editar-cancion]'), function (lapiz) {
+            var fila = lapiz.closest('.cancion-fila');
+            var campos = fila.querySelectorAll('.editor-cancion input');
+            var originales = Array.prototype.map.call(campos, function (c) { return c.value; });
+            lapiz.addEventListener('click', function () {
+                fila.classList.add('editando');
+                campos[0].focus();
+            });
+            var cerrar = function () {
+                Array.prototype.forEach.call(campos, function (c, i) { c.value = originales[i]; });
+                fila.classList.remove('editando');
+                lapiz.focus();
+            };
+            fila.querySelector('[data-cancelar-edicion]').addEventListener('click', cerrar);
+            Array.prototype.forEach.call(campos, function (c) {
+                c.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); cerrar(); } });
+            });
+        });
+
+        // Los ▶: los toca el reproductor de abajo (_reproductor_musica.html).
+        Array.prototype.forEach.call(document.querySelectorAll('[data-musica-tocar]'), function (boton) {
+            boton.addEventListener('click', function () {
+                if (window.musicaTocar) { window.musicaTocar(parseInt(boton.getAttribute('data-musica-tocar'), 10)); }
+            });
+        });
+
+        // Añadir: el «+» abre los campos; el ✓ sólo sale con un enlace escrito.
+        var nuevaCancion = document.getElementById('nueva-cancion');
+        var masCancion = document.getElementById('anadir-cancion');
+        var enlaceCancion = document.getElementById('cancion-enlace');
+        var okCancion = document.getElementById('guardar-cancion');
+        if (nuevaCancion && masCancion && enlaceCancion && okCancion) {
+            var refrescarOkCancion = function () { okCancion.hidden = !enlaceCancion.value.trim(); };
+            enlaceCancion.addEventListener('input', refrescarOkCancion);
+            masCancion.addEventListener('click', function () {
+                nuevaCancion.classList.add('abierta');
+                masCancion.hidden = true;
+                document.getElementById('cancion-titulo').focus();
+            });
+            document.getElementById('cancelar-cancion').addEventListener('click', function () {
+                Array.prototype.forEach.call(nuevaCancion.querySelectorAll('input'), function (campo) { campo.value = ''; });
+                refrescarOkCancion();
+                nuevaCancion.classList.remove('abierta');
+                masCancion.hidden = false;
+            });
+        }
+
+        // --- Biografía: se abre al pulsar el texto -----------------------
+        // Intro escribe un salto de línea (es un texto largo); se guarda con
+        // el botón o con Ctrl+Intro. Escape o «Cancelar» la dejan como estaba.
+        var zonaBio = document.getElementById('zona-bio');
+        var botonBio = document.getElementById('bio-boton');
+        var cancelarBio = document.getElementById('bio-cancelar');
+        if (zonaBio && botonBio && bio) {
+            var bioOriginal = bio.value;
+            var cerrarBio = function () {
+                bio.value = bioOriginal;
+                refrescarContador();
+                zonaBio.classList.remove('editando');
+                botonBio.focus();
+            };
+            botonBio.addEventListener('click', function () {
+                zonaBio.classList.add('editando');
+                bio.focus();
+                bio.setSelectionRange(bio.value.length, bio.value.length);
+            });
+            if (cancelarBio) { cancelarBio.addEventListener('click', cerrarBio); }
+            bio.addEventListener('keydown', function (evento) {
+                if (evento.key === 'Escape') {
+                    evento.preventDefault();
+                    cerrarBio();
+                } else if (evento.key === 'Enter' && (evento.ctrlKey || evento.metaKey)) {
+                    evento.preventDefault();
+                    guardar();
+                }
+            });
         }
     })();
     </script>

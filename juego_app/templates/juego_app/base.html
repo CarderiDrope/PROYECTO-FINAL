@@ -79,7 +79,11 @@
              * el resto con flex: no se veían entre sí y se amontonaban.)
              */
             display: grid;
-            grid-template-columns: 1fr auto 1fr;
+            /* minmax(0, 1fr): las dos columnas de los lados miden SIEMPRE lo
+               mismo, aunque lo de dentro (el reproductor de música a la
+               izquierda) no quepa. Con un 1fr a secas, la columna crece hasta
+               lo que mida su contenido y empuja el texto fuera del centro. */
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
             align-items: center;
             column-gap: 20px;
         }
@@ -89,9 +93,12 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            /* Un poco hacia dentro desde la esquina, donde antes iba el
-               logo. */
-            margin-left: 100px;
+            /* Aquí va el mando de la lista de música (se mete solo, ver
+               _reproductor_musica.html): pegado a la izquierda, como el
+               saludo y los botones lo están a la derecha. */
+            margin-left: -18px;
+            min-width: 0;
+            max-width: calc(100% + 18px);
         }
         .main-header > .texto-cabecera {
             grid-column: 2;
@@ -1389,5 +1396,7 @@
         pintarBoton();
     })();
     </script>
+    {# La lista de música del perfil (ver context_processors.musica_de_fondo). #}
+    {% if musica %}{% include 'juego_app/_reproductor_musica.html' %}{% endif %}
 </body>
 </html>

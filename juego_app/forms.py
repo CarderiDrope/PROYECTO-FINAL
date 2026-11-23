@@ -10,7 +10,7 @@ from django.forms import inlineformset_factory
 from django.utils import timezone
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from .models import PerfilUsuario, RedSocial
+from .models import CancionLista, PerfilUsuario, RedSocial
 
 # Nombre visible: letras (con acentos y ñ), cifras, espacios y unos pocos
 # signos. Se deja fuera todo lo demás para que nadie se ponga de nombre algo
@@ -122,7 +122,8 @@ class PerfilForm(forms.ModelForm):
 
     class Meta:
         model = PerfilUsuario
-        fields = ('foto', 'nombre_visible', 'fecha_nacimiento', 'biografia')
+        fields = ('foto', 'nombre_visible', 'fecha_nacimiento', 'biografia',
+                  'lista_nombre', 'musica_de_fondo')
         widgets = {
             # accept sólo filtra lo que ofrece el diálogo de archivos del
             # sistema; lo que decide de verdad es preparar_foto(), que abre el
@@ -152,6 +153,11 @@ class PerfilForm(forms.ModelForm):
                 'maxlength': 300,
                 'placeholder': 'Cuéntanos algo sobre ti...',
             }),
+            'lista_nombre': forms.TextInput(attrs={
+                'class': 'campo',
+                'placeholder': PerfilUsuario.NOMBRE_LISTA_POR_DEFECTO,
+                'maxlength': 40,
+            }),
         }
 
     def __init__(self, *args, **kwargs):
@@ -173,6 +179,9 @@ class PerfilForm(forms.ModelForm):
         # Ningún campo es obligatorio: un perfil a medias es válido.
         for campo in self.fields.values():
             campo.required = False
+
+    def clean_lista_nombre(self):
+        return (self.cleaned_data.get('lista_nombre') or '').strip()
 
     def clean_nombre_visible(self):
         nombre = (self.cleaned_data.get('nombre_visible') or '').strip()
@@ -345,3 +354,89 @@ RedesFormSet = inlineformset_factory(
     max_num=MAX_REDES,
     validate_max=True,
 )
+
+
+# --------------------------------------------------------------------------- #
+# Lista de música del perfil
+# --------------------------------------------------------------------------- #
+
+# Las once letras de un vídeo de YouTube, en cualquiera de las formas en que
+# se suele copiar el enlace: youtube.com/watch?v=, youtu.be/, /shorts/,
+# /embed/, /live/ o music.youtube.com. También vale pegar el código suelto.
+_VIDEO_ID = r'([A-Za-z0-9_-]{11})'
+_ENLACES_YOUTUBE = [
+    re.compile(r'^' + _VIDEO_ID + r'$'),
+    re.compile(r'^(?:https?://)?(?:www\.|m\.|music\.)?youtube\.com/watch\?(?:.*&)?v=' + _VIDEO_ID + r'(?:[&#].*)?$'),
+    re.compile(r'^(?:https?://)?(?:www\.|m\.)?youtube\.com/(?:shorts|embed|live)/' + _VIDEO_ID + r'(?:[?&#/].*)?$'),
+    re.compile(r'^(?:https?://)?youtu\.be/' + _VIDEO_ID + r'(?:[?&#/].*)?$'),
+]
+
+
+_ENLACE_SOUNDCLOUD = re.compile(
+    r'^https?://(?:www\.|m\.)?(?:soundcloud\.com|on\.soundcloud\.com)/\S+$',
+    re.IGNORECASE,
+)
+
+
+def id_de_video_youtube(texto):
+    """El identificador del vídeo, o None si el texto no es de YouTube."""
+    texto = (texto or '').strip()
+    for patron in _ENLACES_YOUTUBE:
+        encontrado = patron.match(texto)
+        if encontrado:
+            return encontrado.group(1)
+    return None
+
+
+def origen_de_enlace(texto):
+    """De dónde es un enlace de canción: (origen, video_id, url) o None.
+
+    YouTube y SoundCloud tienen su propio reproductor; cualquier otra
+    dirección http(s) se intentará tocar como audio. Sólo http y https: un
+    "javascript:..." guardado aquí acabaría en el reproductor de la web.
+    """
+    from .models import CancionLista
+
+    texto = (texto or '').strip()
+    video_id = id_de_video_youtube(texto)
+    if video_id:
+        return CancionLista.YOUTUBE, video_id, ''
+    if not re.match(r'^https?://[^\s/]+\.[^\s/]+', texto, re.IGNORECASE):
+        return None
+    if _ENLACE_SOUNDCLOUD.match(texto):
+        return CancionLista.SOUNDCLOUD, '', texto
+    return CancionLista.AUDIO, '', texto
+
+
+class CancionForm(forms.Form):
+    """Añadir una canción a la lista: el enlace (de YouTube, de SoundCloud o
+    de un audio de cualquier web) y, si se quiere, el título con el que se
+    verá."""
+
+    enlace = forms.CharField(
+        max_length=500,
+        widget=forms.TextInput(attrs={
+            'class': 'campo', 'placeholder': 'Enlace de la canción',
+            'autocomplete': 'off',
+        }),
+    )
+    titulo = forms.CharField(
+        max_length=100, required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'campo', 'placeholder': 'Título (opcional)',
+            'autocomplete': 'off',
+        }),
+    )
+
+    def clean_enlace(self):
+        """Devuelve (origen, video_id, url)."""
+        origen = origen_de_enlace(self.cleaned_data.get('enlace'))
+        if not origen:
+            raise forms.ValidationError(
+                'Eso no parece un enlace. Copia la dirección entera, '
+                'empezando por https://'
+            )
+        return origen
+
+    def clean_titulo(self):
+        return (self.cleaned_data.get('titulo') or '').strip()

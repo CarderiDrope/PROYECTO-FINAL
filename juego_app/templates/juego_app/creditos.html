@@ -2,13 +2,238 @@
 
 {% block title %}Créditos - La Botica{% endblock %}
 
+{% load static %}
+
 {% block clase_barra_pa %} bajo-menu{% endblock %}
 
 {% block content %}
 
-    <!-- Página provisional: el contenido de los créditos se hará más
-         adelante. -->
     <h2 class="titulo-pagina">Créditos</h2>
-    <p>Próximamente.</p>
+    <div class="respiro" aria-hidden="true"></div>
+
+    <div class="creditos">
+
+        <section class="credito-panel">
+            <h3 class="credito-titulo">Sobre este proyecto</h3>
+            <p>
+                Mi nombre es Cinta Manrique del Pino, y esta página web es mi
+                proyecto final del curso de Python, de la escuela Tokio School.
+                En este apartado quiero aprovechar para señalar qué partes he
+                hecho yo, en qué web me he inspirado, y de dónde he sacado el
+                arte de la web.
+            </p>
+        </section>
+
+        <section class="credito-panel">
+            <h3 class="credito-titulo">Diseño y programación</h3>
+            <p>
+                <b>Diseño de la página web:</b> está inspirada en Eldarya y
+                Corazón de Melón, ambas pertenecientes a la compañía francesa
+                Beemoov. Respecto al apartado de la programación, decir que la
+                he hecho valiéndome de Python y HTML, usando como apoyo la
+                técnica del vibe coding con Claude Code: Open.
+            </p>
+            <div class="inspiraciones">
+                <figure>
+                    <a href="{% static 'juego_app/img/creditos/eldarya.jpg' %}" target="_blank" rel="noopener">
+                        <img src="{% static 'juego_app/img/creditos/eldarya.jpg' %}"
+                             alt="Captura de la web de Eldarya" loading="lazy">
+                    </a>
+                    <figcaption>Eldarya</figcaption>
+                </figure>
+                <figure>
+                    <a href="{% static 'juego_app/img/creditos/cdm.jpg' %}" target="_blank" rel="noopener">
+                        <img src="{% static 'juego_app/img/creditos/cdm.jpg' %}"
+                             alt="Captura de la web de Corazón de Melón" loading="lazy">
+                    </a>
+                    <figcaption>Corazón de Melón</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="credito-panel">
+            <h3 class="credito-titulo">Arte del videojuego</h3>
+            <p>
+                El videojuego otome incorporado en la web es de invención mía,
+                tanto la historia como el diseño de los personajes. Sin
+                embargo, los fondos son de diversos artistas que os dejo aquí
+                abajo:
+            </p>
+            <h4 class="credito-subtitulo">Artistas</h4>
+            <ul class="lista-autores">
+                <li><span class="autor">Anas Khalil</span>
+                    <a href="https://anasofoz.artstation.com/" target="_blank" rel="noopener noreferrer">anasofoz.artstation.com</a></li>
+                <li><span class="autor">Anastasiia Kononova</span>
+                    <a href="https://www.artstation.com/cenceil1" target="_blank" rel="noopener noreferrer">artstation.com/cenceil1</a></li>
+                <li><span class="autor">João Vitor Maschio</span>
+                    <a href="https://www.artstation.com/joaov_maschio" target="_blank" rel="noopener noreferrer">artstation.com/joaov_maschio</a></li>
+                <li><span class="autor">MR. Arthur</span>
+                    <a href="https://www.artstation.com/tigpeek/store?tab=digital_product" target="_blank" rel="noopener noreferrer">artstation.com/tigpeek</a></li>
+                <li><span class="autor">Mustafa Qasim</span>
+                    <a href="https://galaxystore.samsung.com/detail/com.mobeasyapp.app.anime_scenery_wallpaper.anime.a?cntyCd=ESP" target="_blank" rel="noopener noreferrer">Galaxy Store</a></li>
+                <li><span class="autor">PQE</span>
+                    <a href="https://www.artstation.com/artwork/B96bz" target="_blank" rel="noopener noreferrer">artstation.com/artwork/B96bz</a></li>
+                <li><span class="autor">Sophie Almecija</span>
+                    <a href="https://www.artstation.com/sophiealmecija/store?tab=digital_product" target="_blank" rel="noopener noreferrer">artstation.com/sophiealmecija</a></li>
+                <li><span class="autor">Umeshu Lovers</span>
+                    <a href="https://www.artstation.com/umeshulovers" target="_blank" rel="noopener noreferrer">artstation.com/umeshulovers</a></li>
+                <li><span class="autor">Vincent Lau</span>
+                    <a href="https://www.artstation.com/vincentlau" target="_blank" rel="noopener noreferrer">artstation.com/vincentlau</a></li>
+                <li><span class="autor">弥生がるた</span>
+                    <a href="https://game-creators.camp/works/aLQxLABqqKN9vnRgM1jq" target="_blank" rel="noopener noreferrer">game-creators.camp</a></li>
+            </ul>
+            <h4 class="credito-subtitulo">Arte generado con IA</h4>
+            <ul class="lista-autores">
+                <li><span class="autor">Artificial Dimension</span>
+                    <a href="https://www.artstation.com/ad_studio/store?tab=digital_product" target="_blank" rel="noopener noreferrer">artstation.com/ad_studio</a></li>
+                <li><span class="autor">Germain Linder</span>
+                    <a href="https://www.artstation.com/marketplace/p/jrXjY/alibaba-cave-treasure-chest-pirate-1000-png-collection" target="_blank" rel="noopener noreferrer">artstation.com/marketplace/p/jrXjY</a></li>
+            </ul>
+        </section>
+
+        <section class="credito-panel">
+            <h3 class="credito-titulo">Banda sonora</h3>
+            <p>
+                En cuanto a la banda sonora del mismo, he usado las piezas
+                compuestas por estos artistas:
+            </p>
+            <ul class="lista-autores">
+                <li><span class="autor"><span class="cancion">«Celtic Fantasy (Acoustic) Loop»</span> de Ebunny</span>
+                    <a href="https://pixabay.com/users/ebunny-22480773/" target="_blank" rel="noopener noreferrer">pixabay.com/users/ebunny</a></li>
+                <li><span class="autor"><span class="cancion">«Ominous/Dark Medieval/Fantasy Song»</span> de Montogoronto</span>
+                    <a href="https://pixabay.com/users/montogoronto-34345685/" target="_blank" rel="noopener noreferrer">pixabay.com/users/montogoronto</a></li>
+                <li><span class="autor"><span class="cancion">«Medieval Fantasy Music»</span> de RoyaltyFreeMusicStudio</span>
+                    <a href="https://pixabay.com/users/royaltyfreemusicstudio-41310078/" target="_blank" rel="noopener noreferrer">pixabay.com/users/royaltyfreemusicstudio</a></li>
+            </ul>
+        </section>
+
+    </div>
+
+    <style>
+        .creditos {
+            max-width: 820px;
+            margin: 0 auto;
+            text-align: left;
+        }
+        /* Paneles como los de la Ayuda: azul marino de noche, blanco con
+           toque lavanda de día. */
+        .credito-panel {
+            margin-bottom: 18px;
+            padding: 18px 24px 20px 24px;
+            background: linear-gradient(180deg,
+                rgba(13, 31, 74, 0.94) 0%, rgba(21, 59, 99, 0.94) 100%);
+            border: 1px solid #b23cff;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+        .credito-titulo {
+            margin: 0 0 12px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(178, 60, 255, 0.45);
+            font-size: 19px;
+            font-weight: 800;
+            color: #ff69b4;
+            /* Outline blanco, como los rótulos rosas del resto de la web. */
+            text-shadow:
+                -1.5px -1.5px 0 #ffffff, 1.5px -1.5px 0 #ffffff,
+                -1.5px 1.5px 0 #ffffff, 1.5px 1.5px 0 #ffffff,
+                0 -1.5px 0 #ffffff, 0 1.5px 0 #ffffff,
+                -1.5px 0 0 #ffffff, 1.5px 0 0 #ffffff;
+        }
+        .credito-panel p {
+            margin: 0 0 10px 0;
+            font-size: 14.5px;
+            line-height: 1.7;
+            color: #e6ecf7;
+        }
+        .credito-panel p:last-child { margin-bottom: 0; }
+        .credito-panel b { color: #ff9ed2; }
+
+        /* Las dos capturas de las webs de inspiración, una al lado de la
+           otra. Pulsando se abren a tamaño completo. */
+        .inspiraciones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .inspiraciones figure { margin: 0; }
+        .inspiraciones img {
+            display: block;
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid #b23cff;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+            transition: transform 0.18s ease-out;
+        }
+        .inspiraciones a:hover img { transform: scale(1.02); }
+        .inspiraciones figcaption {
+            margin-top: 7px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+            color: #ff9ed2;
+        }
+        html[data-modo="dia"] .inspiraciones figcaption { color: #d6157a; }
+
+        /* Subtítulos de los dos grupos de artistas (sin IA / con IA). */
+        .credito-subtitulo {
+            margin: 18px 0 2px 0;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            color: #c9a6ff;
+        }
+        html[data-modo="dia"] .credito-subtitulo { color: #6a00e6; }
+
+        /* En la banda sonora, el título de la pieza va delante del autor. */
+        .cancion {
+            font-weight: normal;
+            font-style: italic;
+            color: #ff9ed2;
+            margin-right: 4px;
+        }
+        html[data-modo="dia"] .cancion { color: #d6157a; }
+
+        /* Autores: nombre a la izquierda y su enlace a la derecha. */
+        .lista-autores {
+            list-style: none;
+            margin: 6px 0 0 0;
+            padding: 0;
+        }
+        .lista-autores li {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 4px 16px;
+            padding: 9px 4px;
+            border-bottom: 1px solid rgba(159, 178, 214, 0.2);
+            font-size: 14.5px;
+        }
+        .lista-autores li:last-child { border-bottom: none; }
+        .autor {
+            font-weight: bold;
+            color: #ffffff;
+        }
+        .lista-autores a {
+            color: #ff9ed2;
+            text-decoration: none;
+            word-break: break-all;
+        }
+        .lista-autores a:hover { text-decoration: underline; }
+
+        /* --- Modo diurno ---------------------------------------------- */
+        html[data-modo="dia"] .credito-panel {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.97) 0%, rgba(244, 240, 253, 0.97) 100%);
+        }
+        html[data-modo="dia"] .credito-titulo { color: #d6157a; }
+        html[data-modo="dia"] .credito-panel p,
+        html[data-modo="dia"] .autor { color: #13254d; }
+        html[data-modo="dia"] .credito-panel b { color: #d6157a; }
+        html[data-modo="dia"] .lista-autores li { border-bottom-color: rgba(106, 0, 230, 0.15); }
+        html[data-modo="dia"] .lista-autores a { color: #6a00e6; }
+    </style>
 
 {% endblock %}
