@@ -292,6 +292,7 @@
          * hacen más alta. Al pasar el ratón se marca un círculo detrás; el de
          * salir, además, se tiñe de rojo, porque te saca de la web.
          */
+        .modo-btn,
         .ayuda-btn,
         .logout-btn {
             display: inline-flex;
@@ -307,6 +308,7 @@
             cursor: pointer;
             transition: background-color 0.15s, color 0.15s;
         }
+        .modo-btn svg,
         .ayuda-btn svg,
         .logout-btn svg {
             width: 24px;
@@ -314,13 +316,20 @@
             /* La sombra de la banda (ver .user-info) también para los iconos. */
             filter: drop-shadow(0 1px 2px rgba(10, 30, 70, 0.85));
         }
+        .modo-btn:hover,
         .ayuda-btn:hover {
             background-color: rgba(255, 255, 255, 0.15);
         }
+        /* De noche se ofrece el sol, en amarillo; de día, la luna. */
+        .modo-btn .icono-sol { color: #ffd54f; }
+        .modo-btn .icono-luna { display: none; }
+        html[data-modo="dia"] .modo-btn .icono-sol { display: none; }
+        html[data-modo="dia"] .modo-btn .icono-luna { display: block; }
         .logout-btn:hover {
             background-color: rgba(231, 76, 60, 0.25);
             color: #ff8b8b;
         }
+        .modo-btn:focus-visible,
         .ayuda-btn:focus-visible,
         .logout-btn:focus-visible {
             outline: 2px solid #ffffff;
@@ -459,6 +468,10 @@
             color: #ffffff;
             text-shadow: 0 1px 4px rgba(10, 10, 30, 0.75);
         }
+        /* El hueco que dejan los textos de introducción quitados (debajo del
+           título de Capítulos, Biblioteca, Perfil y Tienda): lo que ocupaban,
+           para que la página respire igual. */
+        .respiro { height: 40px; }
         .barra-pa .pa-caja {
             gap: 8px;
             padding: 3px 20px 3px 8px;
@@ -656,9 +669,9 @@
     {# Para que una sección cambie el fondo de la web (ver biblioteca.html). #}
     {% block fondo_pagina %}{% endblock %}
     <script>
-        // Modo diurno / nocturno. Se elige en el Perfil y se recuerda en este
-        // navegador (localStorage); vale para el perfil, el inventario y la
-        // biblioteca. Va en el <head> para aplicarse antes de pintar nada: si
+        // Modo diurno / nocturno. Se cambia con el sol / la luna de la barra
+        // de arriba y se recuerda en este navegador (localStorage); vale para
+        // el perfil, el inventario, la biblioteca y la tienda. Va en el <head> para aplicarse antes de pintar nada: si
         // no, al recargar se vería un parpadeo azul antes de pasar a blanco.
         // Sin nada guardado, nocturno.
         try {
@@ -706,7 +719,22 @@
             <span>Hola,
                 <a href="{% url 'perfil' %}" class="enlace-perfil"
                    title="Ir a tu perfil (cuenta: {{ user.username }})">{{ nombre_jugador|default:user.username }}</a></span>
-            <!-- Ayuda: va aquí, entre el saludo y el botón de salir. -->
+            <!-- Modo diurno / nocturno, entre el saludo y la ayuda. Enseña
+                 el sol de noche (pasar a día) y la luna de día (pasar a
+                 noche). Lo maneja el guion del final de esta plantilla. -->
+            <button type="button" class="modo-btn" id="boton-modo"
+                    title="Cambiar a modo diurno" aria-label="Cambiar a modo diurno">
+                <svg class="icono-sol" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="4.5"/>
+                    <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+                </svg>
+                <svg class="icono-luna" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>
+                </svg>
+            </button>
+            <!-- Ayuda: va aquí, entre el modo y el botón de salir. -->
             <a href="{% url 'ayuda' %}" class="ayuda-btn"
                title="Ayuda: cómo funciona la web" aria-label="Ayuda">
                 <!-- Signo de interrogación dentro de un círculo. -->
@@ -1335,5 +1363,31 @@
     })();
     </script>
     {% endif %}
+    <script>
+    (function () {
+        'use strict';
+        // --- Modo diurno / nocturno (botón de la barra de arriba) ---------
+        // El <head> ya lo ha aplicado al cargar; esto sólo lo cambia.
+        var raiz = document.documentElement;
+        var boton = document.getElementById('boton-modo');
+        if (!boton) { return; }
+
+        function pintarBoton() {
+            var dia = raiz.getAttribute('data-modo') === 'dia';
+            var texto = dia ? 'Cambiar a modo nocturno' : 'Cambiar a modo diurno';
+            boton.title = texto;
+            boton.setAttribute('aria-label', texto);
+        }
+        boton.addEventListener('click', function () {
+            var dia = raiz.getAttribute('data-modo') !== 'dia';
+            if (dia) { raiz.setAttribute('data-modo', 'dia'); }
+            else { raiz.removeAttribute('data-modo'); }
+            try { localStorage.setItem('perfil-modo', dia ? 'dia' : 'noche'); }
+            catch (e) { /* sin almacenamiento: sólo dura esta página */ }
+            pintarBoton();
+        });
+        pintarBoton();
+    })();
+    </script>
 </body>
 </html>

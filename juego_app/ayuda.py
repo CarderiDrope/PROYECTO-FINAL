@@ -16,7 +16,6 @@ SECCIONES = [
     {
         'clave': 'pa',
         'titulo': 'Los PA (Puntos de Acción)',
-        'icono': '⚡',
         'preguntas': [
             {
                 'pregunta': '¿Qué son los PA?',
@@ -24,14 +23,17 @@ SECCIONES = [
                     'Son la energía con la que avanzas en la historia. Cada '
                     'paso que das en el juego cuesta 1 PA, así que marcan '
                     'cuánto puedes jugar de una sentada.\n\n'
-                    'Los tienes siempre a la vista, en el contador de arriba '
-                    'a la derecha.',
+                    'Los tienes siempre a la vista en el contador de PA: en '
+                    'Inicio, arriba a la derecha; en la pantalla de Jugar, en '
+                    'la misma línea que el aviso de guardado; y en las demás '
+                    'secciones, justo debajo del menú.',
             },
             {
                 'pregunta': '¿Cómo consigo PA?',
                 'respuesta':
-                    'Gratis, cada día. Junto al contador de PA aparece un '
-                    'regalo: púlsalo y se te ingresan 1000 PA de golpe.\n\n'
+                    'Gratis, cada día. A la izquierda del contador de PA '
+                    'aparece un paquete de regalo: púlsalo y se te ingresan '
+                    '1000 PA de golpe.\n\n'
                     'Sólo hay un regalo por día: después de recogerlo '
                     'desaparece hasta el día siguiente. Si no lo pulsas, te '
                     'sigue esperando. Y lo que no gastes no se pierde, se '
@@ -74,8 +76,10 @@ SECCIONES = [
                 'pregunta': '¿Puedo comprar PA?',
                 'respuesta':
                     'No. La Tienda existe, pero es una maqueta: enseña cómo '
-                    'quedaría la sección y nada más. No hay forma de pagar ni '
-                    'de que un paquete sume PA a tu cuenta.\n\n'
+                    'quedaría la sección y nada más, y lo avisa arriba del '
+                    'todo. Los paquetes, con sus frascos y su precio en '
+                    'euros en el botón, son de muestra: no hay forma de pagar '
+                    'ni de que un paquete sume PA a tu cuenta.\n\n'
                     'Todos los PA de este proyecto se consiguen gratis, '
                     'conectándote cada día.',
             },
@@ -84,13 +88,14 @@ SECCIONES = [
     {
         'clave': 'partida',
         'titulo': 'Jugar y guardar',
-        'icono': '🎮',
         'preguntas': [
             {
                 'pregunta': '¿Tengo que guardar la partida?',
                 'respuesta':
                     'No. Se guarda sola mientras juegas, y va ligada a tu '
-                    'cuenta, no al navegador.\n\n'
+                    'cuenta, no al navegador. Encima del juego verás el aviso '
+                    '«Progreso guardado en tu cuenta» con la hora del último '
+                    'guardado.\n\n'
                     'Eso quiere decir que puedes cerrar la pestaña, entrar '
                     'desde otro ordenador y seguir exactamente donde lo '
                     'dejaste.',
@@ -161,7 +166,6 @@ SECCIONES = [
     {
         'clave': 'relectura',
         'titulo': 'Releer capítulos (sin que cuente)',
-        'icono': '🔁',
         'preguntas': [
             {
                 'pregunta': '¿Qué es «Releer capítulo (Sin PAs)»?',
@@ -215,6 +219,16 @@ SECCIONES = [
                     'cómodo.',
             },
             {
+                'pregunta': '¿Cómo sé que estoy releyendo y no jugando de verdad?',
+                'respuesta':
+                    'Por el título de la pantalla de juego: en vez de «Jugar» '
+                    'pone «Relectura - Capítulo X». Justo debajo tienes el '
+                    'aviso «Repetición libre», que te recuerda que nada de lo '
+                    'que hagas cuenta.\n\n'
+                    'Durante una relectura no aparece el aviso de «Progreso '
+                    'guardado», porque tu partida no se está tocando.',
+            },
+            {
                 'pregunta': '¿Qué pasa cuando la termino?',
                 'respuesta':
                     'Vuelves a la sección de capítulos y su guardado '
@@ -227,7 +241,6 @@ SECCIONES = [
     {
         'clave': 'perfil',
         'titulo': 'Tu perfil',
-        'icono': '👤',
         'preguntas': [
             {
                 'pregunta': '¿Por qué hay dos nombres distintos?',
@@ -238,7 +251,10 @@ SECCIONES = [
                     'cuando quieras en Perfil, pulsando sobre él. Es el que '
                     'aparece en el '
                     'saludo de arriba y el que usa el juego para dirigirse a '
-                    'ti. Si lo dejas vacío, se usa el de la cuenta.',
+                    'ti. Si lo dejas vacío, se usa el de la cuenta.\n\n'
+                    'Cuando los dos no coinciden, el de la cuenta aparece en '
+                    'pequeño justo debajo del de tu perfil, para que no se te '
+                    'olvide con cuál entras.',
             },
             {
                 'pregunta': '¿Para qué sirve poner mi cumpleaños?',
@@ -257,7 +273,27 @@ SECCIONES = [
                     'PNG, WEBP y GIF, hasta 5 MB.\n\n'
                     'Se guarda una única foto por cuenta: al subir otra '
                     'sustituye a la anterior. Se cambia con el lápiz que hay '
-                    'junto a la foto, y se quita con la papelera.',
+                    'junto a la foto, y se quita con la papelera. La nueva se '
+                    've al momento, sin recargar la página.',
+            },
+            {
+                'pregunta': '¿Cómo añado mis redes sociales?',
+                'respuesta':
+                    'En Perfil, debajo de tu cumpleaños, pulsa el «+». Elige '
+                    'la red (YouTube, Instagram, TikTok, Twitch, X, Discord, '
+                    'Bluesky, Tumblr, itch.io u otra) y escribe tu usuario o '
+                    'el enlace. El ✓ para guardarla sólo aparece cuando has '
+                    'rellenado las dos cosas; si te arrepientes, cancélalo '
+                    'con la ×.\n\n'
+                    'Puedes tener hasta 5. Para quitar una, pulsa la × que '
+                    'tiene al lado.',
+            },
+            {
+                'pregunta': '¿Dónde escribo algo sobre mí?',
+                'respuesta':
+                    'En el recuadro de la derecha del Perfil, «Biografía '
+                    'corta». Admite hasta 300 caracteres y se guarda con el '
+                    'botón «Guardar biografía».',
             },
             {
                 'pregunta': 'He cambiado mi nombre y el juego sigue con el viejo',
@@ -270,7 +306,6 @@ SECCIONES = [
     {
         'clave': 'coleccion',
         'titulo': 'Biblioteca e inventario',
-        'icono': '📚',
         'preguntas': [
             {
                 'pregunta': '¿Qué guarda la Biblioteca?',
@@ -279,7 +314,19 @@ SECCIONES = [
                     'los archivos que encuentras. Cada ficha se desbloquea '
                     'sola en cuanto aparece en la historia: algunas al llegar '
                     'al capítulo, y otras justo en el momento en que pasas '
-                    'por ese sitio.',
+                    'por ese sitio.\n\n'
+                    'Los lugares y los personajes tienen cada uno su ficha, '
+                    'con su imagen, su descripción y el capítulo en el que '
+                    'aparecen.',
+            },
+            {
+                'pregunta': '¿Cómo leo un archivo?',
+                'respuesta':
+                    'En Biblioteca, entra en «Archivos». Cada sobre de la '
+                    'cuadrícula es un documento que has encontrado: púlsalo '
+                    'y su contenido aparece en el panel de la derecha.\n\n'
+                    'Las casillas grises con una interrogación son los que '
+                    'todavía no has descubierto.',
             },
             {
                 'pregunta': '¿Por qué no veo lo que me falta por descubrir?',
@@ -289,6 +336,17 @@ SECCIONES = [
                     'por adelantado.\n\n'
                     'Por eso sólo se te dice cuántas fichas te quedan, no '
                     'cuáles.',
+            },
+            {
+                'pregunta': '¿Cómo funciona el inventario?',
+                'respuesta':
+                    'Tus objetos se ven en una cuadrícula de 5 × 5. Pulsa '
+                    'cualquiera y a la derecha verás qué es, si lo tienes o '
+                    'ya lo usaste, y en qué capítulo lo conseguiste.\n\n'
+                    'Arriba tienes tres pestañas: «En tu mochila» enseña lo '
+                    'que llevas encima, «Ya utilizados» lo que ya has gastado '
+                    'y «Todos», todo junto. La cuadrícula cambia según la '
+                    'pestaña que elijas.',
             },
             {
                 'pregunta': 'Repito un capítulo, ¿qué pasa con mis objetos?',
@@ -307,14 +365,44 @@ SECCIONES = [
                     'que llevas es tu cuenta, no la partida guardada, así que '
                     'un objeto que se pierda por un fallo vuelve solo.\n\n'
                     'Lo único que no vuelve es lo que ya has gastado: eso '
-                    'aparece abajo, en «Ya utilizados».',
+                    'aparece en la pestaña «Ya utilizados».',
+            },
+        ],
+    },
+    {
+        'clave': 'aspecto',
+        'titulo': 'Modo diurno y nocturno',
+        'preguntas': [
+            {
+                'pregunta': '¿Cómo cambio entre el modo diurno y el nocturno?',
+                'respuesta':
+                    'Con el botón del sol y la luna de la barra de arriba, '
+                    'entre tu saludo y el botón de ayuda. De noche enseña el '
+                    'sol (pulsa para pasar a día) y de día, la luna (pulsa '
+                    'para volver a noche).\n\n'
+                    'El modo nocturno pone los paneles en azul marino con '
+                    'letras claras; el diurno, en blanco con un toque lavanda '
+                    'y letras oscuras.',
+            },
+            {
+                'pregunta': '¿Qué partes de la web cambian?',
+                'respuesta':
+                    'Los paneles del Perfil, el Inventario, las secciones de '
+                    'la Biblioteca, la Tienda y esta Ayuda. El resto de la '
+                    'web, y el propio juego, se ven siempre igual.',
+            },
+            {
+                'pregunta': '¿Por qué en otro ordenador me sale el otro modo?',
+                'respuesta':
+                    'Porque el modo se recuerda en el navegador, no en tu '
+                    'cuenta. Cada navegador guarda su elección: cámbialo una '
+                    'vez en el nuevo y se quedará así.',
             },
         ],
     },
     {
         'clave': 'problemas',
         'titulo': 'Si algo no va bien',
-        'icono': '🔧',
         'preguntas': [
             {
                 'pregunta': 'El juego no carga o se queda en negro',

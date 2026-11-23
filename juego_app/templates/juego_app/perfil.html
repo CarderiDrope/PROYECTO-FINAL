@@ -21,9 +21,8 @@
 {% block content %}
 
     <h2 class="titulo-pagina">Tu perfil</h2>
-    <p class="intro-perfil">
-        Así es como te ve el resto de la web. Puedes cambiarlo cuando quieras.
-    </p>
+    {# Aquí iba un texto de introducción: se quitó y se deja su hueco. #}
+    <div class="respiro" aria-hidden="true"></div>
 
     {% if messages %}
         <ul class="avisos">
@@ -47,14 +46,6 @@
     "de un toque" (foto, papelera, quitar una red) se guardan al momento; los
     que se escriben, al pulsar Intro, el botón ✓ o al salir del campo.
     {% endcomment %}
-    <div class="barra-modo">
-        <button type="button" class="boton-modo" id="boton-modo" aria-pressed="false">
-            <svg class="icono-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <svg class="icono-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg>
-            <span id="texto-modo">Modo diurno</span>
-        </button>
-    </div>
-
     <form class="perfil-rejilla" id="form-perfil" method="post" novalidate
           enctype="multipart/form-data">
         {% csrf_token %}
@@ -599,39 +590,6 @@
             }
         }
 
-        /* ==== Interruptor de modo ========================================== */
-        .barra-modo {
-            max-width: 1100px;
-            margin: 0 auto 12px auto;
-            display: flex;
-            justify-content: flex-end;
-        }
-        .boton-modo {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 7px 16px;
-            border: 1px solid #b23cff;
-            border-radius: 20px;
-            background: rgba(13, 31, 74, 0.9);
-            color: #ffffff;
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .boton-modo:hover { border-color: #ff69b4; }
-        .boton-modo svg { width: 18px; height: 18px; }
-        /* En nocturno se ofrece el sol (pasar a diurno) y al revés. */
-        .icono-sol { color: #ffd54f; }
-        .icono-luna { display: none; color: #6a00e6; }
-        html[data-modo="dia"] .icono-sol { display: none; }
-        html[data-modo="dia"] .icono-luna { display: inline; }
-        html[data-modo="dia"] .boton-modo {
-            background: #ffffff;
-            color: #13254d;
-        }
-
         /* ==== Modo diurno ===================================================
          * Lo mismo, con los colores dados la vuelta: paneles blancos y los
          * textos en el azul marino que antes era el fondo. Los rosas se
@@ -884,27 +842,6 @@
         'use strict';
 
         var formulario = document.getElementById('form-perfil');
-
-        // --- Modo diurno / nocturno --------------------------------------
-        var raiz = document.documentElement;
-        var botonModo = document.getElementById('boton-modo');
-        var textoModo = document.getElementById('texto-modo');
-
-        function pintarBotonModo() {
-            var dia = raiz.getAttribute('data-modo') === 'dia';
-            textoModo.textContent = dia ? 'Modo nocturno' : 'Modo diurno';
-            botonModo.setAttribute('aria-pressed', dia ? 'true' : 'false');
-        }
-        botonModo.addEventListener('click', function () {
-            var dia = raiz.getAttribute('data-modo') !== 'dia';
-            if (dia) { raiz.setAttribute('data-modo', 'dia'); }
-            else { raiz.removeAttribute('data-modo'); }
-            // La misma clave que lee base.html en todas las páginas.
-            try { localStorage.setItem('perfil-modo', dia ? 'dia' : 'noche'); }
-            catch (e) { /* sin almacenamiento: sólo dura esta visita */ }
-            pintarBotonModo();
-        });
-        pintarBotonModo();
 
         function guardar() {
             // requestSubmit respeta los botones de envío y los eventos; el

@@ -11,6 +11,19 @@ precio y cuál sale más a cuenta.
 
 from .models import PaquetePA
 
+# El icono de cada paquete, que crece con el paquete: botellas como la del
+# logo (la del contador de PA), flores de lavanda y, en el más grande,
+# destellos. (botellas, flores, destellos) por cantidad de PA; va por la
+# cantidad y no por el nombre, que se puede cambiar desde el admin. Un paquete
+# que no esté aquí enseña su hueco vacío.
+ICONOS_POR_PAQUETE = {
+    500: (1, 0, False),
+    1200: (3, 0, False),
+    3500: (1, 1, False),
+    8000: (3, 2, False),
+    12000: (3, 4, True),
+}
+
 
 def catalogo():
     """Los paquetes publicados, cada uno con su comparación con el resto.
@@ -41,6 +54,9 @@ def catalogo():
             'descripcion': paquete.descripcion,
             'icono': paquete.icono or '⚡',
             'cantidad_pa': paquete.cantidad_pa,
+            'botellas': ICONOS_POR_PAQUETE.get(paquete.cantidad_pa, (0, 0, False))[0],
+            'flores': ICONOS_POR_PAQUETE.get(paquete.cantidad_pa, (0, 0, False))[1],
+            'destellos': ICONOS_POR_PAQUETE.get(paquete.cantidad_pa, (0, 0, False))[2],
             'precio': paquete.precio,
             'destacado': paquete.destacado,
             'pa_por_euro': paquete.pa_por_euro,

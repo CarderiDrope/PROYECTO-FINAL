@@ -26,7 +26,6 @@
          así que hay que dejar clarísimo que no lo es antes de que nadie se
          plantee sacar la tarjeta. -->
     <div class="aviso-maqueta">
-        <span class="aviso-icono">🚧</span>
         <div>
             <p class="aviso-titulo">Esta tienda es una maqueta</p>
             <p class="aviso-texto">
@@ -38,42 +37,91 @@
         </div>
     </div>
 
-    <p class="intro-tienda">
-        Tienes <b>{{ pa.saldo }} PA</b>. Cada día te espera un regalo de
-        {{ pa.pa_diarios }} más junto al contador, sin pagar nada.
-    </p>
+    {# Aquí iba un texto de introducción: se quitó y se deja su hueco. #}
+    <div class="respiro" aria-hidden="true"></div>
+
+    {% comment %}
+    La forma de las medallas ("El más popular", "Mejor precio"): un círculo
+    con el borde en ondas, como una orla. Se dibuja una vez aquí y cada
+    medalla la reutiliza con <use>.
+    {% endcomment %}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="forma-orla" viewBox="0 0 100 100">
+            <path d="M99.0 50.0 L98.2 51.9 L96.1 53.6 L93.5 55.1 L91.2 56.5 L90.2 58.0 L90.6 59.7 L92.1 61.9 L94.0 64.3 L95.3 66.7 L95.3 68.8 L93.8 70.2 L91.2 71.0 L88.2 71.4 L85.6 71.8 L84.1 72.8 L83.8 74.5 L84.4 77.1 L85.2 80.0 L85.4 82.7 L84.6 84.6 L82.7 85.4 L80.0 85.2 L77.1 84.4 L74.5 83.8 L72.8 84.1 L71.8 85.6 L71.4 88.2 L71.0 91.2 L70.2 93.8 L68.8 95.3 L66.7 95.3 L64.3 94.0 L61.9 92.1 L59.7 90.6 L58.0 90.2 L56.5 91.2 L55.1 93.5 L53.6 96.1 L51.9 98.2 L50.0 99.0 L48.1 98.2 L46.4 96.1 L44.9 93.5 L43.5 91.2 L42.0 90.2 L40.3 90.6 L38.1 92.1 L35.7 94.0 L33.3 95.3 L31.2 95.3 L29.8 93.8 L29.0 91.2 L28.6 88.2 L28.2 85.6 L27.2 84.1 L25.5 83.8 L22.9 84.4 L20.0 85.2 L17.3 85.4 L15.4 84.6 L14.6 82.7 L14.8 80.0 L15.6 77.1 L16.2 74.5 L15.9 72.8 L14.4 71.8 L11.8 71.4 L8.8 71.0 L6.2 70.2 L4.7 68.8 L4.7 66.7 L6.0 64.3 L7.9 61.9 L9.4 59.7 L9.8 58.0 L8.8 56.5 L6.5 55.1 L3.9 53.6 L1.8 51.9 L1.0 50.0 L1.8 48.1 L3.9 46.4 L6.5 44.9 L8.8 43.5 L9.8 42.0 L9.4 40.3 L7.9 38.1 L6.0 35.7 L4.7 33.3 L4.7 31.2 L6.2 29.8 L8.8 29.0 L11.8 28.6 L14.4 28.2 L15.9 27.2 L16.2 25.5 L15.6 22.9 L14.8 20.0 L14.6 17.3 L15.4 15.4 L17.3 14.6 L20.0 14.8 L22.9 15.6 L25.5 16.2 L27.2 15.9 L28.2 14.4 L28.6 11.8 L29.0 8.8 L29.8 6.2 L31.2 4.7 L33.3 4.7 L35.7 6.0 L38.1 7.9 L40.3 9.4 L42.0 9.8 L43.5 8.8 L44.9 6.5 L46.4 3.9 L48.1 1.8 L50.0 1.0 L51.9 1.8 L53.6 3.9 L55.1 6.5 L56.5 8.8 L58.0 9.8 L59.7 9.4 L61.9 7.9 L64.3 6.0 L66.7 4.7 L68.8 4.7 L70.2 6.2 L71.0 8.8 L71.4 11.8 L71.8 14.4 L72.8 15.9 L74.5 16.2 L77.1 15.6 L80.0 14.8 L82.7 14.6 L84.6 15.4 L85.4 17.3 L85.2 20.0 L84.4 22.9 L83.8 25.5 L84.1 27.2 L85.6 28.2 L88.2 28.6 L91.2 29.0 L93.8 29.8 L95.3 31.2 L95.3 33.3 L94.0 35.7 L92.1 38.1 L90.6 40.3 L90.2 42.0 L91.2 43.5 L93.5 44.9 L96.1 46.4 L98.2 48.1 Z"/>
+        </symbol>
+    </svg>
 
     <div class="rejilla-paquetes">
         {% for paquete in paquetes %}
             <article class="paquete{% if paquete.destacado %} destacado{% endif %}">
                 {% if paquete.destacado %}
-                    <span class="cinta">El más popular</span>
+                    <span class="medalla">
+                        <svg class="medalla-orla" viewBox="0 0 100 100" aria-hidden="true"><use href="#forma-orla"/></svg>
+                        <span class="medalla-texto">El más<br>popular</span>
+                    </span>
                 {% elif paquete.mejor_precio %}
-                    <span class="cinta cinta-precio">Mejor precio</span>
+                    <span class="medalla medalla-precio">
+                        <svg class="medalla-orla" viewBox="0 0 100 100" aria-hidden="true"><use href="#forma-orla"/></svg>
+                        <span class="medalla-texto">Mejor<br>precio</span>
+                    </span>
                 {% endif %}
 
-                <span class="paquete-icono">{{ paquete.icono }}</span>
-                <h3 class="paquete-nombre">{{ paquete.nombre }}</h3>
+                {% comment %}
+                El icono (ver ICONOS_POR_PAQUETE en tienda.py): una, dos o tres
+                botellas del logo, flores de lavanda a los lados y, en el más
+                grande, destellos. Los paquetes que no tengan icono dejan el
+                hueco del mismo tamaño, vacío.
+                {% endcomment %}
+                {% with botella='juego_app/img/favicon/icono-192.png' flor='juego_app/img/tienda/flor_lavanda.png' %}
+                <div class="paquete-icono botellas-{{ paquete.botellas }} flores-{{ paquete.flores }}" aria-hidden="true">
+                    {# Las flores de detrás, antes que las botellas. #}
+                    {% if paquete.flores >= 4 %}
+                        <img class="flor flor-3" src="{% static flor %}" alt="">
+                        <img class="flor flor-4" src="{% static flor %}" alt="">
+                    {% endif %}
+
+                    {% if paquete.botellas == 1 %}
+                        <img class="botella" src="{% static botella %}?v=2" alt="">
+                    {% elif paquete.botellas == 2 %}
+                        <img class="botella botella-espejo" src="{% static botella %}?v=2" alt="">
+                        <img class="botella botella-centro" src="{% static botella %}?v=2" alt="">
+                    {% elif paquete.botellas == 3 %}
+                        <img class="botella botella-izq" src="{% static botella %}?v=2" alt="">
+                        <img class="botella botella-der" src="{% static botella %}?v=2" alt="">
+                        <img class="botella botella-centro" src="{% static botella %}?v=2" alt="">
+                    {% endif %}
+
+                    {# Las de delante, a los lados de las botellas. #}
+                    {% if paquete.flores >= 1 %}
+                        <img class="flor flor-1" src="{% static flor %}" alt="">
+                    {% endif %}
+                    {% if paquete.flores >= 2 %}
+                        <img class="flor flor-2" src="{% static flor %}" alt="">
+                    {% endif %}
+
+                    {% if paquete.destellos %}
+                        {% for n in '12345' %}
+                            <svg class="destello destello-{{ n }}" viewBox="0 0 20 20">
+                                <path d="M10 0 C11 7 13 9 20 10 C13 11 11 13 10 20 C9 13 7 11 0 10 C7 9 9 7 10 0 Z"/>
+                            </svg>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                {% endwith %}
 
                 <p class="paquete-cantidad">
                     <b>{{ paquete.cantidad_pa }}</b> PA
                 </p>
 
-                {% if paquete.descripcion %}
-                    <p class="paquete-descripcion">{{ paquete.descripcion }}</p>
-                {% endif %}
-
-                <p class="paquete-ratio">{{ paquete.pa_por_euro }} PA por euro</p>
-
-                <p class="paquete-precio">{{ paquete.precio }} €</p>
 
                 <!-- El botón se ve y responde, pero no compra: abre el resumen,
                      que es donde el recorrido se corta. -->
                 <button type="button" class="boton-comprar"
-                        data-nombre="{{ paquete.nombre }}"
+                        data-nombre="{{ paquete.cantidad_pa }} PA"
                         data-pa="{{ paquete.cantidad_pa }}"
-                        data-precio="{{ paquete.precio }} €">
-                    Comprar
+                        data-precio="{{ paquete.precio }} €"
+                        aria-label="Comprar {{ paquete.cantidad_pa }} PA por {{ paquete.precio }} euros">
+                    {{ paquete.precio }} €
                 </button>
             </article>
         {% empty %}
@@ -121,14 +169,16 @@
             align-items: flex-start;
             gap: 14px;
             max-width: 820px;
-            margin: 0 auto 20px auto;
+            margin: 40px auto 20px auto;  /* aire bajo el título, como en el inventario */
             padding: 16px 20px;
             text-align: left;
-            background-color: #4a4130;
+            background: linear-gradient(180deg,
+                rgba(13, 31, 74, 0.94) 0%, rgba(21, 59, 99, 0.94) 100%);
             border: 1px solid #ffc107;
+            border-left: 4px solid #ffc107;
             border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
         }
-        .aviso-icono { font-size: 26px; line-height: 1.1; }
         .aviso-titulo {
             margin: 0 0 4px 0;
             font-size: 16px;
@@ -139,10 +189,11 @@
             margin: 0;
             font-size: 13.5px;
             line-height: 1.6;
-            color: #e0d7c4;
+            color: #e6ecf7;
         }
         .intro-tienda {
-            color: #bdbdbd;
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(10, 10, 30, 0.75);
             font-size: 14px;
             margin-bottom: 24px;
         }
@@ -152,7 +203,10 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 18px;
+            /* Hueco generoso entre paquetes: las botellas, las medallas y los
+               destellos se salen del recuadro, y con menos aire se pisaban
+               con los del de al lado o el de arriba. */
+            gap: 56px 44px;
             max-width: 1100px;
             margin: 0 auto;
         }
@@ -163,69 +217,197 @@
             align-items: center;
             width: 195px;
             padding: 22px 18px 18px 18px;
-            background-color: #3b3b3b;
-            border: 1px solid #4f4f4f;
+            /* El azul marino de los paneles del inventario y la biblioteca. */
+            background: linear-gradient(180deg,
+                rgba(13, 31, 74, 0.94) 0%, rgba(21, 59, 99, 0.94) 100%);
+            border: 1px solid #b23cff;
             border-radius: 10px;
-            box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            transition: transform 0.18s ease-out;
         }
         .paquete.destacado {
             border-color: #ff69b4;
             box-shadow: 0 0 18px rgba(255, 105, 180, 0.25);
         }
-        .cinta {
+        /* Al pasar el ratón el paquete crece unos píxeles (con transform, así
+           no empuja a los de al lado) y queda por encima de sus vecinos. */
+        .paquete:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .paquete { transition: none; }
+        }
+        /* Medalla de orla en la esquina de arriba a la izquierda, un poco
+           girada y saliéndose del recuadro. Por delante de las botellas, que
+           también sobresalen por arriba. */
+        .medalla {
             position: absolute;
-            top: -11px;
-            left: 50%;
-            transform: translateX(-50%);
-            white-space: nowrap;
-            font-size: 10.5px;
+            z-index: 6;
+            top: -22px;
+            left: -22px;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: rotate(-14deg);
+            filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.4));
+        }
+        .medalla-orla {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            fill: #ff69b4;
+            stroke: #ffffff;
+            stroke-width: 3;
+        }
+        .medalla-precio .medalla-orla { fill: #3fa34d; }
+        .medalla-texto {
+            position: relative;
+            font-size: 10px;
+            line-height: 1.15;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
-            padding: 3px 12px;
-            border-radius: 10px;
-            background-color: #ff69b4;
+            letter-spacing: 0.03em;
+            text-align: center;
             color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
         }
-        .cinta-precio { background-color: #4caf50; }
-        .paquete-icono { font-size: 38px; line-height: 1.2; }
-        .paquete-nombre {
-            margin: 6px 0 2px 0;
-            font-size: 16px;
-            color: #ffffff;
+        /* El hueco del icono: mismo tamaño en todos, tenga icono o no. */
+        .paquete-icono {
+            position: relative;
+            width: 110px;
+            height: 92px;
+            margin: 4px 0 8px 0;
         }
+        /* Más altas que su hueco a propósito: sobresalen un poco por encima
+           del borde de arriba del recuadro. */
+        .botella {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            height: 132px;
+            transform: translateX(-50%);
+            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+        }
+        /* Tres botellas: la del centro delante, y las otras dos un poco
+           detrás, más pequeñas, más arriba y algo más oscuras, para dar
+           sensación de profundidad. */
+        .botellas-3 .botella-centro { height: 126px; z-index: 2; }
+        .botellas-3 .botella-izq,
+        .botellas-3 .botella-der {
+            height: 100px;
+            bottom: 22px;
+            z-index: 1;
+            filter: brightness(0.82) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+        }
+        .botellas-3 .botella-izq { transform: translateX(-88%) rotate(-10deg); }
+        .botellas-3 .botella-der { transform: translateX(-12%) rotate(10deg); }
+
+        /* Dos botellas: la grande delante, un poco a la izquierda, y otra
+           igual pero reflejada (de espejo) detrás, a la derecha. */
+        .botellas-2 .botella-centro {
+            height: 126px;
+            z-index: 2;
+            transform: translateX(-62%);
+        }
+        .botellas-2 .botella-espejo {
+            height: 100px;
+            bottom: 16px;
+            z-index: 1;
+            transform: translateX(-8%) scaleX(-1) rotate(-8deg);
+        }
+
+        /* Flores de lavanda. La imagen se inclina hacia la derecha; las de
+           la izquierda van reflejadas para que se abran hacia fuera. */
+        .flor {
+            position: absolute;
+            bottom: -4px;
+            height: 96px;
+            z-index: 3;
+        }
+        .flores-1 .flor-1 { left: -42px; transform: scaleX(-1); }
+        .flores-2 .flor-1,
+        .flores-4 .flor-1 { left: -52px; transform: scaleX(-1) rotate(-6deg); }
+        .flores-2 .flor-2,
+        .flores-4 .flor-2 { right: -52px; transform: rotate(-6deg); }
+        /* Las dos de detrás del ramo grande: más pequeñas y más arriba. */
+        .flores-4 .flor-3,
+        .flores-4 .flor-4 { height: 80px; bottom: 26px; z-index: 0; }
+        .flores-4 .flor-3 { left: -22px; transform: scaleX(-1) rotate(14deg); }
+        .flores-4 .flor-4 { right: -22px; transform: rotate(14deg); }
+
+        /* Destellos: estrellitas de cuatro puntas que parpadean, cada una a
+           su ritmo. */
+        .destello {
+            position: absolute;
+            z-index: 4;
+            width: 16px;
+            height: 16px;
+            fill: #ffffff;
+            filter: drop-shadow(0 0 3px #ffd6f0) drop-shadow(0 0 6px #ff9ed2);
+            animation: destellar 2.4s ease-in-out infinite;
+        }
+        .destello-1 { top: -42px; left: 8px;  width: 18px; height: 18px; }
+        .destello-2 { top: -20px; right: -6px; animation-delay: 0.5s; }
+        .destello-3 { top: 18px;  left: -34px; width: 12px; height: 12px; animation-delay: 1.1s; }
+        .destello-4 { top: 6px;   right: -38px; width: 14px; height: 14px; animation-delay: 1.6s; }
+        .destello-5 { top: -52px; right: 26px; width: 11px; height: 11px; animation-delay: 0.9s; }
+        @keyframes destellar {
+            0%, 100% { opacity: 0.25; transform: scale(0.6) rotate(0deg); }
+            50%      { opacity: 1;    transform: scale(1.1) rotate(20deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .destello { animation: none; opacity: 0.9; }
+        }
+        /* De noche, sobre el azul marino: letras blancas con contorno rosa,
+           y los frascos con un brillo blanco alrededor (si no, se perdían
+           en el fondo). De día va al revés: ver el modo diurno, abajo. */
         .paquete-cantidad {
             margin: 0;
             font-size: 20px;
-            color: #ff9ed2;
-        }
-        .paquete-cantidad b { font-size: 24px; }
-        .paquete-descripcion {
-            margin: 8px 0 0 0;
-            font-size: 12px;
-            line-height: 1.5;
-            color: #b0b0b0;
-            flex-grow: 1;
-        }
-        .paquete-ratio {
-            margin: 10px 0 0 0;
-            font-size: 11px;
-            color: #8e8e8e;
-        }
-        .paquete-precio {
-            margin: 4px 0 14px 0;
-            font-size: 22px;
             font-weight: bold;
             color: #ffffff;
+            text-shadow:
+                 1px  0   0 #d6157a, -1px  0   0 #d6157a,
+                 0    1px 0 #d6157a,  0   -1px 0 #d6157a,
+                 1px  1px 0 #d6157a, -1px  1px 0 #d6157a,
+                 1px -1px 0 #d6157a, -1px -1px 0 #d6157a,
+                0 0 6px rgba(214, 21, 122, 0.6);
         }
+        .botella {
+            filter:
+                drop-shadow(0 0 3px rgba(255, 255, 255, 0.95))
+                drop-shadow(0 0 9px rgba(255, 255, 255, 0.6))
+                drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)) !important;
+        }
+        .flor {
+            filter:
+                drop-shadow(0 0 3px rgba(255, 255, 255, 0.95))
+                drop-shadow(0 0 8px rgba(255, 255, 255, 0.55));
+        }
+        /* Las de detrás, igual de brillantes pero algo más oscuras. */
+        .botellas-2 .botella-espejo,
+        .botellas-3 .botella-izq,
+        .botellas-3 .botella-der {
+            filter:
+                brightness(0.82)
+                drop-shadow(0 0 3px rgba(255, 255, 255, 0.95))
+                drop-shadow(0 0 9px rgba(255, 255, 255, 0.6)) !important;
+        }
+        .paquete-cantidad b { font-size: 24px; }
+        /* El botón lleva el precio del paquete en vez de "Comprar". */
         .boton-comprar {
+            margin-top: 10px;
             width: 100%;
             background-color: #ff69b4;
             color: #ffffff;
             border: none;
             padding: 10px;
             border-radius: 20px;
-            font-size: 14px;
+            font-size: 17px;
             font-weight: bold;
             font-family: inherit;
             cursor: pointer;
@@ -251,8 +433,9 @@
         .resumen {
             width: 100%;
             max-width: 420px;
-            background-color: #3b3b3b;
-            border: 1px solid #5a5a5a;
+            background: linear-gradient(180deg,
+                rgba(13, 31, 74, 0.98) 0%, rgba(21, 59, 99, 0.98) 100%);
+            border: 1px solid #b23cff;
             border-radius: 12px;
             padding: 24px;
             text-align: left;
@@ -270,7 +453,7 @@
             gap: 8px 16px;
             font-size: 14px;
         }
-        .resumen-lineas dt { color: #9e9e9e; }
+        .resumen-lineas dt { color: #b9c4dc; }
         .resumen-lineas dd {
             margin: 0;
             color: #ffffff;
@@ -280,12 +463,12 @@
         .resumen-aviso {
             margin: 0 0 18px 0;
             padding: 12px 14px;
-            background-color: #4a4130;
+            background-color: rgba(255, 193, 7, 0.12);
             border-left: 3px solid #ffc107;
             border-radius: 0 6px 6px 0;
             font-size: 12.5px;
             line-height: 1.6;
-            color: #e0d7c4;
+            color: #e6ecf7;
         }
         .resumen-botones {
             display: flex;
@@ -299,21 +482,71 @@
             font-size: 15px;
             font-weight: bold;
             font-family: inherit;
-            background-color: #555555;
-            color: #999999;
+            background-color: rgba(120, 130, 160, 0.45);
+            color: #c9d0e0;
             cursor: not-allowed;
         }
         .boton-cerrar {
             padding: 10px;
-            border: 1px solid #777777;
+            border: 1px solid #b23cff;
             border-radius: 20px;
             font-size: 14px;
             font-family: inherit;
             background: none;
-            color: #d6d6d6;
+            color: #e6ecf7;
             cursor: pointer;
         }
-        .boton-cerrar:hover { background-color: #4a4a4a; }
+        .boton-cerrar:hover { background-color: rgba(178, 60, 255, 0.2); }
+
+        /* --- Modo diurno (se elige en el Perfil) --------------------
+           Paneles blancos que se van a un lavanda casi blanco, y textos en
+           azul marino, como en el perfil, el inventario y la biblioteca. */
+        html[data-modo="dia"] .aviso-maqueta,
+        html[data-modo="dia"] .paquete,
+        html[data-modo="dia"] .resumen {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.97) 0%, rgba(244, 240, 253, 0.97) 100%);
+        }
+        html[data-modo="dia"] .aviso-titulo { color: #a86a00; }
+        html[data-modo="dia"] .aviso-texto,
+        html[data-modo="dia"] .resumen-lineas dd,
+        html[data-modo="dia"] .resumen-aviso { color: #13254d; }
+        /* De día: letras rosa intenso con contorno blanco, y los botones
+           del precio en lila. Los frascos, sin brillo: el fondo ya es
+           claro. */
+        html[data-modo="dia"] .paquete-cantidad {
+            color: #d6157a;
+            text-shadow:
+                 1px  0   0 #fff, -1px  0   0 #fff,
+                 0    1px 0 #fff,  0   -1px 0 #fff,
+                 1px  1px 0 #fff, -1px  1px 0 #fff,
+                 1px -1px 0 #fff, -1px -1px 0 #fff,
+                0 0 6px rgba(255, 255, 255, 0.6);
+        }
+        html[data-modo="dia"] .boton-comprar { background-color: #6a00e6; }
+        html[data-modo="dia"] .boton-comprar:hover { background-color: #5200b3; }
+        html[data-modo="dia"] .botella {
+            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)) !important;
+        }
+        /* Los destellos, de día, en tonos rosados: el blanco no se veía. */
+        html[data-modo="dia"] .destello {
+            fill: #ff69b4;
+            filter: drop-shadow(0 0 2px #ffd0ea) drop-shadow(0 0 5px #ff9ed2);
+        }
+        html[data-modo="dia"] .destello-2,
+        html[data-modo="dia"] .destello-5 { fill: #d6157a; }
+        html[data-modo="dia"] .flor {
+            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
+        }
+        html[data-modo="dia"] .botellas-2 .botella-espejo,
+        html[data-modo="dia"] .botellas-3 .botella-izq,
+        html[data-modo="dia"] .botellas-3 .botella-der {
+            filter: brightness(0.82) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)) !important;
+        }
+        html[data-modo="dia"] .resumen-lineas dt { color: #4a5b80; }
+        html[data-modo="dia"] .boton-pagar { background-color: #e2e5ee; color: #8a93a8; }
+        html[data-modo="dia"] .boton-cerrar { color: #13254d; }
+        html[data-modo="dia"] .boton-cerrar:hover { background-color: #f4f0fd; }
     </style>
 
     <script>

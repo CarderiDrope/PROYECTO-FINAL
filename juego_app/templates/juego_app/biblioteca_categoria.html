@@ -27,15 +27,7 @@
     <h2 class="titulo-pagina">{{ apartado.nombre }}</h2>
 
     {% if entradas %}
-        <p class="intro-apartado">
-            {{ entradas|length }}
-            {% if entradas|length == 1 %}{{ apartado.singular }}{% else %}{{ apartado.plural }}{% endif %}
-            descubierto{{ entradas|length|pluralize:"s" }}.
-            {% if por_descubrir %}
-                Te queda{{ por_descubrir|pluralize:"n" }} {{ por_descubrir }}
-                por descubrir.
-            {% endif %}
-        </p>
+        <div class="respiro" aria-hidden="true"></div>
 
         {% if apartado.slug == 'archivos' %}
         {% comment %}
