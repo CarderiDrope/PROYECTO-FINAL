@@ -328,6 +328,9 @@ msgstr "Quanto à banda sonora, usei peças compostas por estes artistas:"
 msgid "de %(autor)s"
 msgstr "de %(autor)s"
 
+msgid "Volver a la web principal"
+msgstr "Voltar à página principal"
+
 msgid "Juego"
 msgstr "Jogo"
 
@@ -508,6 +511,15 @@ msgstr "Adicionar uma rede social"
 msgid "Hasta %(n)s redes."
 msgstr "Até %(n)s redes."
 
+msgid "Cuenta"
+msgstr "Conta"
+
+msgid "Cambiar la contraseña"
+msgstr "Mudar a palavra-passe"
+
+msgid "Eliminar la cuenta"
+msgstr "Eliminar a conta"
+
 msgid "Biografía corta"
 msgstr "Biografia curta"
 
@@ -573,6 +585,15 @@ msgstr "Adicionar uma música"
 
 msgid "Hasta %(n)s canciones: de YouTube, de SoundCloud o enlaces de audio (.mp3, .ogg…)."
 msgstr "Até %(n)s músicas: do YouTube, do SoundCloud ou ligações de áudio (.mp3, .ogg…)."
+
+msgid "Se borrará todo: tu perfil, tu partida, tus PA, tu inventario, lo que has descubierto en la Biblioteca y tu lista de música. No se puede deshacer."
+msgstr "Será apagado tudo: o teu perfil, o teu jogo, os teus PA, o teu inventário, o que descobriste na Biblioteca e a tua lista de música. Não se pode desfazer."
+
+msgid "Escribe tu contraseña para confirmarlo"
+msgstr "Escreve a tua palavra-passe para confirmar"
+
+msgid "Eliminar mi cuenta"
+msgstr "Eliminar a minha conta"
 
 msgid "¿Quitar tu foto de perfil?"
 msgstr "Remover a tua foto de perfil?"
@@ -964,6 +985,18 @@ msgstr "E a lista de música?"
 
 msgid "Está en el Perfil, debajo de la biografía. Tiene su propia sección en esta ayuda: «Lista de música»."
 msgstr "Está no Perfil, por baixo da biografia. Tem a sua própria secção nesta ajuda: «Lista de música»."
+
+msgid "¿Cómo cambio mi contraseña o elimino mi cuenta?"
+msgstr "Como mudo a minha palavra-passe ou elimino a minha conta?"
+
+msgid ""
+"En el Perfil, debajo de las redes sociales, en el apartado «Cuenta». Para cambiar la contraseña tendrás que escribir la actual y dos veces la nueva; tu sesión sigue abierta.\n"
+"\n"
+"Eliminar la cuenta borra todo lo tuyo (perfil, partida, PA, inventario, Biblioteca y lista de música) y no se puede deshacer, así que te pedirá tu contraseña para confirmarlo."
+msgstr ""
+"No Perfil, por baixo das redes sociais, na secção «Conta». Para mudar a palavra-passe terás de escrever a atual e duas vezes a nova; a tua sessão continua aberta.\n"
+"\n"
+"Eliminar a conta apaga tudo o que é teu (perfil, jogo, PA, inventário, Biblioteca e lista de música) e não se pode desfazer, por isso vai pedir-te a palavra-passe para confirmar."
 
 msgid "He cambiado mi nombre y el juego sigue con el viejo"
 msgstr "Mudei o meu nome e o jogo continua com o antigo"
@@ -1382,8 +1415,41 @@ msgstr "Ficaste aqui. Podes voltar a jogá-lo quando quiseres."
 msgid "Ya lo terminaste. Repetirlo sustituirá tu partida guardada."
 msgstr "Já o terminaste. Repeti-lo vai substituir o teu jogo guardado."
 
+msgid "Página no encontrada"
+msgstr "Página não encontrada"
+
+msgid "Esta página no existe: puede que el enlace esté roto o que la dirección esté mal escrita. ¡Mejor regresa a la web principal!"
+msgstr "Esta página não existe: talvez a ligação esteja partida ou o endereço mal escrito. É melhor voltares à página principal!"
+
+msgid "¡Ups!"
+msgstr "Ups!"
+
+msgid "Algo ha salido mal"
+msgstr "Algo correu mal"
+
+msgid "Parece que has encontrado un camino inexplorado. ¡Mejor regresa a la web principal!"
+msgstr "Parece que encontraste um caminho inexplorado. É melhor voltares à página principal!"
+
+msgid "La contraseña actual no es correcta."
+msgstr "A palavra-passe atual não está correta."
+
+msgid "Las dos contraseñas nuevas no coinciden."
+msgstr "As duas palavras-passe novas não coincidem."
+
 msgid "Quitar la foto actual"
 msgstr "Remover a foto atual"
+
+msgid "Contraseña actual"
+msgstr "Palavra-passe atual"
+
+msgid "Contraseña nueva"
+msgstr "Palavra-passe nova"
+
+msgid "Repite la contraseña nueva"
+msgstr "Repete a palavra-passe nova"
+
+msgid "Tu contraseña"
+msgstr "A tua palavra-passe"
 
 msgid "Ese archivo no es una imagen que se pueda leer. Prueba con un JPG, un PNG o un WEBP."
 msgstr "Esse ficheiro não é uma imagem que se possa ler. Experimenta com um JPG, um PNG ou um WEBP."
@@ -1405,6 +1471,9 @@ msgstr "Um nome de utilizador não leva espaços."
 
 msgid "Eso no parece un enlace. Copia la dirección entera, empezando por https://"
 msgstr "Isso não parece uma ligação. Copia o endereço inteiro, começando por https://"
+
+msgid "La contraseña no es correcta."
+msgstr "A palavra-passe não está correta."
 
 msgid "desconocido"
 msgstr "desconhecido"
@@ -1436,6 +1505,9 @@ msgstr "Outra"
 msgid "Se ha descartado la repetición libre."
 msgstr "A repetição livre foi descartada."
 
+msgid "Tu cuenta se ha eliminado. ¡Hasta pronto!"
+msgstr "A tua conta foi eliminada. Até breve!"
+
 msgid "Canción quitada de tu lista."
 msgstr "Música removida da tua lista."
 
@@ -1450,6 +1522,9 @@ msgstr "Este jogo é de outra conta. Recarrega a página."
 
 msgid "Revisa los campos marcados en rojo."
 msgstr "Revê os campos marcados a vermelho."
+
+msgid "Tu contraseña se ha cambiado."
+msgstr "A tua palavra-passe foi alterada."
 
 msgid "Canción actualizada."
 msgstr "Música atualizada."

@@ -1,7 +1,7 @@
 """Las preguntas frecuentes de la web.
 
 Va en un módulo de Python y no en un modelo editable desde el panel de
-administración, al contrario que las noticias. El motivo es que esto no es
+administración. El motivo es que esto no es
 contenido, es documentación: cada respuesta describe cómo se comporta el
 código que tiene al lado. Teniéndolas aquí, quien cambie una regla del juego
 tiene la explicación en el mismo sitio y la corrige en el mismo commit; en una
@@ -304,6 +304,18 @@ SECCIONES = [
                 'respuesta':
                     gettext_lazy('Está en el Perfil, debajo de la biografía. Tiene su '
                     'propia sección en esta ayuda: «Lista de música».'),
+            },
+            {
+                'pregunta': gettext_lazy('¿Cómo cambio mi contraseña o elimino mi cuenta?'),
+                'respuesta':
+                    gettext_lazy('En el Perfil, debajo de las redes sociales, en el '
+                    'apartado «Cuenta». Para cambiar la contraseña tendrás '
+                    'que escribir la actual y dos veces la nueva; tu sesión '
+                    'sigue abierta.\n\n'
+                    'Eliminar la cuenta borra todo lo tuyo (perfil, partida, '
+                    'PA, inventario, Biblioteca y lista de música) y no se '
+                    'puede deshacer, así que te pedirá tu contraseña para '
+                    'confirmarlo.'),
             },
             {
                 'pregunta': gettext_lazy('He cambiado mi nombre y el juego sigue con el viejo'),

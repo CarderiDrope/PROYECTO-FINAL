@@ -25,6 +25,10 @@
             <h1 class="titulo-acceso">{% translate 'Iniciar sesión' %}</h1>
             <a class="otra-pagina" href="{% url 'registro' %}">{% translate 'Crear una cuenta' %}</a>
 
+            {% for mensaje in messages %}
+                <p class="aviso-acceso">{{ mensaje }}</p>
+            {% endfor %}
+
             <form method="post">
                 {% csrf_token %}
                 {{ form.as_p }}

@@ -1,5 +1,5 @@
 {
- "_info": "Traducciones del contenido de la base de datos (capítulos, fichas, objetos, noticias y paquetes). Las carga la migración 0047 en el campo 'traducciones' de cada registro. Claves: Modelo:identificador (número del capítulo, clave de la ficha/etapa/objeto, id de la noticia, PA del paquete).",
+ "_info": "Traducciones del contenido de la base de datos (capítulos, fichas, objetos y paquetes). Las carga la migración 0047 en el campo 'traducciones' de cada registro. Claves: Modelo:identificador (número del capítulo, clave de la ficha/etapa/objeto, PA del paquete).",
 
  "Capitulo:1": {
   "en": {"titulo": "The Arrival", "descripcion": "You arrive in the city for the first time. What secrets might it hold?"},
@@ -149,24 +149,6 @@
   "sjn": {"nombre": "Lanc i Sam", "descripcion": "Lanc dithen o ang, i anant Glen, i thôr, an i vaid dîn i sam e-sant dîn. Cola hi ennas ilaurui."}
  },
 
- "Noticia:1": {
-  "en": {"titulo": "You can now choose a chapter", "cuerpo": "The Chapters section lets you replay what you've already played or jump to the next one. Careful: when you replay a chapter, your current saved game is replaced by the new one."},
-  "fr": {"titulo": "Tu peux maintenant choisir un chapitre", "cuerpo": "La section Chapitres te permet de rejouer ce que tu as déjà joué ou de passer au suivant. Attention : en rejouant un chapitre, ta partie sauvegardée actuelle est remplacée par la nouvelle."},
-  "pt": {"titulo": "Já podes escolher o capítulo", "cuerpo": "A secção Capítulos deixa-te repetir o que já jogaste ou saltar para o seguinte. Atenção: ao repetir um capítulo, o teu jogo guardado atual é substituído pelo novo."},
-  "de": {"titulo": "Du kannst jetzt ein Kapitel wählen", "cuerpo": "Im Bereich Kapitel kannst du Gespieltes wiederholen oder zum nächsten springen. Achtung: Wenn du ein Kapitel wiederholst, wird dein aktueller Spielstand durch den neuen ersetzt."},
-  "it": {"titulo": "Ora puoi scegliere il capitolo", "cuerpo": "La sezione Capitoli ti permette di rigiocare ciò che hai già giocato o di passare al successivo. Attenzione: rigiocando un capitolo, la partita salvata attuale viene sostituita dalla nuova."},
-  "ja": {"titulo": "章を選べるようになりました", "cuerpo": "「章」のページで、プレイ済みの章をやり直したり次の章へ進んだりできます。注意：章をやり直すと、現在のセーブデータは新しいものに置き換わります。"},
-  "sjn": {"titulo": "Sí cilil i ran", "cuerpo": "Ned i Rain, ceril dant i dagnel, egor ceril i ran aphado. Tiro: ir ceril dant ran, i dagnath lîn heria nedh i vinui."}
- },
- "Noticia:2": {
-  "en": {"titulo": "Your progress travels with your account", "cuerpo": "You don't have to save anything by hand. The game saves itself and is linked to your user, so you can close the tab and carry on from another computer right where you left off."},
-  "fr": {"titulo": "Ta progression voyage avec ton compte", "cuerpo": "Tu n'as rien à sauvegarder à la main. La partie se sauvegarde toute seule et est liée à ton utilisateur : tu peux fermer l'onglet et reprendre sur un autre ordinateur là où tu t'étais arrêtée."},
-  "pt": {"titulo": "O teu progresso viaja com a tua conta", "cuerpo": "Não tens de guardar nada à mão. O jogo guarda-se sozinho e fica ligado ao teu utilizador, por isso podes fechar o separador e continuar noutro computador onde o deixaste."},
-  "de": {"titulo": "Dein Fortschritt reist mit deinem Konto", "cuerpo": "Du musst nichts von Hand speichern. Das Spiel speichert sich selbst und ist an deinen Benutzer gebunden – du kannst den Tab schließen und an einem anderen Computer genau dort weitermachen, wo du aufgehört hast."},
-  "it": {"titulo": "I tuoi progressi viaggiano con il tuo account", "cuerpo": "Non devi salvare niente a mano. La partita si salva da sola ed è legata al tuo utente, quindi puoi chiudere la scheda e continuare da un altro computer da dove avevi lasciato."},
-  "ja": {"titulo": "進行状況はアカウントと一緒に", "cuerpo": "手動で保存する必要はありません。ゲームは自動で保存され、あなたのユーザーに紐づいているので、タブを閉じても別のパソコンから続きを遊べます。"},
-  "sjn": {"titulo": "I lend lîn padra ah i eneth lîn", "cuerpo": "Ú-baur i dirad dim ned i chamm lîn. I dagnath tiria erui ar nestar na i eneth lîn: ceril hollo a gerio ned hen na adan dant."}
- },
 
  "PaquetePA:500": {
   "en": {"nombre": "Handful of AP", "descripcion": "To round off an afternoon left half-finished."},

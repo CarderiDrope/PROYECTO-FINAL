@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -19,13 +20,40 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-jtf^97_11v&g!x4@-m9ngjpbr^6c9h*xc#66lbm4n!dsjp_-9f'
+# La clave secreta firma las sesiones y los formularios: no puede estar
+# escrita en el código, que se sube a git. Se toma, por este orden:
+#   1. de la variable de entorno BOTICA_SECRET_KEY (la de un despliegue);
+#   2. del fichero .clave_secreta de la raíz del proyecto, que está en
+#      .gitignore. Si no existe, se crea con una clave nueva al arrancar, así
+#      que quien descargue el proyecto no tiene que configurar nada.
+def _clave_secreta():
+    desde_entorno = os.environ.get('BOTICA_SECRET_KEY')
+    if desde_entorno:
+        return desde_entorno
+    fichero = BASE_DIR / '.clave_secreta'
+    if fichero.exists():
+        return fichero.read_text(encoding='utf-8').strip()
+    from django.core.management.utils import get_random_secret_key
+    clave = get_random_secret_key()
+    fichero.write_text(clave, encoding='utf-8')
+    return clave
+
+
+SECRET_KEY = _clave_secreta()
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+#
+# Apagado: así quien entra en una dirección que no existe ve la página de
+# error de La Botica (juego_app/errores.py) y no la de depuración de Django,
+# que además enseña todas las rutas de la web. Para programar con la
+# depuración encendida, se arranca con la variable BOTICA_DEBUG a 1:
+#
+#     PowerShell:  $env:BOTICA_DEBUG = '1'; python manage.py runserver
+#     Git Bash:    BOTICA_DEBUG=1 python manage.py runserver
+DEBUG = os.environ.get('BOTICA_DEBUG', '0') != '0'
 
-ALLOWED_HOSTS = []
+# Sin DEBUG, Django sólo atiende a los nombres de esta lista.
+ALLOWED_HOSTS = [] if DEBUG else ['127.0.0.1', 'localhost']
 
 
 # Application definition
@@ -269,15 +297,9 @@ PA_EDITABLE = True
 #
 # Viaja como ?v=N en la dirección del iframe del juego. De ahí la copian el
 # game.zip y los dos guiones propios, de forma que el navegador no pueda servir
-# una versión vieja de ninguno.
-#
-# En desarrollo (DEBUG=True) NO se usa este valor: se calcula solo a partir de
-# la fecha de esos ficheros, en juego_app/context_processors.py. Así, al
-# regenerar la build basta con recargar, sin acordarse de tocar nada aquí.
-#
-# Este valor es el que se usa con DEBUG=False, donde los estáticos los sirve
-# otro servidor y la versión se fija al desplegar.
-VERSION_ESTATICOS = '8'
+# una versión vieja de ninguno. Se calcula sola a partir de la fecha de esos
+# ficheros (juego_app/context_processors.py): al regenerar la build basta con
+# recargar, sin acordarse de tocar nada aquí.
 
 # Cabecera Referrer-Policy. Django manda por defecto "same-origin", que no
 # deja salir el origen de la web hacia otros sitios. YouTube lo necesita para

@@ -285,35 +285,6 @@ class CapituloCompletado(models.Model):
                                               self.capitulo.numero)
 
 
-class Noticia(Traducible):
-    """Aviso para los jugadores, que se muestra en la portada.
-
-    Se escribe desde el panel de administración: la idea es poder contar
-    novedades (un capítulo nuevo, una corrección) sin tocar el código ni
-    volver a desplegar nada.
-    """
-
-    titulo = models.CharField(max_length=140)
-    cuerpo = models.TextField()
-    fecha = models.DateTimeField(default=timezone.now)
-    publicada = models.BooleanField(
-        default=True,
-        help_text='Desmárcalo para dejarla escrita sin que se vea todavía.',
-    )
-    destacada = models.BooleanField(
-        default=False,
-        help_text='Las destacadas salen primero y con el borde resaltado.',
-    )
-
-    class Meta:
-        ordering = ['-destacada', '-fecha']
-        verbose_name = 'noticia'
-        verbose_name_plural = 'noticias'
-
-    def __str__(self):
-        return self.titulo
-
-
 class PerfilUsuario(models.Model):
     """Ficha pública del jugador: cómo quiere que le llamen y qué cuenta de sí.
 

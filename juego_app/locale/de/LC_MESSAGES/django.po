@@ -328,6 +328,9 @@ msgstr "Für den Soundtrack habe ich Stücke dieser Künstler verwendet:"
 msgid "de %(autor)s"
 msgstr "von %(autor)s"
 
+msgid "Volver a la web principal"
+msgstr "Zurück zur Hauptseite"
+
 msgid "Juego"
 msgstr "Spiel"
 
@@ -508,6 +511,15 @@ msgstr "Ein soziales Netzwerk hinzufügen"
 msgid "Hasta %(n)s redes."
 msgstr "Bis zu %(n)s Netzwerke."
 
+msgid "Cuenta"
+msgstr "Konto"
+
+msgid "Cambiar la contraseña"
+msgstr "Passwort ändern"
+
+msgid "Eliminar la cuenta"
+msgstr "Konto löschen"
+
 msgid "Biografía corta"
 msgstr "Kurzbiografie"
 
@@ -573,6 +585,15 @@ msgstr "Ein Lied hinzufügen"
 
 msgid "Hasta %(n)s canciones: de YouTube, de SoundCloud o enlaces de audio (.mp3, .ogg…)."
 msgstr "Bis zu %(n)s Lieder: von YouTube, von SoundCloud oder Audio-Links (.mp3, .ogg…)."
+
+msgid "Se borrará todo: tu perfil, tu partida, tus PA, tu inventario, lo que has descubierto en la Biblioteca y tu lista de música. No se puede deshacer."
+msgstr "Alles wird gelöscht: dein Profil, dein Spielstand, deine AP, dein Inventar, was du in der Bibliothek entdeckt hast, und deine Musikliste. Das lässt sich nicht rückgängig machen."
+
+msgid "Escribe tu contraseña para confirmarlo"
+msgstr "Gib zur Bestätigung dein Passwort ein"
+
+msgid "Eliminar mi cuenta"
+msgstr "Mein Konto löschen"
 
 msgid "¿Quitar tu foto de perfil?"
 msgstr "Dein Profilbild entfernen?"
@@ -964,6 +985,18 @@ msgstr "Und die Musikliste?"
 
 msgid "Está en el Perfil, debajo de la biografía. Tiene su propia sección en esta ayuda: «Lista de música»."
 msgstr "Sie ist im Profil, unter der Biografie. Sie hat in dieser Hilfe einen eigenen Bereich: „Musikliste“."
+
+msgid "¿Cómo cambio mi contraseña o elimino mi cuenta?"
+msgstr "Wie ändere ich mein Passwort oder lösche mein Konto?"
+
+msgid ""
+"En el Perfil, debajo de las redes sociales, en el apartado «Cuenta». Para cambiar la contraseña tendrás que escribir la actual y dos veces la nueva; tu sesión sigue abierta.\n"
+"\n"
+"Eliminar la cuenta borra todo lo tuyo (perfil, partida, PA, inventario, Biblioteca y lista de música) y no se puede deshacer, así que te pedirá tu contraseña para confirmarlo."
+msgstr ""
+"Im Profil, unter den sozialen Netzwerken, im Bereich „Konto“. Um das Passwort zu ändern, gibst du das aktuelle und zweimal das neue ein; du bleibst angemeldet.\n"
+"\n"
+"Beim Löschen des Kontos wird alles von dir gelöscht (Profil, Spielstand, AP, Inventar, Bibliothek und Musikliste), und das lässt sich nicht rückgängig machen. Deshalb wirst du zur Bestätigung nach deinem Passwort gefragt."
 
 msgid "He cambiado mi nombre y el juego sigue con el viejo"
 msgstr "Ich habe meinen Namen geändert und das Spiel benutzt noch den alten"
@@ -1382,8 +1415,41 @@ msgstr "Hier hast du aufgehört. Du kannst es jederzeit noch einmal spielen."
 msgid "Ya lo terminaste. Repetirlo sustituirá tu partida guardada."
 msgstr "Du hast es schon abgeschlossen. Eine Wiederholung ersetzt deinen Spielstand."
 
+msgid "Página no encontrada"
+msgstr "Seite nicht gefunden"
+
+msgid "Esta página no existe: puede que el enlace esté roto o que la dirección esté mal escrita. ¡Mejor regresa a la web principal!"
+msgstr "Diese Seite gibt es nicht: Vielleicht ist der Link kaputt oder die Adresse falsch geschrieben. Geh lieber zurück zur Hauptseite!"
+
+msgid "¡Ups!"
+msgstr "Hoppla!"
+
+msgid "Algo ha salido mal"
+msgstr "Etwas ist schiefgelaufen"
+
+msgid "Parece que has encontrado un camino inexplorado. ¡Mejor regresa a la web principal!"
+msgstr "Sieht aus, als hättest du einen unerforschten Pfad gefunden. Geh lieber zurück zur Hauptseite!"
+
+msgid "La contraseña actual no es correcta."
+msgstr "Das aktuelle Passwort ist nicht korrekt."
+
+msgid "Las dos contraseñas nuevas no coinciden."
+msgstr "Die beiden neuen Passwörter stimmen nicht überein."
+
 msgid "Quitar la foto actual"
 msgstr "Aktuelles Foto entfernen"
+
+msgid "Contraseña actual"
+msgstr "Aktuelles Passwort"
+
+msgid "Contraseña nueva"
+msgstr "Neues Passwort"
+
+msgid "Repite la contraseña nueva"
+msgstr "Neues Passwort wiederholen"
+
+msgid "Tu contraseña"
+msgstr "Dein Passwort"
 
 msgid "Ese archivo no es una imagen que se pueda leer. Prueba con un JPG, un PNG o un WEBP."
 msgstr "Diese Datei ist kein lesbares Bild. Versuch es mit einem JPG, einem PNG oder einem WEBP."
@@ -1405,6 +1471,9 @@ msgstr "Ein Benutzername enthält keine Leerzeichen."
 
 msgid "Eso no parece un enlace. Copia la dirección entera, empezando por https://"
 msgstr "Das sieht nicht nach einem Link aus. Kopiere die ganze Adresse, beginnend mit https://"
+
+msgid "La contraseña no es correcta."
+msgstr "Das Passwort ist nicht korrekt."
 
 msgid "desconocido"
 msgstr "unbekannt"
@@ -1436,6 +1505,9 @@ msgstr "Andere"
 msgid "Se ha descartado la repetición libre."
 msgstr "Die freie Wiederholung wurde verworfen."
 
+msgid "Tu cuenta se ha eliminado. ¡Hasta pronto!"
+msgstr "Dein Konto wurde gelöscht. Bis bald!"
+
 msgid "Canción quitada de tu lista."
 msgstr "Lied aus deiner Liste entfernt."
 
@@ -1450,6 +1522,9 @@ msgstr "Dieser Spielstand gehört zu einem anderen Konto. Lade die Seite neu."
 
 msgid "Revisa los campos marcados en rojo."
 msgstr "Prüfe die rot markierten Felder."
+
+msgid "Tu contraseña se ha cambiado."
+msgstr "Dein Passwort wurde geändert."
 
 msgid "Canción actualizada."
 msgstr "Lied aktualisiert."

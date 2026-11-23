@@ -917,6 +917,9 @@ lo recarga, lo que cortaría la canción.
         if (evento.defaultPrevented) { return; }
         var form = evento.target;
         if (form.target && form.target !== '_self') { return; }
+        // data-recarga: un formulario que tiene que ir con una carga normal
+        // (p. ej. eliminar la cuenta, que acaba fuera de la web, en el login).
+        if (form.hasAttribute('data-recarga')) { return; }
         var boton = evento.submitter;
         var accion = (boton && boton.getAttribute('formaction')) ||
                      form.getAttribute('action') || window.location.href;

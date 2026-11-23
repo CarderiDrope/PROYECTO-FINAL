@@ -4,7 +4,7 @@ from django.utils.html import format_html
 from .models import (Capitulo, CapituloCompletado, DecisionAprecio,
                      EntradaBiblioteca,
                      EntradaDescubierta, EtapaDescubierta, EtapaEntrada,
-                     Noticia, Objeto, ObjetoDeUsuario, PaquetePA,
+                     Objeto, ObjetoDeUsuario, PaquetePA,
                      PartidaLibre, PartidaUsuario, PerfilUsuario,
                      PuntosAccion, RedSocial)
 
@@ -41,15 +41,6 @@ class CapituloCompletadoAdmin(admin.ModelAdmin):
     list_display = ('usuario', 'capitulo', 'completado_en')
     list_filter = ('capitulo',)
     search_fields = ('usuario__username',)
-
-
-@admin.register(Noticia)
-class NoticiaAdmin(admin.ModelAdmin):
-    list_display = ('titulo', 'fecha', 'publicada', 'destacada')
-    list_editable = ('publicada', 'destacada')
-    list_filter = ('publicada', 'destacada')
-    search_fields = ('titulo', 'cuerpo')
-    date_hierarchy = 'fecha'
 
 
 class RedSocialInline(admin.TabularInline):

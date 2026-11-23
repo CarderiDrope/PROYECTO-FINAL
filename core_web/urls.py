@@ -24,5 +24,25 @@ urlpatterns = [
     path('', include('juego_app.urls')),
 ]
 
+# Páginas de error con el aspecto de La Botica (ver juego_app/errores.py).
+# Django sólo las usa con DEBUG = False.
+handler400 = 'juego_app.errores.peticion_incorrecta'
+handler403 = 'juego_app.errores.prohibida'
+handler404 = 'juego_app.errores.no_encontrada'
+handler500 = 'juego_app.errores.error_del_servidor'
+
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# Sin DEBUG (lo normal en esta web, ver settings.py), runserver deja de
+# servir los estáticos (estilos, imágenes, el juego) y las fotos subidas:
+# esto lo sigue haciendo. En un despliegue con un servidor web delante
+# (nginx...), sería ese servidor quien los sirviera.
+else:
+    from django.contrib.staticfiles.views import serve as servir_estatico
+    from django.urls import re_path
+    from django.views.static import serve as servir_media
+    urlpatterns += [
+        re_path(r'^static/(?P<path>.*)$', servir_estatico, {'insecure': True}),
+        re_path(r'^media/(?P<path>.*)$', servir_media, {'document_root': settings.MEDIA_ROOT}),
+    ]

@@ -746,9 +746,13 @@
                  El default es una red de seguridad: si algún día esta
                  plantilla se usara sin el context processor, se seguiría
                  saludando en vez de quedar un "Hola," a medias. -->
+            {% comment %}Sin sesión (sólo pasa en las páginas de error: el resto pide
+            haber entrado) no hay a quién saludar ni sesión que cerrar.{% endcomment %}
+            {% if user.is_authenticated %}
             <span>{% translate 'Hola,' %}
                 <a href="{% url 'perfil' %}" class="enlace-perfil"
                    title="{% blocktranslate trimmed with cuenta=user.username %}Ir a tu perfil (cuenta: {{ cuenta }}){% endblocktranslate %}">{{ nombre_jugador|default:user.username }}</a></span>
+            {% endif %}
             <!-- Modo diurno / nocturno, entre el saludo y la ayuda. Enseña
                  el sol de noche (pasar a día) y la luna de día (pasar a
                  noche). Lo maneja el guion del final de esta plantilla. -->
@@ -780,6 +784,7 @@
                 </svg>
             </a>
 
+            {% if user.is_authenticated %}
             <form action="{% url 'logout' %}" method="post" style="display:inline-flex;">
                 {% csrf_token %}
                 <button type="submit" class="logout-btn"
@@ -794,6 +799,7 @@
                     </svg>
                 </button>
             </form>
+            {% endif %}
         </div>
     </header>
 

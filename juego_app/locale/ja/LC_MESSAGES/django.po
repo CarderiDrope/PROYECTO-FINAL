@@ -328,6 +328,9 @@ msgstr "サウンドトラックには、以下のアーティストが作曲し
 msgid "de %(autor)s"
 msgstr "作：%(autor)s"
 
+msgid "Volver a la web principal"
+msgstr "メインページに戻る"
+
 msgid "Juego"
 msgstr "ゲーム"
 
@@ -508,6 +511,15 @@ msgstr "SNSを追加"
 msgid "Hasta %(n)s redes."
 msgstr "最大%(n)s件まで。"
 
+msgid "Cuenta"
+msgstr "アカウント"
+
+msgid "Cambiar la contraseña"
+msgstr "パスワードを変更"
+
+msgid "Eliminar la cuenta"
+msgstr "アカウントを削除"
+
 msgid "Biografía corta"
 msgstr "ひとこと自己紹介"
 
@@ -573,6 +585,15 @@ msgstr "曲を追加する"
 
 msgid "Hasta %(n)s canciones: de YouTube, de SoundCloud o enlaces de audio (.mp3, .ogg…)."
 msgstr "最大%(n)s曲まで：YouTube、SoundCloud、または音声リンク（.mp3、.ogg…）。"
+
+msgid "Se borrará todo: tu perfil, tu partida, tus PA, tu inventario, lo que has descubierto en la Biblioteca y tu lista de música. No se puede deshacer."
+msgstr "プロフィール、セーブデータ、PA、インベントリ、ライブラリで見つけたもの、音楽リストなど、すべてが削除されます。元に戻すことはできません。"
+
+msgid "Escribe tu contraseña para confirmarlo"
+msgstr "確認のためパスワードを入力してください"
+
+msgid "Eliminar mi cuenta"
+msgstr "アカウントを削除する"
 
 msgid "¿Quitar tu foto de perfil?"
 msgstr "プロフィール写真を削除しますか？"
@@ -964,6 +985,18 @@ msgstr "音楽プレイリストは？"
 
 msgid "Está en el Perfil, debajo de la biografía. Tiene su propia sección en esta ayuda: «Lista de música»."
 msgstr "「プロフィール」の自己紹介の下にあります。このヘルプにも専用のセクション「音楽プレイリスト」があります。"
+
+msgid "¿Cómo cambio mi contraseña o elimino mi cuenta?"
+msgstr "パスワードの変更やアカウントの削除はどうすればいいですか？"
+
+msgid ""
+"En el Perfil, debajo de las redes sociales, en el apartado «Cuenta». Para cambiar la contraseña tendrás que escribir la actual y dos veces la nueva; tu sesión sigue abierta.\n"
+"\n"
+"Eliminar la cuenta borra todo lo tuyo (perfil, partida, PA, inventario, Biblioteca y lista de música) y no se puede deshacer, así que te pedirá tu contraseña para confirmarlo."
+msgstr ""
+"プロフィールのSNSの下にある「アカウント」欄からできます。パスワードを変更するには、現在のパスワードと新しいパスワードを2回入力します。ログインしたままです。\n"
+"\n"
+"アカウントを削除すると、あなたのもの（プロフィール、セーブデータ、PA、インベントリ、ライブラリ、音楽リスト）がすべて消え、元に戻せません。そのため、確認のためにパスワードを求められます。"
 
 msgid "He cambiado mi nombre y el juego sigue con el viejo"
 msgstr "名前を変更したのに、ゲームでは古い名前のままです"
@@ -1382,8 +1415,41 @@ msgstr "ここで中断しています。いつでもまたプレイできます
 msgid "Ya lo terminaste. Repetirlo sustituirá tu partida guardada."
 msgstr "クリア済みです。やり直すとセーブデータが置き換わります。"
 
+msgid "Página no encontrada"
+msgstr "ページが見つかりません"
+
+msgid "Esta página no existe: puede que el enlace esté roto o que la dirección esté mal escrita. ¡Mejor regresa a la web principal!"
+msgstr "このページは存在しません。リンクが切れているか、アドレスが間違っているのかもしれません。メインページに戻りましょう！"
+
+msgid "¡Ups!"
+msgstr "おっと！"
+
+msgid "Algo ha salido mal"
+msgstr "問題が発生しました"
+
+msgid "Parece que has encontrado un camino inexplorado. ¡Mejor regresa a la web principal!"
+msgstr "まだ誰も通ったことのない道を見つけてしまったようです。メインページに戻りましょう！"
+
+msgid "La contraseña actual no es correcta."
+msgstr "現在のパスワードが正しくありません。"
+
+msgid "Las dos contraseñas nuevas no coinciden."
+msgstr "新しいパスワードが一致しません。"
+
 msgid "Quitar la foto actual"
 msgstr "現在の写真を削除"
+
+msgid "Contraseña actual"
+msgstr "現在のパスワード"
+
+msgid "Contraseña nueva"
+msgstr "新しいパスワード"
+
+msgid "Repite la contraseña nueva"
+msgstr "新しいパスワード（確認）"
+
+msgid "Tu contraseña"
+msgstr "パスワード"
 
 msgid "Ese archivo no es una imagen que se pueda leer. Prueba con un JPG, un PNG o un WEBP."
 msgstr "このファイルは読み込める画像ではありません。JPG、PNG、WEBPのいずれかでお試しください。"
@@ -1405,6 +1471,9 @@ msgstr "ユーザー名にスペースは使えません。"
 
 msgid "Eso no parece un enlace. Copia la dirección entera, empezando por https://"
 msgstr "リンクではないようです。https:// から始まるアドレス全体をコピーしてください"
+
+msgid "La contraseña no es correcta."
+msgstr "パスワードが正しくありません。"
 
 msgid "desconocido"
 msgstr "不明"
@@ -1436,6 +1505,9 @@ msgstr "その他"
 msgid "Se ha descartado la repetición libre."
 msgstr "自由リプレイを破棄しました。"
 
+msgid "Tu cuenta se ha eliminado. ¡Hasta pronto!"
+msgstr "アカウントを削除しました。またね！"
+
 msgid "Canción quitada de tu lista."
 msgstr "プレイリストから曲を削除しました。"
 
@@ -1450,6 +1522,9 @@ msgstr "このセーブデータは別のアカウントのものです。ペー
 
 msgid "Revisa los campos marcados en rojo."
 msgstr "赤く表示された項目を確認してください。"
+
+msgid "Tu contraseña se ha cambiado."
+msgstr "パスワードを変更しました。"
 
 msgid "Canción actualizada."
 msgstr "曲を更新しました。"

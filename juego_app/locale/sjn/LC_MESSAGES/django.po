@@ -328,6 +328,9 @@ msgstr "An i linnath, linnen i glîr o i lindir hîn:"
 msgid "de %(autor)s"
 msgstr "o %(autor)s"
 
+msgid "Volver a la web principal"
+msgstr "Dandolo na i var"
+
 msgid "Juego"
 msgstr "Tagnath"
 
@@ -508,6 +511,15 @@ msgstr "Napo gwaith"
 msgid "Hasta %(n)s redes."
 msgstr "Tenn %(n)s gwaith."
 
+msgid "Cuenta"
+msgstr "Eneth"
+
+msgid "Cambiar la contraseña"
+msgstr "Presto i beth-minnad"
+
+msgid "Eliminar la cuenta"
+msgstr "Dhago i eneth"
+
 msgid "Biografía corta"
 msgstr "Narn dithen"
 
@@ -573,6 +585,15 @@ msgstr "Napo glîr vinui"
 
 msgid "Hasta %(n)s canciones: de YouTube, de SoundCloud o enlaces de audio (.mp3, .ogg…)."
 msgstr "Tenn %(n)s glîr: o YouTube, o SoundCloud egor dîn lammen (.mp3, .ogg…)."
+
+msgid "Se borrará todo: tu perfil, tu partida, tus PA, tu inventario, lo que has descubierto en la Biblioteca y tu lista de música. No se puede deshacer."
+msgstr "Ilphen dhangen: i lend lîn, i dagnath lîn, i PA lîn, i vaen lîn, i nad i chirel ned i Barmathar a i lin lîn. Ú-ceril dad-presto hi."
+
+msgid "Escribe tu contraseña para confirmarlo"
+msgstr "Teitho i beth-minnad lîn an ceriad"
+
+msgid "Eliminar mi cuenta"
+msgstr "Dhago i eneth nín"
 
 msgid "¿Quitar tu foto de perfil?"
 msgstr "Hedo i emmen lîn?"
@@ -964,6 +985,18 @@ msgstr "Ar i linnath?"
 
 msgid "Está en el Perfil, debajo de la biografía. Tiene su propia sección en esta ayuda: «Lista de música»."
 msgstr "Ned i Gened, nu i narn. Sevi i rann dîn ned i nathad hen: «Linnath»."
+
+msgid "¿Cómo cambio mi contraseña o elimino mi cuenta?"
+msgstr "Manen presto i beth-minnad nín egor dhago i eneth nín?"
+
+msgid ""
+"En el Perfil, debajo de las redes sociales, en el apartado «Cuenta». Para cambiar la contraseña tendrás que escribir la actual y dos veces la nueva; tu sesión sigue abierta.\n"
+"\n"
+"Eliminar la cuenta borra todo lo tuyo (perfil, partida, PA, inventario, Biblioteca y lista de música) y no se puede deshacer, así que te pedirá tu contraseña para confirmarlo."
+msgstr ""
+"Ned i Lend, nu i ngwaith, ned i ran «Eneth». An presto i beth-minnad, teitho i beth-minnad sí a i beth-minnad gwain tad lû; dartha i lû lîn edraith.\n"
+"\n"
+"I dhagad e-eneth dhaga ilphen lîn (lend, dagnath, PA, maen, Barmathar a lin) ar ú-ceril dad-presto hi; sen anírar i beth-minnad lîn an ceriad."
 
 msgid "He cambiado mi nombre y el juego sigue con el viejo"
 msgstr "Prestin i eneth nîn ar i dagnath esta nin ah i iaur"
@@ -1382,8 +1415,41 @@ msgstr "Sí dharthel. Ceril dant hi ir aníral."
 msgid "Ya lo terminaste. Repetirlo sustituirá tu partida guardada."
 msgstr "Drannel hi. Dant hi heriatha i dagnath lîn."
 
+msgid "Página no encontrada"
+msgstr "Ú-hirnen i lend"
+
+msgid "Esta página no existe: puede que el enlace esté roto o que la dirección esté mal escrita. ¡Mejor regresa a la web principal!"
+msgstr "I lend hen ú-dartha: i nad ned i venn harnant, egor i venn teithant raeg. Dandolo na i var!"
+
+msgid "¡Ups!"
+msgstr "Ai!"
+
+msgid "Algo ha salido mal"
+msgstr "Nad thinnant raeg"
+
+msgid "Parece que has encontrado un camino inexplorado. ¡Mejor regresa a la web principal!"
+msgstr "Hirnech men ú-genedig. Dandolo na i var!"
+
+msgid "La contraseña actual no es correcta."
+msgstr "I beth-minnad sí ú-thand."
+
+msgid "Las dos contraseñas nuevas no coinciden."
+msgstr "I dâd beth-minnad gwain ú-govar."
+
 msgid "Quitar la foto actual"
 msgstr "Hedo i emmen sí"
+
+msgid "Contraseña actual"
+msgstr "Peth-minnad sí"
+
+msgid "Contraseña nueva"
+msgstr "Peth-minnad gwain"
+
+msgid "Repite la contraseña nueva"
+msgstr "Teitho ad i beth-minnad gwain"
+
+msgid "Tu contraseña"
+msgstr "I beth-minnad lîn"
 
 msgid "Ese archivo no es una imagen que se pueda leer. Prueba con un JPG, un PNG o un WEBP."
 msgstr "I teithant hen ú-emmen i ardh gendo. Cerio ah JPG, PNG egor WEBP."
@@ -1405,6 +1471,9 @@ msgstr "Eneth ú-sevi lost."
 
 msgid "Eso no parece un enlace. Copia la dirección entera, empezando por https://"
 msgstr "Hen ú-dîn. Ceri i dîn pân, o https://"
+
+msgid "La contraseña no es correcta."
+msgstr "I beth-minnad ú-thand."
 
 msgid "desconocido"
 msgstr "ú-istannen"
@@ -1436,6 +1505,9 @@ msgstr "Arall"
 msgid "Se ha descartado la repetición libre."
 msgstr "I ad-lend lain hedannen."
 
+msgid "Tu cuenta se ha eliminado. ¡Hasta pronto!"
+msgstr "I eneth lîn dhagnen. Novaer!"
+
 msgid "Canción quitada de tu lista."
 msgstr "I glîr hedannen o i linnath lîn."
 
@@ -1450,6 +1522,9 @@ msgstr "I dagnath hen o eneth arall. Ad-toltho i lam."
 
 msgid "Revisa los campos marcados en rojo."
 msgstr "Tiro i nad tannannen carn."
+
+msgid "Tu contraseña se ha cambiado."
+msgstr "I beth-minnad lîn prestannen."
 
 msgid "Canción actualizada."
 msgstr "I glîr prestannen."

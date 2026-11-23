@@ -31,7 +31,7 @@ from .puntos_accion import PA_DIARIOS, establecer, gastar
 from .models import (AvisoCapituloCambiado, BonificacionRehacer, Capitulo,
                      CapituloCompletado, EntradaBiblioteca,
                      EntradaDescubierta, EtapaDescubierta, FirmaCapitulo,
-                     Noticia, Objeto, ObjetoDeUsuario, PartidaLibre,
+                     Objeto, ObjetoDeUsuario, PartidaLibre,
                      PartidaUsuario, PuntosAccion)
 
 
@@ -684,10 +684,6 @@ class PortadaTests(TestCase):
     """La portada hace las veces de menú principal."""
 
     def setUp(self):
-        # La migración de datos deja noticias creadas: las pruebas montan las
-        # suyas para no depender de ellas.
-        Noticia.objects.all().delete()
-
         self.ana = User.objects.create_user('ana', password='clave-de-prueba')
         self.url = reverse('portada')
 
@@ -709,15 +705,6 @@ class PortadaTests(TestCase):
 
         self.assertEqual(respuesta.status_code, 302)
         self.assertIn('/la-botica/login/', respuesta.url)
-
-    def test_no_hay_panel_de_novedades(self):
-        Noticia.objects.create(titulo='NOTICIA-VISIBLE', cuerpo='Se ve.')
-        self.client.force_login(self.ana)
-
-        respuesta = self.client.get(self.url)
-
-        self.assertNotContains(respuesta, 'NOTICIA-VISIBLE')
-        self.assertNotContains(respuesta, 'Novedades')
 
     def test_cada_capitulo_lleva_su_cartel_en_el_banner(self):
         self.client.force_login(self.ana)
@@ -2512,3 +2499,101 @@ class LoveOMetroTests(TestCase):
         # En los lugares no hay Love-o-metro.
         lugares = self.client.get(reverse('biblioteca_categoria', args=['lugares']))
         self.assertNotContains(lugares, 'class="love-o-metro')
+
+
+@override_settings(DEBUG=False)
+class PaginasDeErrorTests(TestCase):
+    """Las páginas de error con el aspecto de La Botica (errores.py)."""
+
+    def test_404_con_sesion(self):
+        usuario = User.objects.create_user('perdida', password='clave-larga-123')
+        self.client.force_login(usuario)
+        respuesta = self.client.get('/la-botica/esto-no-existe/')
+        self.assertEqual(respuesta.status_code, 404)
+        self.assertTemplateUsed(respuesta, 'juego_app/error.html')
+        self.assertContains(respuesta, 'class="error-grande"', status_code=404)
+        self.assertContains(respuesta, 'Página no encontrada', status_code=404)
+        self.assertContains(respuesta, reverse('portada'), status_code=404)
+
+    def test_404_sin_sesion_no_saluda_ni_deja_cerrar_sesion(self):
+        respuesta = self.client.get('/no-existe/')
+        self.assertEqual(respuesta.status_code, 404)
+        self.assertContains(respuesta, 'Página no encontrada', status_code=404)
+        self.assertNotContains(respuesta, 'class="logout-btn"', status_code=404)
+
+    def test_500_dice_ups(self):
+        from django.test import RequestFactory
+        from django.contrib.auth.models import AnonymousUser
+        from .errores import error_del_servidor
+        peticion = RequestFactory().get('/')
+        peticion.user = AnonymousUser()
+        respuesta = error_del_servidor(peticion)
+        self.assertEqual(respuesta.status_code, 500)
+        self.assertIn('¡Ups!', respuesta.content.decode())
+        self.assertIn('camino inexplorado', respuesta.content.decode())
+
+    def test_500_si_la_pagina_falla_sale_la_de_reserva(self):
+        from django.test import RequestFactory
+        from .errores import error_del_servidor
+        peticion = RequestFactory().get('/')
+        with mock.patch('juego_app.errores.render', side_effect=RuntimeError('sin base de datos')):
+            respuesta = error_del_servidor(peticion)
+        self.assertEqual(respuesta.status_code, 500)
+        self.assertIn('¡Ups!', respuesta.content.decode())
+
+
+class CuentaTests(TestCase):
+    """Cambiar la contraseña y eliminar la cuenta, al pie del Perfil."""
+
+    def setUp(self):
+        self.ana = User.objects.create_user('ana', password='clave-vieja-123')
+        self.client.force_login(self.ana)
+
+    def test_el_perfil_tiene_los_dos_botones(self):
+        respuesta = self.client.get(reverse('perfil'))
+        self.assertContains(respuesta, 'data-abre="dialogo-contrasena"')
+        self.assertContains(respuesta, 'data-abre="dialogo-eliminar"')
+
+    def test_cambia_la_contrasena_sin_cerrar_la_sesion(self):
+        respuesta = self.client.post(reverse('cambiar_contrasena'), {
+            'old_password': 'clave-vieja-123',
+            'new_password1': 'Botica-nueva-2026',
+            'new_password2': 'Botica-nueva-2026',
+        })
+        self.assertRedirects(respuesta, reverse('perfil'))
+        self.ana.refresh_from_db()
+        self.assertTrue(self.ana.check_password('Botica-nueva-2026'))
+        # Sigue dentro.
+        self.assertEqual(self.client.get(reverse('perfil')).status_code, 200)
+
+    def test_con_la_actual_mal_no_cambia_y_reabre_la_ventana(self):
+        respuesta = self.client.post(reverse('cambiar_contrasena'), {
+            'old_password': 'otra',
+            'new_password1': 'Botica-nueva-2026',
+            'new_password2': 'Botica-nueva-2026',
+        })
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, 'La contraseña actual no es correcta.')
+        self.assertContains(respuesta, 'data-abrir-al-cargar')
+        self.ana.refresh_from_db()
+        self.assertTrue(self.ana.check_password('clave-vieja-123'))
+
+    def test_eliminar_pide_la_contrasena(self):
+        respuesta = self.client.post(reverse('eliminar_cuenta'), {'contrasena': 'mal'})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, 'La contraseña no es correcta.')
+        self.assertTrue(User.objects.filter(pk=self.ana.pk).exists())
+
+    def test_eliminar_borra_la_cuenta_y_lo_suyo(self):
+        from .models import PerfilUsuario
+        PerfilUsuario.objects.create(usuario=self.ana, biografia='hola')
+        respuesta = self.client.post(reverse('eliminar_cuenta'), {'contrasena': 'clave-vieja-123'})
+        self.assertRedirects(respuesta, reverse('login'))
+        self.assertFalse(User.objects.filter(username='ana').exists())
+        self.assertFalse(PerfilUsuario.objects.filter(usuario_id=self.ana.pk).exists())
+        # Y la sesión se ha cerrado.
+        self.assertEqual(self.client.get(reverse('perfil')).status_code, 302)
+
+    def test_solo_por_post(self):
+        self.assertEqual(self.client.get(reverse('eliminar_cuenta')).status_code, 405)
+        self.assertEqual(self.client.get(reverse('cambiar_contrasena')).status_code, 405)

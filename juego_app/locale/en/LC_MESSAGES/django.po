@@ -328,6 +328,9 @@ msgstr "As for its soundtrack, I've used pieces composed by these artists:"
 msgid "de %(autor)s"
 msgstr "by %(autor)s"
 
+msgid "Volver a la web principal"
+msgstr "Back to the main page"
+
 msgid "Juego"
 msgstr "Game"
 
@@ -508,6 +511,15 @@ msgstr "Add a social network"
 msgid "Hasta %(n)s redes."
 msgstr "Up to %(n)s networks."
 
+msgid "Cuenta"
+msgstr "Account"
+
+msgid "Cambiar la contraseña"
+msgstr "Change password"
+
+msgid "Eliminar la cuenta"
+msgstr "Delete account"
+
 msgid "Biografía corta"
 msgstr "Short bio"
 
@@ -573,6 +585,15 @@ msgstr "Add a song"
 
 msgid "Hasta %(n)s canciones: de YouTube, de SoundCloud o enlaces de audio (.mp3, .ogg…)."
 msgstr "Up to %(n)s songs: from YouTube, from SoundCloud or audio links (.mp3, .ogg…)."
+
+msgid "Se borrará todo: tu perfil, tu partida, tus PA, tu inventario, lo que has descubierto en la Biblioteca y tu lista de música. No se puede deshacer."
+msgstr "Everything will be deleted: your profile, your saved game, your AP, your inventory, what you've discovered in the Library and your music playlist. This can't be undone."
+
+msgid "Escribe tu contraseña para confirmarlo"
+msgstr "Type your password to confirm"
+
+msgid "Eliminar mi cuenta"
+msgstr "Delete my account"
 
 msgid "¿Quitar tu foto de perfil?"
 msgstr "Remove your profile picture?"
@@ -964,6 +985,18 @@ msgstr "And the music playlist?"
 
 msgid "Está en el Perfil, debajo de la biografía. Tiene su propia sección en esta ayuda: «Lista de música»."
 msgstr "It's in the Profile, below the bio. It has its own section in this help: “Music playlist”."
+
+msgid "¿Cómo cambio mi contraseña o elimino mi cuenta?"
+msgstr "How do I change my password or delete my account?"
+
+msgid ""
+"En el Perfil, debajo de las redes sociales, en el apartado «Cuenta». Para cambiar la contraseña tendrás que escribir la actual y dos veces la nueva; tu sesión sigue abierta.\n"
+"\n"
+"Eliminar la cuenta borra todo lo tuyo (perfil, partida, PA, inventario, Biblioteca y lista de música) y no se puede deshacer, así que te pedirá tu contraseña para confirmarlo."
+msgstr ""
+"In your Profile, below the social networks, in the «Account» section. To change your password you'll need to type the current one and the new one twice; you stay logged in.\n"
+"\n"
+"Deleting your account erases everything of yours (profile, saved game, AP, inventory, Library and music playlist) and can't be undone, so it will ask for your password to confirm."
 
 msgid "He cambiado mi nombre y el juego sigue con el viejo"
 msgstr "I've changed my name and the game still uses the old one"
@@ -1382,8 +1415,41 @@ msgstr "This is where you left off. You can play it again whenever you like."
 msgid "Ya lo terminaste. Repetirlo sustituirá tu partida guardada."
 msgstr "You've already finished it. Replaying it will replace your saved game."
 
+msgid "Página no encontrada"
+msgstr "Page not found"
+
+msgid "Esta página no existe: puede que el enlace esté roto o que la dirección esté mal escrita. ¡Mejor regresa a la web principal!"
+msgstr "This page doesn't exist: the link may be broken or the address may be misspelled. Better head back to the main page!"
+
+msgid "¡Ups!"
+msgstr "Oops!"
+
+msgid "Algo ha salido mal"
+msgstr "Something went wrong"
+
+msgid "Parece que has encontrado un camino inexplorado. ¡Mejor regresa a la web principal!"
+msgstr "Looks like you've found an unexplored path. Better head back to the main page!"
+
+msgid "La contraseña actual no es correcta."
+msgstr "Your current password is incorrect."
+
+msgid "Las dos contraseñas nuevas no coinciden."
+msgstr "The two new passwords don't match."
+
 msgid "Quitar la foto actual"
 msgstr "Remove the current photo"
+
+msgid "Contraseña actual"
+msgstr "Current password"
+
+msgid "Contraseña nueva"
+msgstr "New password"
+
+msgid "Repite la contraseña nueva"
+msgstr "Repeat the new password"
+
+msgid "Tu contraseña"
+msgstr "Your password"
 
 msgid "Ese archivo no es una imagen que se pueda leer. Prueba con un JPG, un PNG o un WEBP."
 msgstr "That file isn't a readable image. Try a JPG, a PNG or a WEBP."
@@ -1405,6 +1471,9 @@ msgstr "A username can't contain spaces."
 
 msgid "Eso no parece un enlace. Copia la dirección entera, empezando por https://"
 msgstr "That doesn't look like a link. Copy the whole address, starting with https://"
+
+msgid "La contraseña no es correcta."
+msgstr "The password is incorrect."
 
 msgid "desconocido"
 msgstr "unknown"
@@ -1436,6 +1505,9 @@ msgstr "Other"
 msgid "Se ha descartado la repetición libre."
 msgstr "The free replay has been discarded."
 
+msgid "Tu cuenta se ha eliminado. ¡Hasta pronto!"
+msgstr "Your account has been deleted. See you soon!"
+
 msgid "Canción quitada de tu lista."
 msgstr "Song removed from your playlist."
 
@@ -1450,6 +1522,9 @@ msgstr "This saved game belongs to another account. Reload the page."
 
 msgid "Revisa los campos marcados en rojo."
 msgstr "Check the fields marked in red."
+
+msgid "Tu contraseña se ha cambiado."
+msgstr "Your password has been changed."
 
 msgid "Canción actualizada."
 msgstr "Song updated."

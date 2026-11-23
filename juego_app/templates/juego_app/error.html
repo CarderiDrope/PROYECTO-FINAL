@@ -1,0 +1,144 @@
+{% extends 'juego_app/base.html' %}
+{% load static i18n %}
+{% comment %}
+Páginas de error (ver juego_app/errores.py): el «404» o el «¡Ups!» en
+grande y, a su derecha, qué ha pasado y un botón para volver a la web
+principal. Con la cabecera y el menú de siempre y el fondo de la Biblioteca.
+{% endcomment %}
+
+{% block title %}{{ error.titulo }} - La Botica{% endblock %}
+
+{% block fondo_pagina %}
+    <style>
+        /* El mismo fondo que la Biblioteca (biblioteca.html): la imagen ya
+           viene desenfocada y reducida, y el velo oscuro, el "cover" y el
+           "fixed" son los de base.html. */
+        body {
+            background-image:
+                linear-gradient(rgba(15, 20, 30, 0.35), rgba(15, 20, 30, 0.35)),
+                url("{% static 'juego_app/img/fondo_biblioteca.jpg' %}");
+        }
+    </style>
+{% endblock %}
+
+{% block clase_barra_pa %} bajo-menu{% endblock %}
+
+{% block content %}
+    <section class="pagina-error" aria-labelledby="error-titulo">
+        <p class="error-grande" aria-hidden="true">{{ error.grande }}</p>
+        <div class="error-texto">
+            <h2 class="error-titulo" id="error-titulo">{{ error.titulo }}</h2>
+            <p class="error-mensaje">{{ error.mensaje }}</p>
+            <a class="error-boton" href="{% url 'portada' %}">{% translate 'Volver a la web principal' %}</a>
+        </div>
+    </section>
+
+    <style>
+        .pagina-error {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 36px;
+            max-width: 780px;
+            margin: max(40px, calc(50vh - 260px)) auto 40px auto;
+            padding: 34px 40px;
+            text-align: left;
+            /* Panel como los de la Ayuda y los Créditos: azul marino de
+               noche, blanco con toque lavanda de día (abajo). */
+            background: linear-gradient(180deg,
+                rgba(13, 31, 74, 0.94) 0%, rgba(21, 59, 99, 0.94) 100%);
+            border: 1px solid #b23cff;
+            border-radius: 14px;
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+        }
+        /* El «404» o el «¡Ups!»: grande, en el morado de los títulos de la
+           web, con su contorno blanco. */
+        .error-grande {
+            flex: 0 0 auto;
+            margin: 0;
+            font-size: 104px;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+            color: #6a00e6;
+            text-shadow:
+                 3px  0   0 #fff,
+                -3px  0   0 #fff,
+                 0    3px 0 #fff,
+                 0   -3px 0 #fff,
+                 2px  2px 0 #fff,
+                -2px  2px 0 #fff,
+                 2px -2px 0 #fff,
+                -2px -2px 0 #fff,
+                 0 5px 14px rgba(20, 10, 50, 0.6);
+        }
+        .error-texto {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding-left: 34px;
+            border-left: 1px solid rgba(178, 60, 255, 0.45);
+        }
+        .error-titulo {
+            margin: 0 0 8px 0;
+            font-size: 21px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .error-mensaje {
+            margin: 0 0 18px 0;
+            font-size: 15px;
+            line-height: 1.65;
+            color: #e6ecf7;
+        }
+        /* El botón rosa de la web (el de «Empezar capítulo» del inicio). */
+        .error-boton {
+            display: inline-block;
+            padding: 9px 22px;
+            border-radius: 20px;
+            background-color: #ff69b4;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: background-color 0.15s, transform 0.15s;
+        }
+        .error-boton:hover { background-color: #ff1493; transform: translateY(-1px); }
+        .error-boton:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+        /* --- Modo diurno ---------------------------------------------- */
+        html[data-modo="dia"] .pagina-error {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.97) 0%, rgba(244, 240, 253, 0.97) 100%);
+        }
+        html[data-modo="dia"] .error-texto { border-left-color: rgba(106, 0, 230, 0.2); }
+        html[data-modo="dia"] .error-titulo {
+            color: #d6157a;
+            text-shadow:
+                -1.5px -1.5px 0 #ffffff, 1.5px -1.5px 0 #ffffff,
+                -1.5px 1.5px 0 #ffffff, 1.5px 1.5px 0 #ffffff,
+                0 -1.5px 0 #ffffff, 0 1.5px 0 #ffffff,
+                -1.5px 0 0 #ffffff, 1.5px 0 0 #ffffff;
+        }
+        html[data-modo="dia"] .error-mensaje { color: #13254d; }
+
+        /* --- Ventanas estrechas: el grande encima del texto ------------ */
+        @media (max-width: 640px) {
+            .pagina-error {
+                flex-direction: column;
+                gap: 18px;
+                margin-left: 16px;
+                margin-right: 16px;
+                padding: 26px 22px;
+                text-align: center;
+            }
+            .error-grande { font-size: 80px; }
+            .error-texto {
+                padding-left: 0;
+                padding-top: 18px;
+                border-left: none;
+                border-top: 1px solid rgba(178, 60, 255, 0.45);
+            }
+        }
+    </style>
+{% endblock %}

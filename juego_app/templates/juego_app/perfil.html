@@ -203,6 +203,21 @@
                 {% endif %}
                 <p class="pista-redes">{% blocktranslate trimmed with n=max_redes %}Hasta {{ n }} redes.{% endblocktranslate %}</p>
             </div>
+
+            <!-- Cuenta: cambiar la contraseña y eliminar la cuenta. Cada botón
+                 abre su ventana (abajo, fuera de este formulario: un
+                 formulario no puede ir dentro de otro). -->
+            <div class="zona-cuenta">
+                <p class="titulo-redes">{% translate 'Cuenta' %}</p>
+                <button type="button" class="boton-cuenta" data-abre="dialogo-contrasena">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    {% translate 'Cambiar la contraseña' %}
+                </button>
+                <button type="button" class="boton-cuenta boton-cuenta-peligro" data-abre="dialogo-eliminar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+                    {% translate 'Eliminar la cuenta' %}
+                </button>
+            </div>
         </aside>
 
         <!-- ============================ Derecha ========================= -->
@@ -335,6 +350,81 @@
     {% for cancion in canciones %}
         <form id="form-editar-{{ cancion.pk }}" method="post" action="{% url 'editar_cancion' cancion.pk %}" hidden>{% csrf_token %}</form>
     {% endfor %}
+
+    {% comment %}
+    Ventanas del apartado «Cuenta». Si un envío vuelve con errores, la vista
+    pinta el Perfil con dialogo_abierto y el guion de abajo la abre sola.
+    {% endcomment %}
+    <dialog class="dialogo-cuenta" id="dialogo-contrasena" aria-labelledby="titulo-contrasena"
+            {% if dialogo_abierto == 'contrasena' %}data-abrir-al-cargar{% endif %}>
+        <form method="post" action="{% url 'cambiar_contrasena' %}" novalidate>
+            {% csrf_token %}
+            <h3 class="titulo-bloque" id="titulo-contrasena">{% translate 'Cambiar la contraseña' %}</h3>
+            {% for error in contrasena_form.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
+            {% for campo in contrasena_form %}
+                <label class="etiqueta-cuenta" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                {{ campo }}
+                {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+            {% endfor %}
+            <div class="botones-dialogo">
+                <button type="button" class="boton-secundario" data-cierra>{% translate 'Cancelar' %}</button>
+                <button type="submit" class="boton-principal">{% translate 'Guardar' %}</button>
+            </div>
+        </form>
+    </dialog>
+
+    {# data-recarga: al acabar se va al login, así que va con una carga normal (ver _reproductor_musica.html). #}
+    <dialog class="dialogo-cuenta" id="dialogo-eliminar" aria-labelledby="titulo-eliminar"
+            {% if dialogo_abierto == 'eliminar' %}data-abrir-al-cargar{% endif %}>
+        <form method="post" action="{% url 'eliminar_cuenta' %}" novalidate data-recarga>
+            {% csrf_token %}
+            <h3 class="titulo-bloque titulo-peligro" id="titulo-eliminar">{% translate 'Eliminar la cuenta' %}</h3>
+            <p class="texto-dialogo">
+                {% blocktranslate trimmed %}
+                Se borrará todo: tu perfil, tu partida, tus PA, tu inventario, lo que
+                has descubierto en la Biblioteca y tu lista de música. No se puede
+                deshacer.
+                {% endblocktranslate %}
+            </p>
+            <label class="etiqueta-cuenta" for="{{ eliminar_form.contrasena.id_for_label }}">{% translate 'Escribe tu contraseña para confirmarlo' %}</label>
+            {{ eliminar_form.contrasena }}
+            {% for error in eliminar_form.contrasena.errors %}<p class="error">{{ error }}</p>{% endfor %}
+            <div class="botones-dialogo">
+                <button type="button" class="boton-secundario" data-cierra>{% translate 'Cancelar' %}</button>
+                <button type="submit" class="boton-principal boton-eliminar">{% translate 'Eliminar mi cuenta' %}</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script>
+    (function () {
+        'use strict';
+        // Abrir y cerrar las ventanas de «Cuenta». Al cerrar se vacían las
+        // contraseñas escritas, para que no se queden ahí.
+        function cerrar(dialogo) {
+            Array.prototype.forEach.call(dialogo.querySelectorAll('input[type="password"]'),
+                function (campo) { campo.value = ''; });
+            if (dialogo.open) { dialogo.close(); }
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('[data-abre]'), function (boton) {
+            boton.addEventListener('click', function () {
+                var dialogo = document.getElementById(boton.getAttribute('data-abre'));
+                if (dialogo && !dialogo.open) { dialogo.showModal(); }
+            });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('.dialogo-cuenta'), function (dialogo) {
+            Array.prototype.forEach.call(dialogo.querySelectorAll('[data-cierra]'), function (boton) {
+                boton.addEventListener('click', function () { cerrar(dialogo); });
+            });
+            // Pulsar fuera de la ventana (en el fondo oscuro) también la cierra.
+            dialogo.addEventListener('click', function (evento) {
+                if (evento.target === dialogo) { cerrar(dialogo); }
+            });
+            dialogo.addEventListener('cancel', function () { cerrar(dialogo); });
+            if (dialogo.hasAttribute('data-abrir-al-cargar')) { dialogo.showModal(); }
+        });
+    })();
+    </script>
 
     {{ tabla_signos|json_script:"tabla-signos" }}
 
@@ -1208,6 +1298,102 @@
             text-align: center;
         }
         .boton-guardar { margin-top: 14px; }
+
+        /* --- Cuenta (debajo de las redes) ---------------------------- */
+        .zona-cuenta {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(178, 60, 255, 0.45);
+            text-align: left;
+        }
+        .boton-cuenta {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            width: 100%;
+            margin-top: 8px;
+            padding: 8px 12px;
+            border: 1px solid rgba(178, 60, 255, 0.6);
+            border-radius: 8px;
+            background: rgba(8, 20, 50, 0.45);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: bold;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+        .boton-cuenta svg { width: 17px; height: 17px; flex-shrink: 0; }
+        .boton-cuenta:hover { background-color: #ff69b4; border-color: #ff69b4; }
+        .boton-cuenta-peligro { color: #ff8a80; border-color: rgba(231, 76, 60, 0.55); }
+        .boton-cuenta-peligro:hover { background-color: #e74c3c; border-color: #e74c3c; color: #ffffff; }
+        .boton-cuenta:focus-visible { outline: 2px solid #ff69b4; outline-offset: 2px; }
+
+        /* Las ventanas: el panel azul marino de la web, centrado y con el
+           fondo de detrás oscurecido. */
+        .dialogo-cuenta {
+            width: min(400px, calc(100vw - 32px));
+            box-sizing: border-box;
+            padding: 22px 24px;
+            border: 1px solid #b23cff;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #0d1f4a 0%, #153b63 100%);
+            color: #e6ecf7;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: left;
+        }
+        .dialogo-cuenta::backdrop { background: rgba(5, 10, 25, 0.6); }
+        .dialogo-cuenta .titulo-bloque { margin-top: 0; }
+        .dialogo-cuenta .titulo-peligro { color: #ff8a80; }
+        .texto-dialogo { margin: 0 0 12px 0; font-size: 14px; line-height: 1.6; }
+        .etiqueta-cuenta {
+            display: block;
+            margin: 12px 0 5px 0;
+            font-size: 12px;
+            font-weight: bold;
+            color: #c9d6ee;
+        }
+        .dialogo-cuenta .error { margin: 5px 0 0 0; }
+        .botones-dialogo {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .boton-secundario,
+        .boton-principal {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 18px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .boton-secundario { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+        .boton-secundario:hover { background: rgba(255, 255, 255, 0.22); }
+        .boton-principal { background-color: #ff69b4; color: #ffffff; }
+        .boton-principal:hover { background-color: #ff1493; }
+        .boton-principal.boton-eliminar { background-color: #e74c3c; }
+        .boton-principal.boton-eliminar:hover { background-color: #c0392b; }
+
+        html[data-modo="dia"] .perfil-rejilla .boton-cuenta {
+            background: #e8eef9;
+            color: #13254d;
+        }
+        html[data-modo="dia"] .perfil-rejilla .boton-cuenta:hover { background-color: #ff69b4; color: #ffffff; }
+        html[data-modo="dia"] .perfil-rejilla .boton-cuenta-peligro { color: #c0392b; }
+        html[data-modo="dia"] .perfil-rejilla .boton-cuenta-peligro:hover { background-color: #e74c3c; color: #ffffff; }
+        html[data-modo="dia"] .dialogo-cuenta {
+            background: linear-gradient(180deg, #ffffff 0%, #f4f0fd 100%);
+            color: #13254d;
+        }
+        html[data-modo="dia"] .dialogo-cuenta .titulo-peligro { color: #c0392b; }
+        html[data-modo="dia"] .etiqueta-cuenta { color: #4a5b80; }
+        html[data-modo="dia"] .dialogo-cuenta .campo { background: #ffffff; color: #13254d; }
+        html[data-modo="dia"] .boton-secundario { background: #e8eef9; color: #13254d; }
+        html[data-modo="dia"] .boton-secundario:hover { background: #d6e0f3; }
     </style>
 
     <script>

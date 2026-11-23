@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import views as auth_views
 from django.templatetags.static import static
 from django.urls import path
@@ -75,6 +76,8 @@ urlpatterns = [
     # cambiar de idioma recarga la página entera.
     path('idioma/', views.cambiar_idioma, name='cambiar_idioma'),
     path(WEB + 'perfil/', views.perfil, name='perfil'),
+    path(WEB + 'perfil/contrasena/', views.cambiar_contrasena, name='cambiar_contrasena'),
+    path(WEB + 'perfil/eliminar-cuenta/', views.eliminar_cuenta, name='eliminar_cuenta'),
     path(WEB + 'perfil/musica/anadir/', views.anadir_cancion, name='anadir_cancion'),
     path(WEB + 'perfil/musica/<int:pk>/editar/', views.editar_cancion,
          name='editar_cancion'),
@@ -137,3 +140,13 @@ urlpatterns = [
     path('api/capitulos/completar/', views.completar_capitulo,
          name='completar_capitulo'),
 ]
+
+# Para ver las páginas de error mientras se desarrolla (con DEBUG = True,
+# Django enseña las suyas de depuración): /la-botica/pruebas/error/404/ y
+# /la-botica/pruebas/error/500/. Con DEBUG = False no existen.
+if settings.DEBUG:
+    from . import errores
+    urlpatterns += [
+        path(WEB + 'pruebas/error/404/', errores.no_encontrada),
+        path(WEB + 'pruebas/error/500/', errores.error_del_servidor),
+    ]

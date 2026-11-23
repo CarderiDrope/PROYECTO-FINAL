@@ -69,15 +69,14 @@ def version_de_estaticos():
 
 
 def _version():
-    """En desarrollo se calcula sola; en producción manda settings.
+    """Siempre la calculada por fecha, con DEBUG o sin él.
 
-    Con DEBUG=False los estáticos los sirve otro servidor (nginx, WhiteNoise...)
-    con sus propias cabeceras de caché, y lo normal es fijar la versión en el
-    despliegue en vez de ir mirando fechas de ficheros en cada petición.
+    La web funciona sin DEBUG (para que se vean las páginas de error propias)
+    y los estáticos los sigue sirviendo Django: si la versión fuera un número
+    fijo, tras una build nueva del juego los jugadores seguirían con el
+    game.zip anterior guardado en su navegador.
     """
-    if settings.DEBUG:
-        return version_de_estaticos()
-    return str(getattr(settings, 'VERSION_ESTATICOS', '1'))
+    return version_de_estaticos()
 
 
 def puntos_accion(request):

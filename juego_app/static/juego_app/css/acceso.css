@@ -453,3 +453,14 @@ body.acceso-login .logo-acceso {
         background-position: center top;
     }
 }
+
+/* -- Aviso (p. ej. "Tu cuenta se ha eliminado") ---------------------------- */
+.aviso-acceso {
+    margin: -18px 0 22px 0;
+    padding: 10px 14px;
+    border-left: 4px solid #ff69b4;
+    border-radius: 6px;
+    background-color: #fff0f7;
+    color: #13254d;
+    font-size: 14px;
+}

@@ -6,6 +6,7 @@ from functools import wraps
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
@@ -31,7 +32,8 @@ from .biblioteca import (apuntar_decision_de_aprecio, categoria_por_slug,
                          resumen_de_biblioteca)
 from .capitulos import (capitulo_jugable, debe_ir_a_capitulos,
                         estado_de_capitulos, indice_del_capitulo_actual)
-from .forms import MAX_REDES, CancionForm, PerfilForm, RedesFormSet
+from .forms import (MAX_REDES, CambiarContrasenaForm, CancionForm,
+                    EliminarCuentaForm, PerfilForm, RedesFormSet)
 from .inventario import (entregar_objeto, inventario_en_rejilla,
                          usar_objeto)
 from .inventario import olvidar_desde_capitulo as rebobinar_inventario
@@ -160,8 +162,7 @@ def portada(request):
     """Pantalla principal: hace las veces de menú principal del juego.
 
     Reúne el banner de capítulos y el mosaico de accesos, al estilo de la
-    pantalla de inicio de Eldarya. (El panel de novedades se quitó; las
-    noticias siguen en el modelo Noticia y en el admin, pero no se muestran.)
+    pantalla de inicio de Eldarya.
     """
     capitulos = estado_de_capitulos(request.user)
 
@@ -915,10 +916,22 @@ def perfil(request):
         form = PerfilForm(instance=ficha)
         redes = RedesFormSet(instance=ficha)
 
+    return _pagina_perfil(request, ficha, form, redes)
+
+
+def _pagina_perfil(request, ficha=None, form=None, redes=None, **extra):
+    """Pinta el Perfil. Lo usan también cambiar_contrasena y eliminar_cuenta
+    para volver a enseñarlo con su ventana abierta y los errores dentro."""
+    if ficha is None:
+        ficha, _ = PerfilUsuario.objects.get_or_create(usuario=request.user)
     return render(request, 'juego_app/perfil.html', {
         'ficha': ficha,
-        'form': form,
-        'redes': redes,
+        'form': form or PerfilForm(instance=ficha),
+        'redes': redes or RedesFormSet(instance=ficha),
+        'contrasena_form': extra.get('contrasena_form') or CambiarContrasenaForm(request.user),
+        'eliminar_form': extra.get('eliminar_form') or EliminarCuentaForm(request.user),
+        # La ventana que hay que abrir al cargar (si un envío tuvo errores).
+        'dialogo_abierto': extra.get('dialogo_abierto', ''),
         # La tabla del zodiaco viaja a la página para que el signo se
         # actualice al elegir fecha, sin esperar a guardar.
         'tabla_signos': SIGNOS,
@@ -927,6 +940,66 @@ def perfil(request):
         'cancion_form': CancionForm(),
         'max_canciones': CancionLista.MAXIMO_POR_LISTA,
     })
+
+
+# --------------------------------------------------------------------------- #
+# Cuenta: cambiar la contraseña y eliminar la cuenta (al pie del Perfil)
+# --------------------------------------------------------------------------- #
+
+@login_required
+@require_POST
+def cambiar_contrasena(request):
+    """Cambia la contraseña sin cerrar la sesión.
+
+    update_session_auth_hash hace falta porque Django guarda en la sesión una
+    huella de la contraseña: al cambiarla, sin esto, la sesión dejaría de
+    valer y echaría al jugador al login.
+    """
+    form = CambiarContrasenaForm(request.user, request.POST)
+    if form.is_valid():
+        form.save()
+        update_session_auth_hash(request, form.user)
+        messages.success(request, gettext('Tu contraseña se ha cambiado.'))
+        return redirect('perfil')
+    return _pagina_perfil(request, contrasena_form=form, dialogo_abierto='contrasena')
+
+
+@login_required
+@require_POST
+def eliminar_cuenta(request):
+    """Borra la cuenta y todo lo suyo, previa contraseña.
+
+    Lo de la base de datos se va solo con la cuenta (todo cuelga de ella con
+    on_delete=CASCADE: perfil, redes, canciones, partida, PA, inventario,
+    biblioteca, Love-o-metro...). Los ficheros no: la foto de perfil y las
+    partidas guardadas se borran aquí a mano, que la protección de datos pide
+    que no quede nada.
+    """
+    form = EliminarCuentaForm(request.user, request.POST)
+    if not form.is_valid():
+        return _pagina_perfil(request, eliminar_form=form, dialogo_abierto='eliminar')
+
+    usuario = request.user
+    ficheros = []
+    ficha = PerfilUsuario.objects.filter(usuario=usuario).first()
+    if ficha and ficha.foto:
+        ficheros.append(ficha.foto)
+    for modelo in (PartidaUsuario, PartidaLibre):
+        partida = modelo.objects.filter(usuario=usuario).first()
+        if partida and partida.archivo_save:
+            ficheros.append(partida.archivo_save)
+
+    with transaction.atomic():
+        usuario.delete()
+    for fichero in ficheros:
+        try:
+            fichero.delete(save=False)
+        except OSError:
+            pass
+
+    logout(request)
+    messages.success(request, gettext('Tu cuenta se ha eliminado. ¡Hasta pronto!'))
+    return redirect('login')
 
 
 # --------------------------------------------------------------------------- #

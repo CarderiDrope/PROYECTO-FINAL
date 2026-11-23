@@ -5,6 +5,7 @@ import re
 from io import BytesIO
 
 from django import forms
+from django.contrib.auth.forms import PasswordChangeForm
 from django.core.files.base import ContentFile
 from django.forms import inlineformset_factory
 from django.utils import timezone
@@ -441,3 +442,60 @@ class CancionForm(forms.Form):
 
     def clean_titulo(self):
         return (self.cleaned_data.get('titulo') or '').strip()
+
+
+# --------------------------------------------------------------------------- #
+# Cuenta: cambiar la contraseña y eliminar la cuenta (al pie del Perfil)
+# --------------------------------------------------------------------------- #
+
+class CambiarContrasenaForm(PasswordChangeForm):
+    """El de Django (comprueba la actual y pasa los validadores de
+    AUTH_PASSWORD_VALIDATORS a la nueva), con los textos y el aspecto de la
+    web."""
+
+    error_messages = {
+        **PasswordChangeForm.error_messages,
+        'password_incorrect': gettext_lazy('La contraseña actual no es correcta.'),
+        'password_mismatch': gettext_lazy('Las dos contraseñas nuevas no coinciden.'),
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        textos = {
+            'old_password': gettext_lazy('Contraseña actual'),
+            'new_password1': gettext_lazy('Contraseña nueva'),
+            'new_password2': gettext_lazy('Repite la contraseña nueva'),
+        }
+        for nombre, texto in textos.items():
+            campo = self.fields[nombre]
+            campo.label = texto
+            campo.help_text = ''
+            campo.widget.attrs.update({'class': 'campo', 'placeholder': texto})
+        # Sin el foco automático de Django: el formulario va en una ventana
+        # que está cerrada al cargar la página.
+        self.fields['old_password'].widget.attrs.pop('autofocus', None)
+
+
+class EliminarCuentaForm(forms.Form):
+    """Eliminar la cuenta pide la contraseña: es lo único que no se puede
+    deshacer, y así no basta con un clic despistado (o con un ordenador que
+    alguien dejó con la sesión abierta)."""
+
+    contrasena = forms.CharField(
+        label=gettext_lazy('Tu contraseña'),
+        strip=False,
+        widget=forms.PasswordInput(attrs={
+            'class': 'campo', 'placeholder': gettext_lazy('Tu contraseña'),
+            'autocomplete': 'current-password',
+        }),
+    )
+
+    def __init__(self, usuario, *args, **kwargs):
+        self.usuario = usuario
+        super().__init__(*args, **kwargs)
+
+    def clean_contrasena(self):
+        contrasena = self.cleaned_data['contrasena']
+        if not self.usuario.check_password(contrasena):
+            raise forms.ValidationError(gettext_lazy('La contraseña no es correcta.'))
+        return contrasena
