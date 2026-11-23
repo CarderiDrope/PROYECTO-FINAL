@@ -30,7 +30,9 @@ clave siguen la regla de siempre: lo más lejos que se ha llegado.
 
 import re
 
+from django.contrib.staticfiles import finders
 from django.template.defaultfilters import linebreaksbr
+from django.templatetags.static import static
 from django.utils.html import escape
 from django.utils.safestring import mark_safe
 
@@ -302,6 +304,19 @@ def resumen_de_biblioteca(usuario):
     return filas
 
 
+def _imagen_de_ficha(entrada):
+    """Imagen de la ficha, o '' si no tiene.
+
+    Va por la clave de la ficha: para ponérsela basta con dejar
+    static/juego_app/img/biblioteca/fichas/<clave>.jpg. Las fichas sin clave,
+    o sin imagen, se ven sólo con su texto.
+    """
+    if not entrada.clave:
+        return ''
+    ruta = 'juego_app/img/biblioteca/fichas/%s.jpg' % entrada.clave
+    return static(ruta) if finders.find(ruta) else ''
+
+
 def entradas_de_categoria(usuario, clave):
     """Lo que este jugador tiene descubierto en un apartado.
 
@@ -324,6 +339,7 @@ def entradas_de_categoria(usuario, clave):
                 'descripcion_html': _descripcion_en_html(descripcion),
                 'capitulo_numero': entrada.capitulo.numero,
                 'capitulo_titulo': entrada.capitulo.titulo,
+                'imagen': _imagen_de_ficha(entrada),
             })
         else:
             por_descubrir += 1
