@@ -703,12 +703,13 @@
         // de arriba y se recuerda en este navegador (localStorage); vale para
         // el perfil, el inventario, la biblioteca y la tienda. Va en el <head> para aplicarse antes de pintar nada: si
         // no, al recargar se vería un parpadeo azul antes de pasar a blanco.
-        // Sin nada guardado, nocturno.
-        try {
-            if (localStorage.getItem('perfil-modo') === 'dia') {
-                document.documentElement.setAttribute('data-modo', 'dia');
-            }
-        } catch (e) { /* sin almacenamiento: se queda en nocturno */ }
+        // Sin nada guardado, diurno: sólo se ve de noche quien lo ha elegido.
+        var modoGuardado = null;
+        try { modoGuardado = localStorage.getItem('perfil-modo'); }
+        catch (e) { /* sin almacenamiento: diurno */ }
+        if (modoGuardado !== 'noche') {
+            document.documentElement.setAttribute('data-modo', 'dia');
+        }
     </script>
     {% if pa %}
     <script>

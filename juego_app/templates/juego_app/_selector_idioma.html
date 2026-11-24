@@ -134,6 +134,28 @@ propios estilos y su guion para poder ir en cualquier página.
         border: 1px solid #b23cff;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
+    /* De día (lo normal), blanco con borde rosa, como el contador de PA; el
+       desplegable, igual. En la cabecera del resto de la web no cambia:
+       la barra es azul marino siempre. */
+    html[data-modo="dia"] .selector-flotante .idioma-actual {
+        background: #ffffff;
+        border-color: #ff69b4;
+        color: #13254d;
+        box-shadow: 0 2px 8px rgba(20, 30, 60, 0.18);
+    }
+    html[data-modo="dia"] .selector-flotante .idioma-actual:hover,
+    html[data-modo="dia"] .selector-flotante.abierto .idioma-actual { background: #fff0f7; }
+    html[data-modo="dia"] .selector-flotante .lista-idiomas {
+        background: #ffffff;
+        border-color: #ff69b4;
+        box-shadow: 0 8px 22px rgba(20, 30, 60, 0.2);
+    }
+    html[data-modo="dia"] .selector-flotante .opcion-idioma { color: #13254d; }
+    html[data-modo="dia"] .selector-flotante .opcion-idioma:hover,
+    html[data-modo="dia"] .selector-flotante .opcion-idioma:focus-visible { background-color: #ffe0ef; }
+    html[data-modo="dia"] .selector-flotante .bandera {
+        box-shadow: 0 0 0 1px rgba(19, 37, 77, 0.25), 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
 </style>
 
 <script>

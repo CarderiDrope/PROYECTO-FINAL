@@ -14,6 +14,16 @@
     <link rel="apple-touch-icon" href="{% static 'juego_app/img/favicon/apple-touch-icon.png' %}?v=2">
     <!-- Fondo, zona blanca y formulario: compartidos con login.html. -->
     <link rel="stylesheet" href="{% static 'juego_app/css/acceso.css' %}">
+    <script>
+        // El mismo modo diurno / nocturno que el resto de la web (ver
+        // base.html): diurno salvo que en este navegador se eligiera noche.
+        // Aquí sólo cambia el botón del idioma.
+        try {
+            if (localStorage.getItem('perfil-modo') !== 'noche') {
+                document.documentElement.setAttribute('data-modo', 'dia');
+            }
+        } catch (e) { document.documentElement.setAttribute('data-modo', 'dia'); }
+    </script>
 </head>
 
 <body class="acceso">
