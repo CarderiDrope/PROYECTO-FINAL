@@ -308,3 +308,12 @@ PA_EDITABLE = True
 # los navegadores por su cuenta: a otras webs sólo les llega el dominio, nunca
 # la ruta de la página.
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+
+# El juego (la build web de Ren'Py) va dentro de un <iframe> de la página
+# Jugar. Django manda por defecto "X-Frame-Options: DENY", que prohíbe que
+# CUALQUIER página se muestre en un marco, también las de esta misma web, y
+# el navegador lo enseña como "ha rechazado la conexión". Con DEBUG se notaba
+# menos porque runserver servía los estáticos por su cuenta, sin pasar por el
+# middleware; sin DEBUG, los sirve core_web/urls.py y llevan la cabecera.
+# SAMEORIGIN sigue impidiendo que OTRA web meta La Botica en un marco.
+X_FRAME_OPTIONS = 'SAMEORIGIN'
