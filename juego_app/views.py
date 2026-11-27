@@ -1,7 +1,9 @@
 import base64
 import binascii
+import io
 import json
 import re
+import zipfile
 from functools import wraps
 
 from django.conf import settings
@@ -271,35 +273,37 @@ def inicio_juego(request):
     # vuelve a su partida real y podrá retomarla luego desde la sección de
     # capítulos, que es de donde se entra a ella.
 
-    if capitulo is not None:
-        # Desde este momento el jugador está en ese capítulo, aunque no lo
-        # haya terminado. La sección tiene que reflejarlo ya: si vuelve a
-        # jugar el 1 teniendo hecho el 2, el 2 debe salir como "por delante"
-        # sin esperar a que acabe la repetición.
-        partida.capitulo_actual = Capitulo.objects.filter(
-            numero=capitulo).first()
-        partida.capitulo_en_curso = True
-        partida.save(update_fields=['capitulo_actual', 'capitulo_en_curso'])
+    # "?capitulo=N" es una ORDEN (empezar ese capítulo desde cero), y no puede
+    # quedarse en la barra de direcciones: recargar la página, volver atrás
+    # en el historial o tener otra pestaña abierta con esa dirección la
+    # repetiría, y cada vez se rebobinaban el inventario y la biblioteca
+    # aunque el juego siguiera en el capítulo de después. Por eso se cumple
+    # una vez y se redirige a /jugar/ a secas; el número viaja en la sesión
+    # sólo hasta la página siguiente (patrón Post/Redirect/Get).
+    if 'capitulo' in request.GET:
+        if capitulo is not None:
+            _empezar_capitulo(request, partida, capitulo)
+            request.session[CAPITULO_A_EMPEZAR] = capitulo
+        return redirect('inicio_juego')
 
-        # El juego empieza este capítulo desde cero, así que lo que se
-        # descubre en él y en los siguientes vuelve a taparse en la
-        # biblioteca hasta que se pase otra vez por cada escena. Y el
-        # inventario vuelve a como estaba al empezarlo.
-        olvidar_desde_capitulo(request.user, capitulo)
-        rebobinar_inventario(request.user, capitulo)
+    capitulo = request.session.pop(CAPITULO_A_EMPEZAR, None)
+    # Sólo vale si sigue siendo el capítulo a medias: si entre medias se ha
+    # terminado o se ha pedido otro, ya no hay nada que empezar.
+    if capitulo is not None and not (
+            partida.capitulo_en_curso and partida.capitulo_actual is not None
+            and partida.capitulo_actual.numero == capitulo):
+        capitulo = None
 
-        # Si está rejugando un capítulo que ya tenía terminado Y que hemos
-        # cambiado desde entonces, es ahora cuando le cuesta tiempo rehacerlo,
-        # así que es ahora cuando se le compensa. Hasta este momento sólo
-        # tenía un aviso: su progreso estaba intacto y podía ignorarlo.
-        _compensar_si_rejuega_capitulo_cambiado(request.user,
-                                                partida.capitulo_actual)
-
-    elif debe_ir_a_capitulos(request.user):
-        # Ya terminó el capítulo que tenía entre manos, así que no hay nada
-        # que continuar: se le lleva a elegir el siguiente en vez de dejarlo
-        # en la última línea de lo que ya jugó.
-        return redirect('capitulos')
+    if capitulo is None:
+        # Continuar: el juego carga su autoguardado, así que el capítulo que
+        # vale es el de ese guardado. Si la web se ha quedado en otro, se
+        # pone al día (ver _seguir_al_autoguardado).
+        _seguir_al_autoguardado(partida)
+        if debe_ir_a_capitulos(request.user):
+            # Ya terminó el capítulo que tenía entre manos, así que no hay
+            # nada que continuar: se le lleva a elegir el siguiente en vez de
+            # dejarlo en la última línea de lo que ya jugó.
+            return redirect('capitulos')
 
     # nombre_jugador no se pasa desde aquí: lo pone el context processor
     # perfil_jugador, que ya lo deja en todas las plantillas. La del juego lo
@@ -315,6 +319,99 @@ def inicio_juego(request):
         'capitulo_en_juego': partida.capitulo_actual,
         'modo': MODO_OFICIAL,
     })
+
+
+# Clave de sesión con el capítulo que se acaba de pedir empezar, entre la
+# redirección y la página del juego.
+CAPITULO_A_EMPEZAR = 'capitulo_a_empezar'
+
+
+def _empezar_capitulo(request, partida, capitulo):
+    """Deja la cuenta lista para jugar el capítulo `capitulo` desde cero."""
+    # Desde este momento el jugador está en ese capítulo, aunque no lo haya
+    # terminado. La sección tiene que reflejarlo ya: si vuelve a jugar el 1
+    # teniendo hecho el 2, el 2 debe salir como "por delante" sin esperar a
+    # que acabe la repetición.
+    partida.capitulo_actual = Capitulo.objects.filter(numero=capitulo).first()
+    partida.capitulo_en_curso = True
+    partida.save(update_fields=['capitulo_actual', 'capitulo_en_curso'])
+
+    # El juego empieza este capítulo desde cero, así que lo que se descubre
+    # en él y en los siguientes vuelve a taparse en la biblioteca hasta que se
+    # pase otra vez por cada escena. Y el inventario vuelve a como estaba al
+    # empezarlo.
+    olvidar_desde_capitulo(request.user, capitulo)
+    rebobinar_inventario(request.user, capitulo)
+
+    # Si está rejugando un capítulo que ya tenía terminado Y que hemos
+    # cambiado desde entonces, es ahora cuando le cuesta tiempo rehacerlo, así
+    # que es ahora cuando se le compensa. Hasta este momento sólo tenía un
+    # aviso: su progreso estaba intacto y podía ignorarlo.
+    _compensar_si_rejuega_capitulo_cambiado(request.user,
+                                            partida.capitulo_actual)
+
+
+def capitulo_del_autoguardado(partida):
+    """Capítulo en el que está el autoguardado de la partida, o None.
+
+    Es el que el juego va a cargar al continuar. Ren'Py apunta el capítulo en
+    los metadatos de cada guardado (el "_capitulo" de _anotar_capitulo, en
+    TFG_Videojuego/game/guardado.rpy), dentro del fichero "json" del .save,
+    que es un zip. Cualquier cosa que no cuadre devuelve None: esto es una
+    comprobación de más, y si no se puede hacer, se sigue como siempre.
+    """
+    if not partida.archivo_save:
+        return None
+    try:
+        with partida.archivo_save.open('rb') as fichero:
+            instantanea = json.loads(fichero.read().decode('utf-8'))
+        for archivo in instantanea.get('archivos', []):
+            nombre = archivo.get('nombre', '')
+            if (archivo.get('zona') == 'saves' and nombre.startswith('auto-1')
+                    and nombre.endswith('.save')):
+                datos = base64.b64decode(archivo['datos'])
+                with zipfile.ZipFile(io.BytesIO(datos)) as guardado:
+                    metadatos = json.loads(guardado.read('json'))
+                numero = metadatos.get('_capitulo')
+                if isinstance(numero, int) and not isinstance(numero, bool):
+                    return numero
+                return None
+    except Exception:  # fichero roto, a medio escribir o de otro formato
+        return None
+    return None
+
+
+def _seguir_al_autoguardado(partida):
+    """Pone la web en el capítulo en el que de verdad está la partida.
+
+    La web y el juego pueden desincronizarse: si la web apunta el capítulo 1
+    a medias pero el autoguardado está en el 2, el juego carga el 2 y la web
+    seguía titulándolo "Capítulo 1", bloqueando el 2 en la sección y
+    apuntando las decisiones en el capítulo equivocado. Manda el guardado,
+    que es lo que el jugador tiene delante.
+
+    Sólo se mueve a un capítulo publicado y al que se pueda haber llegado
+    (todos los anteriores terminados): el guardado lo sube el navegador, y no
+    debe servir para saltarse capítulos.
+    """
+    if not partida.capitulo_en_curso:
+        return
+    numero = capitulo_del_autoguardado(partida)
+    actual = partida.capitulo_actual
+    if numero is None or (actual is not None and actual.numero == numero):
+        return
+    destino = Capitulo.objects.filter(numero=numero, publicado=True).first()
+    if destino is None:
+        return
+    anteriores = set(Capitulo.objects.filter(numero__lt=numero)
+                     .values_list('pk', flat=True))
+    terminados = set(CapituloCompletado.objects
+                     .filter(usuario=partida.usuario, capitulo__in=anteriores)
+                     .values_list('capitulo_id', flat=True))
+    if anteriores != terminados:
+        return
+    partida.capitulo_actual = destino
+    partida.save(update_fields=['capitulo_actual'])
 
 
 def _abrir_repeticion_libre(request, capitulo):

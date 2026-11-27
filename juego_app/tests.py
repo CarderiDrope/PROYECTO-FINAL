@@ -18,6 +18,7 @@ import tempfile
 from unittest import mock
 
 from django.contrib.auth.models import User
+from django.core.files.base import ContentFile
 from django.http import UnreadablePostError
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -486,7 +487,8 @@ class CapitulosTests(TestCase):
     def test_el_titulo_del_juego_es_el_capitulo_que_se_juega(self):
         self.client.force_login(self.ana)
 
-        respuesta = self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
+        respuesta = self.client.get(reverse('inicio_juego'), {'capitulo': '1'},
+                                    follow=True)
 
         self.assertContains(
             respuesta, '<h2 class="titulo-juego">Capítulo 1: El despertar</h2>',
@@ -512,7 +514,8 @@ class CapitulosTests(TestCase):
         """
         self.client.force_login(self.ana)
 
-        respuesta = self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
+        respuesta = self.client.get(reverse('inicio_juego'), {'capitulo': '1'},
+                                    follow=True)
 
         self.assertContains(respuesta, 'id="ajustes-boton"')
         self.assertContains(
@@ -545,8 +548,10 @@ class CapitulosTests(TestCase):
     def test_la_pagina_del_juego_solo_pasa_capitulos_permitidos(self):
         self.client.force_login(self.ana)
 
-        permitido = self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
-        bloqueado = self.client.get(reverse('inicio_juego'), {'capitulo': '2'})
+        permitido = self.client.get(reverse('inicio_juego'), {'capitulo': '1'},
+                                    follow=True)
+        bloqueado = self.client.get(reverse('inicio_juego'), {'capitulo': '2'},
+                                    follow=True)
 
         self.assertEqual(permitido.context['capitulo'], 1)
         self.assertIsNone(bloqueado.context['capitulo'])
@@ -1491,7 +1496,8 @@ class RepeticionLibreTests(TestCase):
         """Con una relectura abierta, "Jugar" no entra en ella."""
         self.abrir_libre(1)
 
-        respuesta = self.client.get(reverse('inicio_juego'), {'capitulo': 2})
+        respuesta = self.client.get(reverse('inicio_juego'), {'capitulo': 2},
+                                    follow=True)
 
         self.assertEqual(respuesta.status_code, 200)
         self.assertEqual(respuesta.context['modo'], 'oficial')
@@ -2597,3 +2603,112 @@ class CuentaTests(TestCase):
     def test_solo_por_post(self):
         self.assertEqual(self.client.get(reverse('eliminar_cuenta')).status_code, 405)
         self.assertEqual(self.client.get(reverse('cambiar_contrasena')).status_code, 405)
+
+
+class CapituloQueNoSeRepiteAlRecargarTests(TestCase):
+    """"?capitulo=N" empieza el capítulo UNA vez, y la web sigue al guardado.
+
+    El fallo: la dirección /jugar/?capitulo=1 se quedaba en la barra. Al
+    recargar (o volver atrás, o con otra pestaña abierta) se volvía a empezar
+    el capítulo 1: se rebobinaban el inventario y la biblioteca y el 2 salía
+    bloqueado, aunque el juego cargase el autoguardado del capítulo 2 y el
+    título dijese "Capítulo 1".
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.media_temporal = tempfile.mkdtemp(prefix='tfg-recarga-media-')
+        cls.media_aislado = override_settings(MEDIA_ROOT=cls.media_temporal)
+        cls.media_aislado.enable()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.media_aislado.disable()
+        shutil.rmtree(cls.media_temporal, ignore_errors=True)
+        super().tearDownClass()
+
+    def setUp(self):
+        ObjetoDeUsuario.objects.all().delete()
+        Objeto.objects.all().delete()
+        EntradaBiblioteca.objects.all().delete()
+        Capitulo.objects.all().delete()
+        self.ana = User.objects.create_user('ana', password='clave-de-prueba')
+        self.uno = Capitulo.objects.create(
+            numero=1, titulo='El despertar',
+            etiqueta_renpy='capitulo_1', publicado=True)
+        self.dos = Capitulo.objects.create(
+            numero=2, titulo='La biblioteca',
+            etiqueta_renpy='capitulo_2', publicado=True)
+        self.llave = Objeto.objects.create(
+            clave='llave', nombre='Llave', capitulo_obtencion=self.uno,
+            en_escena=True, publicado=True)
+        self.client.force_login(self.ana)
+
+    def completar(self, numero):
+        return self.client.post(
+            reverse('completar_capitulo'),
+            data=json.dumps({'usuario_id': self.ana.pk, 'capitulo': numero}),
+            content_type='application/json')
+
+    def partida(self):
+        return PartidaUsuario.objects.get(usuario=self.ana)
+
+    def poner_autoguardado(self, numero):
+        """Una instantánea como la del navegador, con su auto-1 en `numero`."""
+        import io
+        import zipfile
+        memoria = io.BytesIO()
+        with zipfile.ZipFile(memoria, 'w') as guardado:
+            guardado.writestr('json', json.dumps({'_capitulo': numero}))
+        instantanea = {'formato': 1, 'archivos': [{
+            'zona': 'saves', 'nombre': 'auto-1-LT1.save',
+            'datos': base64.b64encode(memoria.getvalue()).decode('ascii')}]}
+        partida = self.partida()
+        partida.archivo_save.save(
+            'partida.json', ContentFile(json.dumps(instantanea).encode()))
+
+    def test_pedir_un_capitulo_redirige_a_jugar_a_secas(self):
+        respuesta = self.client.get(reverse('inicio_juego'), {'capitulo': '1'})
+
+        self.assertRedirects(respuesta, reverse('inicio_juego'),
+                             fetch_redirect_response=False)
+        # Y la página siguiente sí le dice al juego que empiece el 1.
+        pagina = self.client.get(reverse('inicio_juego'))
+        self.assertEqual(pagina.context['capitulo'], 1)
+
+    def test_recargar_no_vuelve_a_empezar_el_capitulo(self):
+        self.client.get(reverse('inicio_juego'), {'capitulo': '1'}, follow=True)
+        ObjetoDeUsuario.objects.create(usuario=self.ana, objeto=self.llave)
+
+        recarga = self.client.get(reverse('inicio_juego'))
+
+        # Continúa (sin capítulo que empezar) y no rebobina nada.
+        self.assertIsNone(recarga.context['capitulo'])
+        self.assertTrue(ObjetoDeUsuario.objects.filter(
+            usuario=self.ana, objeto=self.llave).exists())
+
+    def test_la_web_sigue_al_autoguardado(self):
+        """Web en el 1 a medias, guardado en el 2: manda el guardado."""
+        self.completar(1)
+        self.client.get(reverse('inicio_juego'), {'capitulo': '2'}, follow=True)
+        partida = self.partida()
+        partida.capitulo_actual = self.uno     # la web se ha desincronizado
+        partida.save()
+        self.poner_autoguardado(2)
+
+        respuesta = self.client.get(reverse('inicio_juego'))
+
+        self.assertEqual(self.partida().capitulo_actual, self.dos)
+        self.assertContains(
+            respuesta, '<h2 class="titulo-juego">Capítulo 2: La biblioteca</h2>',
+            html=True)
+
+    def test_el_guardado_no_sirve_para_saltarse_capitulos(self):
+        """Sin terminar el 1, un guardado que diga "2" no mueve nada."""
+        self.client.get(reverse('inicio_juego'), {'capitulo': '1'}, follow=True)
+        self.poner_autoguardado(2)
+
+        self.client.get(reverse('inicio_juego'))
+
+        self.assertEqual(self.partida().capitulo_actual, self.uno)
