@@ -185,31 +185,109 @@
     }
 
     var cartel = null;
+    var vigiaModo = null;
+
+    /* Los colores del cartel, los mismos que los de los carteles de la web
+     * (base.html): panel azul marino de noche, blanco lavanda de día. La capa
+     * de fuera ocupa toda la pantalla para que ningún clic llegue al juego. */
+    var ESTILO_CARTEL =
+        '#aviso-sin-pa{position:fixed;inset:0;z-index:9999;display:flex;' +
+        'align-items:center;justify-content:center;padding:24px;' +
+        'background:rgba(5,10,30,0.72);font-family:Arial, sans-serif}' +
+        '#aviso-sin-pa .panel-sin-pa{width:100%;max-width:440px;box-sizing:border-box;' +
+        'padding:26px 30px 24px;text-align:center;border-radius:14px;' +
+        'background:linear-gradient(180deg,rgba(13,31,74,0.97) 0%,rgba(21,59,99,0.97) 100%);' +
+        'border:1px solid #b23cff;box-shadow:0 10px 40px rgba(0,0,0,0.55)}' +
+        '#aviso-sin-pa img{width:64px;height:64px;display:block;margin:0 auto 10px;' +
+        'filter:drop-shadow(0 0 2px rgba(255,255,255,0.9)) drop-shadow(0 0 6px rgba(255,255,255,0.45))}' +
+        '#aviso-sin-pa .titulo-sin-pa{font-size:21px;font-weight:bold;color:#ff69b4;margin-bottom:10px}' +
+        '#aviso-sin-pa .texto-sin-pa{font-size:14.5px;line-height:1.6;color:#e6ecf7}' +
+        '#aviso-sin-pa.dia .panel-sin-pa{background:linear-gradient(180deg,' +
+        'rgba(255,255,255,0.98) 0%,rgba(244,240,253,0.98) 100%);border-color:#ff69b4;' +
+        'box-shadow:0 10px 40px rgba(20,30,60,0.35)}' +
+        '#aviso-sin-pa.dia img{filter:none}' +
+        '#aviso-sin-pa.dia .titulo-sin-pa{color:#d6157a}' +
+        '#aviso-sin-pa.dia .texto-sin-pa{color:#13254d}';
+
+    // El modo lo marca la página de fuera (html data-modo="dia"). Si el juego
+    // está abierto suelto, el que se guardó en este navegador; sin nada, día.
+    function raizDeFuera() {
+        try {
+            if (window.parent && window.parent !== window) {
+                return window.parent.document.documentElement;
+            }
+        } catch (e) { /* otra web: no se puede mirar */ }
+        return null;
+    }
+
+    function esDeDia() {
+        var raiz = raizDeFuera();
+        if (raiz) {
+            return raiz.getAttribute('data-modo') === 'dia';
+        }
+        try {
+            return localStorage.getItem('perfil-modo') !== 'noche';
+        } catch (e) {
+            return true;
+        }
+    }
+
+    // El frasco de los PA: el mismo dibujo que el contador de la página de
+    // fuera. Si no se encuentra, la ruta de siempre.
+    function iconoPA() {
+        try {
+            var icono = window.parent.document.querySelector('.pa-icono');
+            if (icono && icono.src) {
+                return icono.src;
+            }
+        } catch (e) { /* sin página de fuera */ }
+        return '/static/juego_app/img/favicon/icono-192.png';
+    }
+
+    function pintarModoCartel() {
+        if (cartel) {
+            cartel.classList.toggle('dia', esDeDia());
+        }
+    }
 
     function pintarCartel(visible) {
         if (visible && !cartel) {
+            if (!document.getElementById('estilo-aviso-sin-pa')) {
+                var estilo = document.createElement('style');
+                estilo.id = 'estilo-aviso-sin-pa';
+                estilo.textContent = ESTILO_CARTEL;
+                document.head.appendChild(estilo);
+            }
             cartel = document.createElement('div');
             cartel.setAttribute('id', 'aviso-sin-pa');
-            cartel.style.cssText = [
-                'position:fixed', 'left:0', 'right:0', 'bottom:0', 'top:0',
-                'display:flex', 'flex-direction:column',
-                'align-items:center', 'justify-content:center',
-                'gap:10px', 'text-align:center', 'padding:24px',
-                'background:rgba(20,20,20,0.82)', 'color:#ffffff',
-                'font-family:Arial, sans-serif', 'z-index:9999'
-            ].join(';');
             cartel.innerHTML =
-                '<div style="font-size:40px">⚡</div>' +
-                '<div style="font-size:21px;font-weight:bold"></div>' +
-                '<div style="font-size:14px;max-width:420px;line-height:1.6;color:#d6d6d6"></div>';
+                '<div class="panel-sin-pa">' +
+                '<img alt="">' +
+                '<div class="titulo-sin-pa"></div>' +
+                '<div class="texto-sin-pa"></div>' +
+                '</div>';
+            var panel = cartel.firstChild;
+            panel.children[0].src = iconoPA();
             // Con textContent, no dentro del HTML: el texto traducido viene de
             // fuera y así no puede colar etiquetas.
-            cartel.children[1].textContent = texto('sin_pa_titulo', 'Te has quedado sin PA');
-            cartel.children[2].textContent = texto('sin_pa_texto',
+            panel.children[1].textContent = texto('sin_pa_titulo', 'Te has quedado sin PA');
+            panel.children[2].textContent = texto('sin_pa_texto',
                 'No puedes avanzar más en la historia por hoy. Vuelve a ' +
                 'conectarte mañana y recibirás tus Puntos de Acción del día.');
+            pintarModoCartel();
             document.body.appendChild(cartel);
+            // Si cambia el sol/la luna de arriba con el cartel abierto, el
+            // cartel cambia con ella.
+            var raiz = raizDeFuera();
+            if (raiz && window.MutationObserver) {
+                vigiaModo = new MutationObserver(pintarModoCartel);
+                vigiaModo.observe(raiz, { attributes: true, attributeFilter: ['data-modo'] });
+            }
         } else if (!visible && cartel) {
+            if (vigiaModo) {
+                vigiaModo.disconnect();
+                vigiaModo = null;
+            }
             cartel.parentNode.removeChild(cartel);
             cartel = null;
         }

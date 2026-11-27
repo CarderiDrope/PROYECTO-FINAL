@@ -695,6 +695,59 @@
             font-size: 14px;
             color: #ffd54f;
         }
+
+        /* --- Los carteles, con los colores del modo ------------------ */
+        /* Noche: el panel azul marino de la Ayuda, los Créditos y la página
+           de error, con su borde morado. */
+        .cartel-aviso {
+            background: linear-gradient(180deg,
+                rgba(13, 31, 74, 0.98) 0%, rgba(21, 59, 99, 0.98) 100%);
+            border: 1px solid #b23cff;
+            color: #e6ecf7;
+        }
+        .cartel-aviso .cartel-capitulo { color: #b9c6e0; }
+        .cartel-premio,
+        .cartel-promesa {
+            background-color: rgba(255, 255, 255, 0.07);
+            border-color: rgba(178, 60, 255, 0.55);
+        }
+        .cartel-premio-nota { color: #b9c6e0; }
+        .cartel-aviso.cartel-suave { border-color: #8a6fd1; }
+        .cartel-aviso.cartel-suave h2 { color: #d7b8ff; }
+        .cartel-aviso button.secundario {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #e6ecf7;
+        }
+        .cartel-aviso button.secundario:hover { background-color: rgba(255, 255, 255, 0.2); }
+
+        /* Día: blanco con toque lavanda, letras azul marino. El amarillo de
+           las cifras no se leería sobre blanco: pasa al morado de la web. */
+        html[data-modo="dia"] .capa-aviso { background-color: rgba(19, 37, 77, 0.55); }
+        html[data-modo="dia"] .cartel-aviso {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.99) 0%, rgba(244, 240, 253, 0.99) 100%);
+            border-color: #ff69b4;
+            color: #13254d;
+            box-shadow: 0 10px 40px rgba(20, 30, 60, 0.35);
+        }
+        html[data-modo="dia"] .cartel-aviso h2 { color: #d6157a; }
+        html[data-modo="dia"] .cartel-aviso .cartel-capitulo { color: #4a5b80; }
+        html[data-modo="dia"] .cartel-premio,
+        html[data-modo="dia"] .cartel-promesa {
+            background-color: #ffffff;
+            border-color: #e3d6fb;
+        }
+        html[data-modo="dia"] .cartel-premio-cifra,
+        html[data-modo="dia"] .cartel-promesa { color: #6a00e6; }
+        html[data-modo="dia"] .cartel-premio-nota { color: #4a5b80; }
+        html[data-modo="dia"] .cartel-aviso.cartel-suave { border-color: #b98ce8; }
+        html[data-modo="dia"] .cartel-aviso.cartel-suave h2 { color: #6a00e6; }
+        html[data-modo="dia"] .cartel-aviso button.secundario {
+            background-color: #ece4fb;
+            color: #13254d;
+        }
+        html[data-modo="dia"] .cartel-aviso button.secundario:hover { background-color: #e0d3f8; }
+        html[data-modo="dia"] .cartel-aviso button:focus-visible { outline-color: #6a00e6; }
     </style>
     {# Para que una sección cambie el fondo de la web (ver biblioteca.html). #}
     {% block fondo_pagina %}{% endblock %}
