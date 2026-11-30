@@ -69,5 +69,11 @@ Thumbs.db
 # Archivos de bloqueo que crea Affinity Photo mientras un diseño está abierto.
 # Cambian solos y bloquean git al cambiar de rama.
 *~lock~
-DocumentosProfe/Propuesta LIBRE - copia.docx
-DocumentosProfe/Propuesta LIBRE - copia.odt
+
+# Material de trabajo personal: no forma parte de la web ni de la entrega.
+# La web usa sus propias copias de las imágenes (juego_app/static/) y el
+# juego lleva su música dentro del build.
+/Arte/
+/Musica/
+/DocumentosProfe/
+/PasosWeb.odt
