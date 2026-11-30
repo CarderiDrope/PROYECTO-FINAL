@@ -27,13 +27,13 @@ from django.utils import timezone
 from .biblioteca import entradas_de_categoria, resumen_de_biblioteca
 from .capitulos import BLOQUEADO, capitulo_jugable, estado_de_capitulos
 from .inventario import (entregar_objeto, inventario_de,
-                         sincronizar_inventario, usar_objeto)
+                        sincronizar_inventario, usar_objeto)
 from .puntos_accion import PA_DIARIOS, establecer, gastar
 from .models import (AvisoCapituloCambiado, BonificacionRehacer, Capitulo,
-                     CapituloCompletado, EntradaBiblioteca,
-                     EntradaDescubierta, EtapaDescubierta, FirmaCapitulo,
-                     Objeto, ObjetoDeUsuario, PartidaLibre,
-                     PartidaUsuario, PuntosAccion)
+                    CapituloCompletado, EntradaBiblioteca,
+                    EntradaDescubierta, EtapaDescubierta, FirmaCapitulo,
+                    Objeto, ObjetoDeUsuario, PartidaLibre,
+                    PartidaUsuario, PuntosAccion)
 
 
 def instantanea(usuario_id, contenido=b'partida de ejemplo'):
@@ -43,8 +43,8 @@ def instantanea(usuario_id, contenido=b'partida de ejemplo'):
         'usuario_id': usuario_id,
         'archivos': [
             {'zona': 'saves',
-             'nombre': 'auto-1-LT1.save',
-             'datos': base64.b64encode(contenido).decode('ascii')},
+            'nombre': 'auto-1-LT1.save',
+            'datos': base64.b64encode(contenido).decode('ascii')},
         ],
     }
 
@@ -113,7 +113,7 @@ class SincronizacionPartidaTests(TestCase):
 
         respuesta = self.guardar({'formato': 1, 'archivos': [
             {'zona': 'saves', 'nombre': 'auto-1-LT1.save',
-             'datos': base64.b64encode(b'x').decode('ascii')},
+            'datos': base64.b64encode(b'x').decode('ascii')},
         ]})
 
         self.assertEqual(respuesta.status_code, 409)
@@ -147,7 +147,7 @@ class SincronizacionPartidaTests(TestCase):
         archivos = self.client.get(self.url_cargar).json()['archivos']
 
         self.assertEqual(base64.b64decode(archivos[0]['datos']),
-                         b'la partida de Ana')
+                        b'la partida de Ana')
 
     def test_un_multipart_truncado_se_rechaza_con_400(self):
         """El navegador corta la subida al cambiar de página.
@@ -161,8 +161,8 @@ class SincronizacionPartidaTests(TestCase):
 
         crlf = bytes([13, 10])
         cuerpo = (b'--xyz' + crlf
-                  + b'Content-Disposition: form-data; name="snapshot"'
-                  + crlf)
+                + b'Content-Disposition: form-data; name="snapshot"'
+                + crlf)
 
         respuesta = self.client.post(
             self.url_guardar,
@@ -319,7 +319,7 @@ class CapitulosTests(TestCase):
         CapituloCompletado.objects.create(usuario=self.ana, capitulo=self.uno)
 
         avisos = {f['numero']: f['avisa_sobrescritura']
-                  for f in estado_de_capitulos(self.ana)}
+                for f in estado_de_capitulos(self.ana)}
 
         self.assertTrue(avisos[1])
         self.assertFalse(avisos[2])
