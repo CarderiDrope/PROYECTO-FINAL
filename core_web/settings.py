@@ -81,6 +81,11 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+# Si un formulario llega sin su código CSRF (o con uno que no vale), Django lo
+# rechaza con un 403. Por defecto enseña su propia página, sin estilos; ésta
+# es la de La Botica, la misma «¡Ups!» que los demás errores.
+CSRF_FAILURE_VIEW = 'juego_app.errores.fallo_csrf'
+
 ROOT_URLCONF = 'core_web.urls'
 
 TEMPLATES = [

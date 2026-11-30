@@ -8,7 +8,7 @@ con DEBUG = True.
 
 - 404 (la dirección no existe o está mal escrita): «404» en grande.
 - 400, 403 y 500 (petición rota, sin permiso, fallo del servidor): «¡Ups!» en
-  grande.
+  grande. También el formulario rechazado por CSRF (fallo_csrf).
 
 Las dos van con la cabecera y el menú de siempre (base.html) y con el fondo
 de la Biblioteca.
@@ -68,6 +68,16 @@ def peticion_incorrecta(request, exception=None):
 
 def prohibida(request, exception=None):
     """403."""
+    return _pagina(request, 'ups', 403)
+
+
+def fallo_csrf(request, reason=''):
+    """403 por CSRF: el formulario llegó sin su código de seguridad o con uno
+    que no vale (por ejemplo, una página abierta hace mucho o un envío desde
+    otra web). Django no usa handler403 para esto, sino CSRF_FAILURE_VIEW
+    (core_web/settings.py), que apunta aquí para que salga la misma página
+    que los demás errores en vez de la suya, sin estilos.
+    """
     return _pagina(request, 'ups', 403)
 
 

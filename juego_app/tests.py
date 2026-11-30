@@ -2511,6 +2511,15 @@ class LoveOMetroTests(TestCase):
 class PaginasDeErrorTests(TestCase):
     """Las páginas de error con el aspecto de La Botica (errores.py)."""
 
+    def test_formulario_sin_codigo_csrf_sale_la_pagina_de_la_botica(self):
+        """Django no comprueba el CSRF en las pruebas salvo que se le pida."""
+        cliente = self.client_class(enforce_csrf_checks=True)
+        respuesta = cliente.post(reverse('login'),
+                                 {'username': 'x', 'password': 'y'})
+        self.assertEqual(respuesta.status_code, 403)
+        self.assertTemplateUsed(respuesta, 'juego_app/error.html')
+        self.assertContains(respuesta, 'Algo ha salido mal', status_code=403)
+
     def test_404_con_sesion(self):
         usuario = User.objects.create_user('perdida', password='clave-larga-123')
         self.client.force_login(usuario)

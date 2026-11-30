@@ -105,7 +105,7 @@ def preparar_foto(subida):
     # redondo por CSS, y sobre una imagen cuadrada eso sale un círculo; sobre
     # una apaisada saldría un óvalo aplastado.
     imagen = ImageOps.fit(imagen, (LADO_FOTO, LADO_FOTO),
-                          method=Image.LANCZOS, centering=(0.5, 0.5))
+                        method=Image.LANCZOS, centering=(0.5, 0.5))
 
     memoria = BytesIO()
     imagen.save(memoria, format='JPEG', quality=85, optimize=True)

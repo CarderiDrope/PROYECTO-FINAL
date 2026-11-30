@@ -677,7 +677,7 @@ def guardar_partida(request):
         # Django corta la lectura antes de que se pueda validar nada; sin este
         # caso el juego recibiría una página de error HTML en vez de JSON.
         return _error('La partida enviada es demasiado grande.',
-                      codigo='demasiado_grande', status=413)
+                    codigo='demasiado_grande', status=413)
     except (UnreadablePostError, MultiPartParserError):
         # El navegador cortó la petición a mitad de enviarla. Ocurre al cerrar
         # la pestaña, o al cambiar de página justo mientras subía un
@@ -687,7 +687,7 @@ def guardar_partida(request):
         # el error en rojo que salía en el terminal. El cliente ya no está
         # escuchando, así que basta con no romperse.
         return _error('La petición se ha cortado antes de llegar entera.',
-                      codigo='peticion_incompleta', status=400)
+                    codigo='peticion_incompleta', status=400)
     except (ValueError, UnicodeDecodeError) as exc:
         return _error(str(exc) or 'Cuerpo de la petición no válido.')
 
@@ -718,7 +718,7 @@ def guardar_partida(request):
         # Pasa si el jugador la descarta desde la web con el juego abierto.
         # Lo importante es NO caer en escribir esto en la partida real.
         return _error(gettext('No tienes ninguna repetición libre abierta.'),
-                      codigo='sin_repeticion_libre', status=409)
+                    codigo='sin_repeticion_libre', status=409)
 
     try:
         validados, total = _validar_archivos(cuerpo.get('archivos'))
