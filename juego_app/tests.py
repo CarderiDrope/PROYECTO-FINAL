@@ -17,6 +17,7 @@ import tempfile
 
 from unittest import mock
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.files.base import ContentFile
 from django.http import UnreadablePostError
@@ -29,6 +30,8 @@ from .capitulos import BLOQUEADO, capitulo_jugable, estado_de_capitulos
 from .inventario import (entregar_objeto, inventario_de,
                         sincronizar_inventario, usar_objeto)
 from .puntos_accion import PA_DIARIOS, establecer, gastar
+
+PA_INICIALES = settings.PA_INICIALES
 from .models import (AvisoCapituloCambiado, BonificacionRehacer, Capitulo,
                     CapituloCompletado, EntradaBiblioteca,
                     EntradaDescubierta, EtapaDescubierta, FirmaCapitulo,
@@ -1611,11 +1614,26 @@ class RegaloDiarioTests(TestCase):
     # -- el regalo ------------------------------------------------------- #
 
     def test_entrar_en_la_web_no_ingresa_nada(self):
+        """Sólo los PA de bienvenida: el regalo hay que pulsarlo."""
         self.visitar()
         self.client.get(reverse('inventario'))
 
-        self.assertEqual(self.cartera().saldo, 0)
+        self.assertEqual(self.cartera().saldo, settings.PA_INICIALES)
         self.assertIsNone(self.cartera().ultima_recarga)
+
+    def test_una_cuenta_nueva_empieza_con_10_pa(self):
+        """Para poder empezar a jugar antes de descubrir el paquete."""
+        self.visitar()
+
+        self.assertEqual(settings.PA_INICIALES, 10)
+        self.assertEqual(self.cartera().saldo, 10)
+
+    def test_el_regalo_se_suma_a_los_pa_de_bienvenida(self):
+        self.visitar()
+        self.recoger()
+
+        self.assertEqual(self.cartera().saldo,
+                         settings.PA_INICIALES + settings.PA_DIARIOS)
 
     def test_el_regalo_sale_mientras_no_se_recoge(self):
         for _ in range(2):
@@ -1628,10 +1646,10 @@ class RegaloDiarioTests(TestCase):
 
         self.assertTrue(datos['recogido'])
         self.assertEqual(datos['ingresados'], PA_DIARIOS)
-        self.assertEqual(datos['saldo'], PA_DIARIOS)
+        self.assertEqual(datos['saldo'], PA_INICIALES + PA_DIARIOS)
         self.assertFalse(datos['regalo_disponible'])
         cartera = self.cartera()
-        self.assertEqual(cartera.saldo, PA_DIARIOS)
+        self.assertEqual(cartera.saldo, PA_INICIALES + PA_DIARIOS)
         self.assertEqual(cartera.ultima_recarga, timezone.localdate())
 
     def test_pulsarlo_otra_vez_no_ingresa_mas(self):
@@ -1642,7 +1660,7 @@ class RegaloDiarioTests(TestCase):
             self.assertFalse(datos['recogido'])
             self.assertEqual(datos['ingresados'], 0)
 
-        self.assertEqual(self.cartera().saldo, PA_DIARIOS)
+        self.assertEqual(self.cartera().saldo, PA_INICIALES + PA_DIARIOS)
         self.assertEqual(self.cartera().total_recargado, PA_DIARIOS)
 
     def test_una_vez_recogido_se_esconde(self):
@@ -1658,10 +1676,10 @@ class RegaloDiarioTests(TestCase):
 
         html = self.visitar().content.decode('utf-8')
         self.assertNotRegex(html, r'id="pa-regalo"[^>]*hidden')
-        self.assertEqual(self.cartera().saldo, PA_DIARIOS)   # aun no
+        self.assertEqual(self.cartera().saldo, PA_INICIALES + PA_DIARIOS)   # aun no
 
         self.recoger()
-        self.assertEqual(self.cartera().saldo, PA_DIARIOS * 2)
+        self.assertEqual(self.cartera().saldo, PA_INICIALES + PA_DIARIOS * 2)
         self.assertEqual(self.cartera().total_recargado, PA_DIARIOS * 2)
 
     def test_lo_que_sobra_se_acumula(self):
@@ -1672,7 +1690,7 @@ class RegaloDiarioTests(TestCase):
 
         self.recoger()
 
-        self.assertEqual(self.cartera().saldo, PA_DIARIOS - 700 + PA_DIARIOS)
+        self.assertEqual(self.cartera().saldo, PA_INICIALES + PA_DIARIOS - 700 + PA_DIARIOS)
 
     def test_el_estado_dice_si_hay_regalo(self):
         url = reverse('estado_puntos')
@@ -1721,7 +1739,7 @@ class RegaloDiarioTests(TestCase):
 
         html = self.visitar().content.decode('utf-8')
 
-        self.assertIn('id="pa-saldo">%d<' % PA_DIARIOS, html)
+        self.assertIn('id="pa-saldo">%d<' % (PA_INICIALES + PA_DIARIOS), html)
 
     # -- lo que NO cuenta como recogerlo --------------------------------- #
 

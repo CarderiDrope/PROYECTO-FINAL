@@ -38,8 +38,14 @@ def _dia_de_hoy():
 
 
 def cartera_de(usuario):
-    """La cartera de la cuenta, creándola si es la primera vez."""
-    cartera, _ = PuntosAccion.objects.get_or_create(usuario=usuario)
+    """La cartera de la cuenta, creándola si es la primera vez.
+
+    Una cuenta nueva empieza con PA_INICIALES (core_web/settings.py): unos
+    pocos PA para empezar a jugar, que al gastarse llevan al jugador al
+    paquete del regalo diario.
+    """
+    cartera, _ = PuntosAccion.objects.get_or_create(
+        usuario=usuario, defaults={'saldo': settings.PA_INICIALES})
     return cartera
 
 

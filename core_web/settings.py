@@ -275,6 +275,11 @@ LOGOUT_REDIRECT_URL = 'login'  # Después de cerrar sesión
 # Cuántos PA se ingresan la primera vez que una cuenta se conecta cada día.
 PA_DIARIOS = 1000
 
+# PA con los que empieza una cuenta nueva. Son pocos a propósito: dan para
+# probar el juego, y al acabarse el jugador descubre el paquete del regalo
+# diario, que es de donde salen los PA de verdad.
+PA_INICIALES = 10
+
 # Compensación por tener que rehacer un capítulo.
 #
 # Un guardado de Ren'Py apunta por dentro a las sentencias concretas por las
