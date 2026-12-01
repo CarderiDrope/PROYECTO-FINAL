@@ -227,8 +227,8 @@ init python:
         - personaje: la clave de su ficha en la biblioteca ("tio_glen").
         - puntos: +5, -5... Puede acabar por debajo de cero.
         - decision: un nombre para ESA pregunta, el mismo en todas sus
-          respuestas. Así, si se repite el capítulo y se elige otra cosa, la
-          web cambia los puntos en vez de sumarlos otra vez.
+        respuestas. Así, si se repite el capítulo y se elige otra cosa, la
+        web cambia los puntos en vez de sumarlos otra vez.
 
         Lo lleva también la variable love_o_metro (variables.rpy), dentro de
         la partida; el que se ve en la biblioteca es el de la web. En una
@@ -236,7 +236,7 @@ init python:
         """
         store.love_o_metro[personaje] = store.love_o_metro.get(personaje, 0) + puntos
         registrar("Love-o-metro: %s %+d (%s) -> %d"
-                  % (personaje, puntos, decision, store.love_o_metro[personaje]))
+                % (personaje, puntos, decision, store.love_o_metro[personaje]))
         if not renpy.emscripten:
             return
         try:
